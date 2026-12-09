@@ -298,6 +298,25 @@ deployment:
         - apiVersion: networking.k8s.io/v1
           kind: NetworkPolicy
           metadata:
+            name: algeriaguessr-db-ingress
+            namespace: shared-challenges
+          spec:
+            podSelector:
+              matchLabels:
+                app: algeriaguessr-db
+            policyTypes: ["Ingress"]
+            ingress:
+              - from:
+                  - podSelector:
+                      matchLabels:
+                        app: algeriaguessr
+                ports:
+                  - protocol: TCP
+                    port: 5432
+
+        - apiVersion: networking.k8s.io/v1
+          kind: NetworkPolicy
+          metadata:
             name: algeriaguessr-egress
             namespace: shared-challenges
           spec:
