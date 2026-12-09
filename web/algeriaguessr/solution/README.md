@@ -52,7 +52,7 @@ deployment. The map tiles and glyphs are fetched during the image build.
 `kona.yaml` is a native shared-service configuration:
 
 - one app Deployment and one PostgreSQL Deployment
-- two PVCs: database and contributed media
+- ephemeral `emptyDir` volumes for the database and contributed media
 - one HTTPS IngressRoute at `algeriaguessr.challs.alphabit.club:9092`
 - one NetworkPolicy that allows DNS, the database port, and outbound HTTPS for
   rCTF authentication
@@ -63,8 +63,11 @@ private `algeriaguessr-secrets` Secret generated into `kona.yaml`.
 
 ## Review items for infrastructure
 
-- **Storage class.** The two PVCs rely on the cluster default StorageClass.
-  Confirm the shared namespace can bind them.
+- **Persistent storage.** The current shared deployer service account cannot
+  get or create PersistentVolumeClaims, so this deployment uses `emptyDir`
+  volumes. The database and media survive container restarts in the same pod
+  but are lost if the pod is recreated. Infrastructure should add PVC/RBAC
+  support before the event and switch the two volumes back to PVCs.
 - **Egress.** The shared namespace baseline denies egress. The included policy
   allows DNS, PostgreSQL, and outbound HTTPS so team token verification can
   reach rCTF. Narrow the HTTPS rule to the rCTF egress address at review time
