@@ -1,0 +1,15 @@
+type: attachments
+name: gtlk maynsach
+author: N0V4
+description: |-
+  Apparently Yacine did not delete it well enough last time. This time he tried a new trick.
+
+  Unzip the attachment and prove him wrong.
+
+  Flag format: `Alphactf{...}`
+flag_file: flag.txt
+hidden: true
+points: {initial: 500, minimum: 100}
+tags: [medium]
+precompressed:
+- dist/gtlk_maynsach.zip
