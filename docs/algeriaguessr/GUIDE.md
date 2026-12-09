@@ -42,11 +42,11 @@ Do this once before the first session.
 7. Publish the session when the room is ready.
 8. Start the session from **Sessions** or **Director**.
 
-> [!NOTE]
-> The app and database run as StatefulSets with `volumeClaimTemplates`, so the
-> pool, points and contributed media survive normal app image rollouts and pod
-> recreation. Keep the resulting PVCs in the deployment namespace backed up
-> before the event.
+> [!WARNING]
+> The current cluster deployment uses `emptyDir` storage because the shared
+> deployer cannot manage PVCs. The pool and points survive container restarts
+> in the same pod, but are lost if the pod is recreated. Ask infrastructure to
+> enable PVC/RBAC before loading the real competition pool.
 
 ---
 
@@ -320,11 +320,12 @@ returns `206`.
 
 ### Storage warning
 
-The app and database run as StatefulSets with `volumeClaimTemplates`, so the
-pool, points and media survive normal image rollouts and pod recreation. Keep
-the generated PVCs backed up before the event. The private `kona.yaml` contains
-the database credential, organizer tokens, signing secrets and flag; keep it in
-the private repository.
+The live deployment currently uses `emptyDir` for PostgreSQL and media because
+the shared deployer cannot manage PVCs or Secrets. The data survives container
+restarts in the same pod, but not pod recreation or a rollout. Do not load the
+final competition pool until infrastructure enables PVC/RBAC. The private
+`kona.yaml` contains the database credential, organizer tokens, signing
+secrets and flag; keep it in the private repository.
 
 ---
 
