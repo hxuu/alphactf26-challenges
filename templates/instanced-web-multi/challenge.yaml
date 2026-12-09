@@ -1,0 +1,8 @@
+type: instanced-web-multi
+name: Replace with challenge name
+author: Your handle
+description: Replace with player-facing description.
+flag: Alphactf{CHANGE_ME}
+hidden: true
+port: 8080
+sidecar_port: 8081

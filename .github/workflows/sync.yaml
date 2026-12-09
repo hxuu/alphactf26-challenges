@@ -13,7 +13,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  author-check:
+    uses: ./.github/workflows/author-check.yml
+
   detect:
+    needs: author-check
     runs-on: ubuntu-latest
 
     outputs:
