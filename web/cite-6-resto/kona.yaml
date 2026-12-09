@@ -291,8 +291,9 @@ challenges:
                       value: "http://127.0.0.1:8000/internal/bootstrap"
                     - name: ALLOWED_URL_SUFFIXES
                       value: "127.0.0.1"
-                    - name: COOKIE_DOMAIN
-                      value: ""
+                    # COOKIE_DOMAIN is intentionally unset. The staff app treats
+                    # an absent value as a host-only cookie. rCTF rejects an
+                    # explicit empty env value ("value: Invalid input").
                     - name: PYTHONDONTWRITEBYTECODE
                       value: "1"
 

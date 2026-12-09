@@ -77,8 +77,9 @@ two requests.
 6. The attacker requests `/vault` with the same cookie and receives the flag.
 
 The staff cookie is intentionally `httponly=False` and host-only
-(`COOKIE_DOMAIN` is empty), so the status page can read and rewrite it. No
-cookie is ever set for `.challs.alphabit.club`.
+(`COOKIE_DOMAIN` is unset, which the staff app treats as empty), so the status
+page can read and rewrite it. No cookie is ever set for
+`.challs.alphabit.club`.
 
 ## The admin bot
 

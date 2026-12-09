@@ -41,6 +41,6 @@ services:
       DB_PATH: /data/stage2.db
       STAGE1_BOOTSTRAP_URL: http://127.0.0.1:8000/internal/bootstrap
       ALLOWED_URL_SUFFIXES: 127.0.0.1
-      COOKIE_DOMAIN: ""
+      # COOKIE_DOMAIN is intentionally unset (host-only cookie by default).
     tmpfs:
       - "/data:rw,size=32m,mode=1777"
