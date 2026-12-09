@@ -1,4 +1,4 @@
-# NVault: private solution
+# Let Me In: private solution
 
 Everything in this directory is maintainer-only review material. It never ships
 in `dist/` and never enters the image build context.
@@ -10,9 +10,9 @@ solution/
 └── solve.py     asserting end-to-end solve over the player protocol
 ```
 
-`solve.py` reuses the player client from `../handout/nvault.py` (override with
-`NV_PLAYER_DIR`), so the reference solve speaks exactly the bytes a player can
-send. TLS is added by the platform front end; pass `--ssl` when you point the
+`solve.py` uses `nvault.py` from this directory, which is the same menu client
+the handout used to ship (deleted from the handout on the author's request).
+Point `NV_PLAYER_DIR` at another copy if you keep one. TLS is added by the platform front end; pass `--ssl` when you point the
 solver at a deployed instance.
 
 ## What the challenge is
@@ -38,7 +38,7 @@ The image is the Konata build context `pwn/nvault/challenge`. Locally:
 cd pwn/nvault
 docker build -t nvault:alpha challenge
 docker run -d --name nvault-alpha \
-    -e FLAG='Alphactf{tpm_nv_policy_is_real_state}' \
+    -e FLAG='Alphactf{so_thats_why_windows_loves_tpm_so_much}' \
     -e PORT=1337 \
     -p 127.0.0.1:1337:1337 \
     --tmpfs /tmp:rw,size=64m \
@@ -55,14 +55,14 @@ To reproduce the platform's TLS front end locally, wrap the port:
 
 ```bash
 socat OPENSSL-LISTEN:1443,reuseaddr,fork,bind=127.0.0.1,cert=cert.pem,key=key.pem,verify=0 TCP:127.0.0.1:1337
-python3 solution/solve.py --host 127.0.0.1 --port 1443 --ssl --expected 'Alphactf{tpm_nv_policy_is_real_state}'
+python3 solution/solve.py --host 127.0.0.1 --port 1443 --ssl --expected 'Alphactf{so_thats_why_windows_loves_tpm_so_much}'
 ```
 
 ## Intended solve
 
 ```bash
 python3 solution/solve.py --host 127.0.0.1 --port 1337 \
-    --expected 'Alphactf{tpm_nv_policy_is_real_state}'
+    --expected 'Alphactf{so_thats_why_windows_loves_tpm_so_much}'
 ```
 
 The script asserts each stage instead of trusting the end state:
@@ -82,20 +82,21 @@ Manual equivalent with the handout client:
 
 ```bash
 cd handout
-python3 nvault.py --host HOST --port PORT --ssl raw 0 8 0102030405060708 -8 8 2000500101000000
-python3 nvault.py --host HOST --port PORT --ssl unseal
+python3 solution/nvault.py --host HOST --port PORT --ssl raw 0 8 0102030405060708 -8 8 2000500101000000
+python3 solution/nvault.py --host HOST --port PORT --ssl unseal
 ```
 
 ## Acceptance checks run against this deployment
 
-Container image built from `challenge/`, flag `Alphactf{tpm_nv_policy_is_real_state}`:
+Container image built from `challenge/`, flag `Alphactf{so_thats_why_windows_loves_tpm_so_much}`:
 
 | Check | Command | Result |
 |---|---|---|
 | Fresh provision | `docker run ...` then `docker logs` | 4 provisioning self-checks pass, listener comes up |
 | Full solve | `solve.py --expected ...` | flag returned exactly |
 | TLS player path | `ncat --ssl 127.0.0.1 1443` through a TLS terminator | banner prints, solve passes with `--ssl` |
-| Local replica from the handout | `tar xzf dist/nvault-handout.tar.gz`, `docker compose -p nvault-handtest up --build -d` | provisions, solves with the handout client |
+| Player handout | Konata packing of `attachments.files` | one download, `pwn_let-me-in.tar.gz`: `nvault`, `src/nvault.c`, `local/` |
+| Local replica from that handout | extract the archive, `docker compose -p nvault-handtest up --build -d` | provisions, solves with the handout client |
 | Unauthorized NV write | `tpm2_nvwrite 0x01500020 -C 0x01500020` in the container | denied (rc 1) |
 | Direct unseal | `tpm2_unseal -c 0x81000002` | denied (rc 1) |
 | Restart | `docker restart nvault-alpha` | reprovisions, solve passes again |
@@ -106,13 +107,16 @@ Container image built from `challenge/`, flag `Alphactf{tpm_nv_policy_is_real_st
 
 ```bash
 cd pwn/nvault
-./make-handout.sh          # writes dist/nvault-handout.tar.gz
+./make-handout.sh          # refreshes dist/: binary, source copy, provision.sh
 ```
 
-The script exports the broker binary from the `export-broker` stage, so the
-handout binary is the deployed binary. It refuses to package the deployed flag,
-a 32-hex owner-authorization-shaped value, or anything from this directory.
-`HANDOUT_SOURCE=0` builds a binary-only handout.
+`dist/` is the handout tree itself; every file listed under
+`attachments.files` is packed by Konata into `pwn_nvault.tar.gz` with
+`stripComponents: 1`, so players get one archive with `nvault`, `src/nvault.c`
+and `local/` at the top level. The script exports
+the broker binary from the `export-broker` stage, so the handout binary is the
+deployed binary. It refuses to package the deployed flag or a 32-hex
+owner-authorization-shaped value. `HANDOUT_SOURCE=0` drops `src/`.
 
 ## Reset and reprovision
 

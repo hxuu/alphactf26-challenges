@@ -1,4 +1,4 @@
-# NVault — intended solution
+# Let Me In: intended solution
 
 ## Summary
 
@@ -163,7 +163,7 @@ indices are exactly 0x100 bytes, which is why the same writeback path fits both.
     session digest 64ed03ac54309cc063f706f9b04d36432c1adaacc6a15b05c049c74bcf59d300
 
 > 6
-[+] flag: Alphactf{tpm_nv_policy_is_real_state}
+[+] flag: Alphactf{so_thats_why_windows_loves_tpm_so_much}
 ```
 
 The session digest now equals the sealed object's `authPolicy`, so

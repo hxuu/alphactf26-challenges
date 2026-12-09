@@ -1,31 +1,22 @@
-# Your local NVault instance
+# Your local instance
 
 Runs the exact binary from this handout against a private TPM in a container, so
 you can poke it as much as you like. Nothing here is connected to the remote.
 
 ```bash
-docker compose up --build -d
+docker compose up -d
 docker compose logs -f          # watch provisioning
 ```
 
-Then point a client at `localhost:31337`. If something else already holds that
-port, pick another one: `NV_PORT=31338 docker compose up --build -d`.
+Then talk to `localhost:31337`. If something else already holds that port, pick
+another one: `NV_PORT=31338 docker compose up -d`.
 
 ```bash
 nc localhost 31337
 ```
 
-or use the included driver:
-
-```bash
-python3 ../nvault.py                      # interactive
-python3 ../nvault.py status
-python3 ../nvault.py write -8 8 2000500101000000
-python3 ../nvault.py sync
-python3 ../nvault.py read 2
-python3 ../nvault.py policy
-python3 ../nvault.py unseal
-```
+The remote endpoint is TLS. Locally there is no TLS, so wrap your own client
+only when you aim it at the instance from the panel.
 
 Set your own flag:
 

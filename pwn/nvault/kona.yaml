@@ -1,32 +1,32 @@
 challenges:
 - category: pwn
-  name: NVault
+  name: Let Me In
   author: derrm
   description: |-
-    The NVault appliance keeps its secrets in a TPM 2.0 non-volatile index. A
-    small broker sits in front of that TPM, caches the index, and is the only
-    process that knows the TPM owner authorization.
+    It does not wanna let me in. Help.
 
-    Connect to the service, work out what the broker actually commits to the
-    real TPM, and recover the sealed flag. The handout ships the broker binary,
-    its source, a menu client, and a Docker replica of the service you can run
-    locally.
+    To spin up the environment locally, download the embedded file, then `cd`
+    into `local` and run `docker compose up -d`.
 
     > [!NOTE]
-    > The instance panel gives the host and port of your own NVault. The public
-    > endpoint terminates TLS and routes on the TLS server name, so send SNI.
-    > The bundled client does that for you:
-    > `python3 nvault.py --host HOST --port PORT --ssl`. The TPM itself is never
-    > exposed; you talk to the broker.
+    > The instance panel gives the host and port. The endpoint speaks TLS, so
+    > connect with a TLS client such as `ncat --ssl HOST PORT`. The local replica
+    > is plain TCP.
   hidden: true
   flags:
-    rctf: Alphactf{tpm_nv_policy_is_real_state}
+    rctf: Alphactf{so_thats_why_windows_loves_tpm_so_much}
   scoring:
     initialValue: 500
     minimumValue: 100
   attachments:
     files:
-    - dist/nvault-handout.tar.gz
+    - dist/nvault
+    - dist/src/nvault.c
+    - dist/local/Dockerfile
+    - dist/local/docker-compose.yml
+    - dist/local/entrypoint.sh
+    - dist/local/provision.sh
+    - dist/local/README.md
     stripComponents: 1
   instancerConfig:
     challengeIntegrationId: pwn-nvault
@@ -55,7 +55,7 @@ challenges:
               protocol: TCP
             env:
             - name: FLAG
-              value: Alphactf{tpm_nv_policy_is_real_state}
+              value: Alphactf{so_thats_why_windows_loves_tpm_so_much}
             - name: PORT
               value: '1337'
             resources:

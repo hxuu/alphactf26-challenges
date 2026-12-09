@@ -21,7 +21,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def _find_client() -> str:
     candidates = [
         os.environ.get("NV_PLAYER_DIR", ""),
-        os.path.join(os.path.dirname(HERE), "handout"),
         "/opt/nvault",
         HERE,
     ]
