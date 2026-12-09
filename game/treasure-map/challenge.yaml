@@ -1,0 +1,13 @@
+type: static
+name: Treasure Map
+author: doflam1ngo
+description: |-
+  An old friend swears they buried treasure on de_dust2. They never said where.
+
+  Join the server and dig it up.
+
+  > [!CONNECTION]
+  > connect 213.199.50.44:27015
+flag_file: flag.txt
+hidden: true
+tags: [medium]
