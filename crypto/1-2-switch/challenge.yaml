@@ -1,0 +1,12 @@
+type: attachments
+name: 1-2-Switch
+author: koyphshi
+description: |-
+  counting the number of points in an elliptic curve have always been a hard for me, i mean the math behind it looked scary ngl. luckily me dear participants always succeeded in computing it so i believe this will be a cakewalk for you , right ?? :>>
+flag: "Alphactf{heeeeh_~~__~~__}"
+hidden: true
+tags:
+  - crypto
+attachments:
+  - dist/chall.sage
+  - dist/output.txt
