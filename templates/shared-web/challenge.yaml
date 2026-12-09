@@ -1,0 +1,7 @@
+type: shared-web
+name: Replace with challenge name
+author: Your handle
+description: Replace with player-facing description.
+flag: Alphactf{CHANGE_ME}
+hidden: true
+port: 8080

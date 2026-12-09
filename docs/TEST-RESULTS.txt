@@ -1,0 +1,19 @@
+test_all_templates (test_challenge.Tests.test_all_templates) ... ok
+test_duplicate_yaml (test_challenge.Tests.test_duplicate_yaml) ... ok
+test_flag_file (test_challenge.Tests.test_flag_file) ... ok
+test_flag_leak (test_challenge.Tests.test_flag_leak) ... ok
+test_invalid_exposure (test_challenge.Tests.test_invalid_exposure) ... ok
+test_native_schema_when_installed (test_challenge.Tests.test_native_schema_when_installed) ... skipped 'Konata wheel unavailable; run in CI'
+test_placeholder (test_challenge.Tests.test_placeholder) ... ok
+test_precompressed (test_challenge.Tests.test_precompressed) ... ok
+test_reject_jinja (test_challenge.Tests.test_reject_jinja) ... ok
+test_release (test_challenge.Tests.test_release) ... ok
+test_resource_bounds (test_challenge.Tests.test_resource_bounds) ... ok
+test_symlink_handout (test_challenge.Tests.test_symlink_handout) ... ok
+test_udp_requires_allocation (test_challenge.Tests.test_udp_requires_allocation) ... ok
+test_web_exposure (test_challenge.Tests.test_web_exposure) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.186s
+
+OK (skipped=1)

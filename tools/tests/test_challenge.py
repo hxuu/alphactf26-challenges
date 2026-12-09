@@ -1,0 +1,166 @@
+import importlib.util
+from importlib.metadata import version, PackageNotFoundError
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+import yaml
+
+MODULE_PATH = Path(__file__).resolve().parents[1] / 'challenge.py'
+spec = importlib.util.spec_from_file_location('compiler', MODULE_PATH)
+compiler = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(compiler)
+ORIG = compiler.ROOT
+
+class Tests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        compiler.ROOT=Path(self.temp.name)
+        compiler.INFRA=None
+        (compiler.ROOT/'tools').mkdir()
+        shutil.copy(ORIG/'tools/infra.yaml',compiler.ROOT/'tools/infra.yaml')
+        self.addCleanup(self.restore)
+    def restore(self):
+        compiler.ROOT=ORIG; compiler.INFRA=None
+    def make(self,kind,path=None):
+        path=path or f'web/{kind}'
+        p=compiler.ROOT/path
+        shutil.copytree(ORIG/'templates'/kind,p)
+        cfg=yaml.safe_load((p/'challenge.yaml').read_text()); cfg['flag']='Alphactf{test_only}'
+        self.write(p,cfg)
+        if kind=='shared-udp':
+            compiler.infra()['udp_allocations']['-'.join(path.split('/'))]={'internal':27015,'external':19999}
+        return p,cfg
+    def write(self,p,c):
+        (p/'challenge.yaml').write_text(yaml.safe_dump(c,sort_keys=False))
+    def test_all_templates(self):
+        for kind in compiler.KINDS:
+            with self.subTest(kind=kind):
+                p,c=self.make(kind)
+                d=compiler.compile_config(p)
+                self.assertTrue(d['challenges'][0]['hidden'])
+                self.assertEqual(yaml.safe_load(compiler.render(p)),d)
+                self.assertEqual(compiler.render(p),compiler.render(p))
+                if kind in ('static','attachments'):
+                    self.assertNotIn('deployment',d); continue
+                if kind.startswith('instanced'):
+                    self.assertNotIn('kubernetesInlineManifests',d['deployment'])
+                    self.assertEqual(d['challenges'][0]['instancerConfig']['config']['pods'][0]['egress'],False)
+                else:
+                    self.assertEqual(d['deployment']['kubernetesInlineManifests'][0]['clusterName'],'main')
+                    self.assertEqual(d['deployment']['kubernetesInlineManifests'][0]['documents'][0]['metadata']['namespace'],'shared-challenges')
+                local=compiler.compose_config(p)
+                self.assertEqual(local['services']['app']['environment']['FLAG'],'Alphactf{local_test}')
+                self.assertNotIn('Alphactf{test_only}',yaml.safe_dump(local))
+                self.assertTrue(local['services']['app']['ports'][0].startswith('127.0.0.1:'))
+                self.assertTrue(local['services']['app']['read_only'])
+                if kind=='instanced-web-multi':
+                    self.assertEqual(len(d['deployment']['images']),2)
+                    self.assertEqual(len(d['challenges'][0]['instancerConfig']['expose']),1)
+                    self.assertEqual(local['services']['backend']['network_mode'],'service:app')
+                    self.assertNotIn('ports',local['services']['backend'])
+                if kind=='shared-udp':
+                    self.assertIn('19999',d['challenges'][0]['description'])
+    def test_web_exposure(self):
+        for kind in ('instanced-web','instanced-web-multi','shared-web','shared-web-bot'):
+            with self.subTest(kind=kind):
+                p,c=self.make(kind)
+                default=compiler.compile_config(p)
+                c['exposure']='tcp-ssl'; self.write(p,c)
+                changed=compiler.compile_config(p)
+                ch=changed['challenges'][0]
+                if kind.startswith('instanced'):
+                    self.assertEqual(ch['instancerConfig']['expose'][0]['kind'],'tcp-ssl')
+                    self.assertEqual(default['challenges'][0]['instancerConfig']['config'],ch['instancerConfig']['config'])
+                    self.assertIn('HTTPS',ch['description'])
+                else:
+                    docs=changed['deployment']['kubernetesInlineManifests'][0]['documents']
+                    self.assertEqual(docs[-1]['kind'],'IngressRouteTCP')
+                    self.assertEqual(docs[-1]['spec']['entryPoints'],['tcp'])
+                    self.assertFalse(docs[-1]['spec']['tls']['passthrough'])
+                    self.assertEqual(ch['endpoints'][0]['type'],'https')
+                    self.assertEqual(ch['endpoints'][0]['port'],9305)
+                self.assertEqual(changed['deployment']['images'],default['deployment']['images'])
+                self.assertEqual(compiler.compose_config(p)['services']['app']['ports'][0],'127.0.0.1:8080:8080/tcp')
+    def test_invalid_exposure(self):
+        for kind,value in [('static','tcp-ssl'),('instanced-pwn','https'),('instanced-web','raw-tcp')]:
+            p,c=self.make(kind); c['exposure']=value; self.write(p,c)
+            with self.assertRaises(ValueError): compiler.compile_config(p)
+    def test_native_schema_when_installed(self):
+        try: installed=version('konata')
+        except PackageNotFoundError: self.skipTest('Konata wheel unavailable; run in CI')
+        self.assertEqual(installed,'0.0.33')
+        for kind in compiler.KINDS:
+            with self.subTest(kind=kind):
+                p,_=self.make(kind)
+                compiler.validate_native(compiler.compile_config(p))
+                if 'web' in kind:
+                    c=yaml.safe_load((p/'challenge.yaml').read_text()); c['exposure']='tcp-ssl'; self.write(p,c)
+                    compiler.validate_native(compiler.compile_config(p))
+    def test_duplicate_yaml(self):
+        p,_=self.make('static'); (p/'challenge.yaml').write_text('type: static\ntype: attachments\n')
+        with self.assertRaisesRegex(ValueError,'Duplicate'): compiler.compile_config(p)
+    def test_flag_leak(self):
+        p,c=self.make('attachments'); (p/'dist/message.txt').write_text(c['flag'])
+        with self.assertRaisesRegex(ValueError,'Literal flag'): compiler.compile_config(p)
+    def test_symlink_handout(self):
+        p,c=self.make('attachments'); (p/'flag.txt').write_text('secret'); (p/'dist/symlink').symlink_to(p/'flag.txt'); c['attachments']=['dist/symlink']; self.write(p,c)
+        with self.assertRaises(ValueError): compiler.compile_config(p)
+    def test_udp_requires_allocation(self):
+        p,c=self.make('shared-udp'); compiler.infra()['udp_allocations'].clear()
+        with self.assertRaisesRegex(ValueError,'assign UDP'): compiler.compile_config(p)
+        self.assertIn('27015/udp',compiler.compose_config(p)['services']['app']['ports'][0])
+    def test_resource_bounds(self):
+        p,c=self.make('shared-web'); c['resources']={'requests':{'cpu':'1','memory':'32Mi'},'limits':{'cpu':'25m','memory':'128Mi'}}; self.write(p,c)
+        with self.assertRaisesRegex(ValueError,'request must'): compiler.compile_config(p)
+    def test_release(self):
+        p,c=self.make('static'); c.update(hidden=False,release_time='2027-01-01T00:00:00Z'); self.write(p,c)
+        self.assertEqual(compiler.compile_config(p)['challenges'][0]['releaseTime'],c['release_time'])
+        p,c=self.make('shared-web'); c.update(hidden=False,release_time='2027-01-01T00:00:00Z'); self.write(p,c)
+        with self.assertRaisesRegex(ValueError,'network gating'): compiler.compile_config(p)
+    def test_flag_file(self):
+        p,c=self.make('static'); del c['flag']; c['flag_file']='flag.txt'; (p/'flag.txt').write_text('Alphactf{file_flag}\n'); self.write(p,c)
+        self.assertEqual(compiler.compile_config(p)['challenges'][0]['flags']['rctf'],{'file':'flag.txt'})
+    def test_reject_jinja(self):
+        p,c=self.make('static'); c['description']='{{ secrets }}'; self.write(p,c)
+        with self.assertRaisesRegex(ValueError,'Jinja'): compiler.compile_config(p)
+    def test_placeholder(self):
+        p,c=self.make('instanced-web'); c['flag']='Alphactf{CHANGE_ME}'; self.write(p,c)
+        with self.assertRaisesRegex(ValueError,'placeholder'): compiler.compile_config(p)
+        self.assertEqual(compiler.compose_config(p)['services']['app']['environment']['FLAG'],'Alphactf{local_test}')
+    def test_precompressed(self):
+        p,c=self.make('attachments'); c.pop('attachments'); (p/'dist/handout.zip').write_bytes(b'archive fixture'); c['precompressed']=['dist/handout.zip']; self.write(p,c)
+        self.assertEqual(compiler.compile_config(p)['challenges'][0]['attachments']['preCompressed'],c['precompressed'])
+
+    def test_repository_check_detects_infrastructure_drift(self):
+        root = compiler.ROOT
+        shutil.copy(MODULE_PATH, root / 'tools/challenge.py')
+        shutil.copy(ORIG / 'kona.yaml', root / 'kona.yaml')
+        command = [sys.executable, 'tools/challenge.py', 'check']
+        result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        config = yaml.safe_load((root / 'kona.yaml').read_text())
+        config['kv']['https_port'] = '443'
+        (root / 'kona.yaml').write_text(yaml.safe_dump(config))
+        result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('https_port', result.stderr)
+
+    def test_repository_check_rejects_deployable_template(self):
+        root = compiler.ROOT
+        shutil.copy(MODULE_PATH, root / 'tools/challenge.py')
+        shutil.copy(ORIG / 'kona.yaml', root / 'kona.yaml')
+        template = root / 'templates/static'
+        template.mkdir(parents=True)
+        (template / 'kona.yml').write_text('{}\n')
+        result = subprocess.run(
+            [sys.executable, 'tools/challenge.py', 'check'],
+            cwd=root, capture_output=True, text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('templates/static/kona.yml', result.stderr)
+
+if __name__=='__main__': unittest.main()

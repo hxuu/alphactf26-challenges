@@ -1,0 +1,25 @@
+# Maintainer-owned settings. Match the existing root kona.yaml and cluster.
+registry: challenges
+cluster: main
+namespace: shared-challenges
+domain: challs.alphabit.club
+https_port: 9092
+tcp_ssl_port: 9305
+https_entrypoint: websecure
+tcp_entrypoint: tcp
+# null = use rCTF defaultInstancer
+instancer: null
+platform: linux/amd64
+profiles:
+  small:
+    requests: {cpu: 25m, memory: 32Mi}
+    limits: {cpu: 250m, memory: 128Mi}
+  standard:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {cpu: 500m, memory: 256Mi}
+  large:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {cpu: '1', memory: 512Mi}
+# Maintainer assigns real OpenScaler port pairs; do not guess.
+# game-my-game: {internal: 27015, external: 12345}
+udp_allocations: {}

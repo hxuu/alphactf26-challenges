@@ -1,0 +1,6 @@
+# The repository owner reviews deployment configuration and author tooling.
+/.github/ @hxuu
+/.agents/ @hxuu
+/kona.yaml @hxuu
+/tools/ @hxuu
+/templates/ @hxuu
