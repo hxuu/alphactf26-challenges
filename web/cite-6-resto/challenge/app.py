@@ -261,6 +261,15 @@ def register_post():
     return response
 
 
+@app.get("/status/")
+@app.get("/status")
+def status_page():
+    # Legacy operator status page, on the participant-facing origin so the
+    # reflected notice and the bot login call share one origin.
+    msg = request.args.get("msg", "All systems operational.")
+    return render_template("status.html", msg=msg)
+
+
 @app.get("/login")
 def login():
     if session_user():

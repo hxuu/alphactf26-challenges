@@ -30,7 +30,7 @@ challenges:
 
             try {
               const response = await page.goto(
-                'https://shared-test.challs.alphabit.club:9092',
+                'https://shared-test.{{ kv['static'] }}:{{ kv['https_port'] }}',
                 {
                   waitUntil: 'domcontentloaded',
                   timeout: 15_000,

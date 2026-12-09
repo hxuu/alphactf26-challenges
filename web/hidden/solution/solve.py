@@ -3,6 +3,7 @@
 
 Local author stack:   python3 solve.py http://127.0.0.1:18080
 Deployed instance:    python3 solve.py https://<instance-host>:9305
+                      (port 9305 is the root kona.yaml tcp_port; keep it in the URL)
 
 The deployed endpoint is TLS/SNI-routed by Traefik and carries ordinary HTTP
 requests, so requests(1) works with certificate verification disabled.

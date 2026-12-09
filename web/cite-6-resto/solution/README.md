@@ -7,10 +7,10 @@ talk over `127.0.0.1`:
 
 | Container | Listens | Role |
 | --- | --- | --- |
-| `app` | `8000` | reservation Flask app and the dashboard bot poller |
+| `app` | `8000` | reservation Flask app, legacy status page, dashboard bot poller |
 | `nginx` | `8080` | HTTP/1.1 front end, cache, `/internal/` block |
 | `edge` | `8081` | HTTP/2 to HTTP/1.1 edge proxy (public TCP-SSL) |
-| `staff` | `8002` | staff portal, legacy status page, bot login (public HTTPS) |
+| `staff` | `8002` | staff portal and bot login (public HTTPS) |
 
 rCTF exposes the edge as `tcp-ssl` (Traefik terminates TLS, the pod sees h2)
 and the staff portal as `https` on the normal websecure port. The two public
@@ -57,29 +57,34 @@ two requests.
 
 1. `GET /portal` issues the attacker a guest `sid` cookie. `POST /portal` with
    the stage-1 token shows the support console.
-2. `POST /tickets` creates a ticket whose `url` is a same-origin path:
+2. `POST /tickets` creates a ticket whose `url` is the status page on the
+   reservation portal:
 
    ```text
-   /status/?msg=<script>document.cookie='sid=<attacker sid>;path=/'</script>
+   https://<portal-host>:9305/status/?msg=<script>document.cookie='sid=<attacker sid>;path=/'</script>
    ```
 
-   Relative ticket URLs are allowed; absolute URLs must match
-   `ALLOWED_URL_SUFFIXES`.
+   Relative ticket URLs resolve on the staff origin, so the URL is absolute
+   here. `ALLOWED_URL_SUFFIXES` includes the platform domain for exactly this.
 3. The player submits the ticket ID to the rCTF admin bot from the challenge
-   page. The bot opens `https://<staff-host>/tickets/<id>`; the staff app
-   redirects to the stored status URL.
-4. The status page renders `msg` with `|safe`, so the script runs on the staff
-   origin and overwrites the bot's cookie with the attacker's `sid`.
-5. The bot then calls `POST /bot/login` with the team flag. The endpoint adopts
-   the `sid` already in the browser and upgrades that session to
+   page. The bot opens `https://<staff-host>:9092/tickets/<id>`; the staff app
+   redirects to the stored portal URL.
+4. The status page renders `msg` with `|safe`, so the script runs on the
+   reservation origin and overwrites the bot's `sid` cookie with the
+   attacker's value.
+5. The bot then calls `POST /bot/login` with the team flag. The page is on the
+   reservation origin, so nginx forwards that call to the staff app, which
+   adopts the `sid` already in the browser and upgrades the session to
    `admin`. The session ID is not rotated, so the attacker's original cookie
    becomes the admin session.
-6. The attacker requests `/vault` with the same cookie and receives the flag.
+6. The session lives in the staff database, so the attacker requests `/vault`
+   on the staff portal with the same `sid` and receives the flag.
 
-The staff cookie is intentionally `httponly=False` and host-only
+The `sid` cookie is intentionally `httponly=False` and host-only
 (`COOKIE_DOMAIN` is unset, which the staff app treats as empty), so the status
 page can read and rewrite it. No cookie is ever set for
-`.challs.alphabit.club`.
+`.challs.alphabit.club`. The attacker's `sid` is a server-side session id, so
+the same value is valid on both origins even though the cookie jars differ.
 
 ## The admin bot
 
@@ -118,7 +123,7 @@ is test-only, not part of the deployment):
 ```sh
 docker run --rm --network host \
   -v "$PWD/browser_check.py:/browser_check.py:ro" --entrypoint python \
-  mcr.microsoft.com/playwright/python:v1.52.0-noble /browser_check.py
+  mcr.microsoft.com/playwright/python:v1.52.0-noble   /browser_check.py http://127.0.0.1:8002 <sid> <ticket> 'Alphactf{local_test}'
 ```
 
 ## Deployed reproduction
@@ -145,11 +150,13 @@ for the job log.
 - The stage-1 dashboard bot is a process in the `app` container, not a browser
   worker. It is the victim whose cached session is stolen; the rCTF admin bot
   only handles stage 2.
-- The staff portal and the status page share an origin so the cookie toss works
-  without setting a cookie on the platform's parent domain. The ticket URL is
-  stored as a relative path. This same-origin adaptation replaces the author's
-  cross-subdomain `.cite6.internal` cookie toss, which the platform cookie rule
-  prohibits.
+- The status page and the bot login share the reservation origin so the cookie
+  toss works without setting a cookie on the platform's parent domain. The
+  ticket URL is absolute and points at the portal; `/bot/login` is proxied to
+  the staff app on that origin. This same-origin adaptation replaces the
+  author's cross-subdomain `.cite6.internal` cookie toss, which the platform
+  cookie rule prohibits. The final `/vault` read still happens on the staff
+  portal because the session lives in the staff database.
 - Traefik terminates the public TLS connection and forwards plaintext bytes.
   Its default TLS ALPN list is `h2, http/1.1, acme-tls/1`, so an HTTP/2 client
   negotiates `h2` at the edge and the pod receives the h2 stream. Verify ALPN

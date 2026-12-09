@@ -76,9 +76,11 @@ The deployed instance returns the registered flag from `kona.yaml`, injected by
 the platform at runtime. The flag is not copied into the solution artifacts.
 
 The local compose reproduces the two-pod topology with the same hostnames and
-ports. The deployed endpoint is `https://<instance-host>:9305`; `solve.py`
-accepts it directly and disables certificate verification because the platform
-TLS certificate is issued for the public challenge hostname.
+ports. The deployed endpoint is `https://<instance-host>:9305`, the `tcp_port`
+from the root `kona.yaml`. Keep the port in the URL: `https://<host>` alone
+would try 443. `solve.py` accepts the full URL and disables certificate
+verification because the platform TLS certificate is issued for the public
+challenge hostname.
 
 ## Notes for reviewers
 
