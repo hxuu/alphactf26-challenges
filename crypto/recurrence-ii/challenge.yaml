@@ -1,0 +1,14 @@
+type: attachments
+name: Recurrence II
+author: AlphaCTF
+description: |-
+  Same step, one dimension less. This time only the ratio of the two moving parts is published.
+
+  Same question, how many steps ran?
+flag_file: flag.txt
+hidden: true
+points: {initial: 500, minimum: 100}
+tags: [medium]
+attachments:
+- dist/chall.py
+- dist/output.txt
