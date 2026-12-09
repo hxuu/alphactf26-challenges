@@ -1,0 +1,10 @@
+# The build context is pwn/nvault/challenge.  Handouts, solutions and local
+# secrets live outside it and must never be copied into the image.
+.env
+.env.*
+*.tar.gz
+dist/
+solution/
+handout/
+**/__pycache__
+**/*.pyc

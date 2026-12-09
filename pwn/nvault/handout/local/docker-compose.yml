@@ -1,0 +1,31 @@
+name: nvault-local
+
+services:
+  nvault:
+    build:
+      context: ..
+      dockerfile: local/Dockerfile
+    image: nvault:local
+    ports:
+      - "${NV_PORT:-31337}:31337"
+    environment:
+      # Your local flag.  Change it freely; it is sealed into your own TPM at
+      # provisioning time and the plaintext is shredded.
+      FLAG: "${FLAG:-flag{local_replica_flag}}"
+    volumes:
+      - nvault-local-tpm:/var/lib/nvault
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+      - /run:mode=755,size=8m
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/31337; head -c 64 <&3 >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 18
+      start_period: 25s
+
+volumes:
+  nvault-local-tpm:
