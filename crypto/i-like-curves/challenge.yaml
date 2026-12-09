@@ -1,0 +1,11 @@
+type: attachments
+name: I like curves
+author: AlphaCTF
+description: lets how much
+flag_file: flag.txt
+hidden: true
+points: {initial: 500, minimum: 100}
+tags: [medium]
+attachments:
+- dist/chall.py
+- dist/output.txt
