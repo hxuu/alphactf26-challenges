@@ -1,5 +1,8 @@
 # AlgeriaGuessr — private operations notes
 
+Illustrated operator and author guide: [`../docs/GUIDE.md`](../docs/GUIDE.md).
+Copy-paste author invitation: [`../docs/AUTHOR-INVITE.md`](../docs/AUTHOR-INVITE.md).
+
 AlgeriaGuessr is a live, synchronized OSINT game for the AlphaCTF venue. It is
 not a one-shot puzzle: teams play scheduled sessions, and the static challenge
 flag unlocks after a team settles its first session.
