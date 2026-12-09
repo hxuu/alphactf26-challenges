@@ -1,0 +1,12 @@
+ListenAddress 0.0.0.0
+HostKey /tmp/hostkey
+AuthorizedKeysFile .ssh/authorized_keys
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+UsePAM no
+StrictModes yes
+PermitRootLogin no
+PidFile /tmp/sshd.pid
+X11Forwarding no
+AllowTcpForwarding no
