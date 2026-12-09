@@ -17,8 +17,8 @@ import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-APP_PORT = 8080
-FLAG_PATH = "/flag/flag.txt"
+APP_PORT = 80
+FLAG_PATH = "/flag/flag_09876544567890"
 
 
 def fail(message):

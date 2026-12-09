@@ -11,6 +11,6 @@ RUN chmod 0755 /entrypoint.sh
 
 USER 10001:10001
 
-EXPOSE 8081
+EXPOSE 80
 
 ENTRYPOINT ["/entrypoint.sh"]

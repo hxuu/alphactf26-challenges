@@ -24,7 +24,7 @@ func upstreamURL() string {
 		return raw
 	}
 	host := env("POD_IP", "127.0.0.1")
-	return "http://" + net.JoinHostPort(host, env("UPSTREAM_PORT", "8081"))
+	return "http://" + net.JoinHostPort(host, env("UPSTREAM_PORT", "80"))
 }
 
 func main() {
