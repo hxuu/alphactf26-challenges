@@ -34,6 +34,11 @@ challenges:
         pods:
           - name: notes-nginx-app
             ports:
+              # nginx inside the pod, used by the PHP app's RFI.
+              - protocol: TCP
+                name: internal
+                port: 80
+              # Public edge proxy.
               - protocol: TCP
                 name: http
                 port: 8080
@@ -57,7 +62,7 @@ challenges:
                       value: "1"
 
                   ports:
-                    - containerPort: 8081
+                    - containerPort: 80
                       protocol: TCP
 
                   resources:
@@ -70,7 +75,7 @@ challenges:
 
                   readinessProbe:
                     tcpSocket:
-                      port: 8081
+                      port: 80
                     initialDelaySeconds: 2
                     periodSeconds: 3
 
@@ -105,7 +110,7 @@ challenges:
                         fieldRef:
                           fieldPath: status.podIP
                     - name: UPSTREAM_PORT
-                      value: "8081"
+                      value: "80"
 
                   ports:
                     - containerPort: 8080
@@ -152,7 +157,7 @@ challenges:
             ports:
               - protocol: TCP
                 name: http
-                port: 8081
+                port: 80
 
             egress: false
 
@@ -177,7 +182,7 @@ challenges:
                           fieldPath: metadata.annotations['rctf.osec.io/flag']
 
                   ports:
-                    - containerPort: 8081
+                    - containerPort: 80
                       protocol: TCP
 
                   resources:
@@ -190,7 +195,7 @@ challenges:
 
                   readinessProbe:
                     tcpSocket:
-                      port: 8081
+                      port: 80
                     initialDelaySeconds: 2
                     periodSeconds: 3
 

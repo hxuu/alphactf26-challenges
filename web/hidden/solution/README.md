@@ -10,8 +10,8 @@ other over `127.0.0.1`.
 | Pod | Container | Listens | Role |
 | --- | --- | --- | --- |
 | `notes-nginx-app` | `edge` | `8080` | h2c/HTTP1.1 edge proxy (public TCP-SSL) |
-| `notes-nginx-app` | `app` | `8081` | nginx front end; Flask notes app on `127.0.0.1:5000` |
-| `php-app` | `php` | `8081` | PHP built-in server, `allow_url_include=On` |
+| `notes-nginx-app` | `app` | `80` | nginx front end; Flask notes app on `127.0.0.1:5000` |
+| `php-app` | `php` | `80` | PHP built-in server, `allow_url_include=On` |
 
 The `notes-nginx-app` default vhost is the Flask notes app. A player who opens
 the instance lands there; the PHP app is reachable only with an explicit
@@ -22,7 +22,8 @@ to nginx.
 
 The note store is an `emptyDir` mounted at `/app/notes`. The flag is written at
 startup by the PHP container's entrypoint from the `FLAG` environment variable
-to `/flag/flag.txt`. The flag never exists in an image.
+to `/flag/flag_09876544567890`. The flag never exists in an image. No
+attachment is published for this challenge.
 
 rCTF exposes the `notes-nginx-app` pod as `tcp-ssl`: Traefik terminates TLS
 with SNI `hidden.<domain>` and forwards the decrypted HTTP byte stream to port
@@ -38,7 +39,7 @@ with SNI `hidden.<domain>` and forwards the decrypted HTTP byte stream to port
    `/etc/nginx/nginx.conf` and find:
    - the internal `php.localhost` vhost,
    - `set_real_ip_from 0.0.0.0/0; real_ip_header X-Forwarded-For;`,
-   - the PHP upstream `http://php-app:8081`.
+   - the PHP upstream `http://php-app:80`.
 3. **Discover the notes host.** The same LFI reads `/etc/hosts`. The instance
    operator writes host aliases for every pod, so the PHP container can reach
    the notes pod as `notes-nginx-app`.
@@ -48,7 +49,7 @@ with SNI `hidden.<domain>` and forwards the decrypted HTTP byte stream to port
    `allow 127.0.0.1;`.
 5. **LFI becomes RFI.** `index.php` applies a blacklist only to the `page`
    parameter and then calls `include $page`. With `allow_url_include=On`,
-   include `http://notes-nginx-app:8080/note?note_id=<uuid>&format=raw`. PHP
+   include `http://notes-nginx-app/note?note_id=<uuid>&format=raw`. PHP
    fetches the raw note, executes the payload, and prints the flag.
 
 The blacklist blocks `.txt`, `php`, `file`, `filter`, `..`, `%`, and similar
@@ -87,16 +88,22 @@ challenge hostname.
 - `notes-nginx-app` has an `edge` container because Traefik's TCP-SSL router
   terminates TLS with ALPN and can hand the backend HTTP/2 cleartext. nginx
   only speaks HTTP/1.1, so the edge exposes h2c and HTTP/1.1 on port `8080` and
-  forwards to nginx on the pod IP at `8081`. It preserves the player's `Host`
+  forwards to nginx on the pod IP at `80`. It preserves the player's `Host`
   and `X-Forwarded-For` verbatim. The non-loopback hop keeps the php.localhost
   allowlist dependent on the spoofed `X-Forwarded-For`, so the vhost bypass and
   rate limiting behave as before.
 - `php-app` is a separate pod so the `/etc/hosts` reconnaissance step and the
   original RFI hostname survive. The operator's intra-namespace network policy
   allows pod-to-pod traffic; `egress: false` only blocks external egress.
+- Both nginx and the PHP server listen on `80`, matching the author's compose.
+  The containers still run as UID 10001: the pod network namespace sets
+  `net.ipv4.ip_unprivileged_port_start=0`, so binding 80 needs no capability
+  and `capabilities.drop: [ALL]` stays intact. The `notes-nginx-app` Service
+  publishes `80` (nginx) and `8080` (edge); the public route still targets
+  8080.
 - The flag is injected from the pod annotation `rctf.osec.io/flag` into the PHP
-  container. `kona.yaml` keeps the real value in the private repository, outside
-  both build contexts.
+  container and written to `/flag/flag_09876544567890`. `kona.yaml` keeps the
+  real value in the private repository, outside both build contexts.
 - The PHP container runs the built-in server instead of Apache to keep the
   image small and run as UID 10001. The application code and the include
   behaviour are unchanged.
