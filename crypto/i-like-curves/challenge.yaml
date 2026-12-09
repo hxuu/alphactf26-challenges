@@ -1,7 +1,7 @@
 type: attachments
 name: I like curves
 author: AlphaCTF
-description: lets how much
+description: lets see how much
 flag_file: flag.txt
 hidden: true
 points: {initial: 500, minimum: 100}
