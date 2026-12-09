@@ -1,0 +1,366 @@
+challenges:
+  - category: web
+    name: Cite 6 Resto
+    author: fodhil
+    description: |
+      Dinner service is about to start at Cité 6 Resto. The restaurant just opened its online booking desk.
+
+      Start at the **Reservation Portal** and find the flag.
+
+      > [!NOTE]
+      > The **Reservation Portal** speaks HTTP/2 over TLS. The **Staff Portal** is a separate HTTPS service. Open both from the instance panel.
+
+      After you reach the support console, create a ticket and submit its ID to the admin bot from this challenge page.
+    hidden: true
+
+    flags:
+      rctf: Alphactf{h2cl_cookie_toss_works}
+
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+
+    adminBot:
+      code: |
+        import { Challenge, type ChallengeContext } from '../src/types'
+
+        export const challenge = new Challenge({
+          timeoutMilliseconds: 60_000,
+
+          inputs: {
+            ticket: { pattern: '^[0-9]{1,9}$' },
+          },
+
+          browser: 'chrome',
+          requireInstancerInstancesRunning: true,
+
+          handler: async (ctx: ChallengeContext): Promise<void> => {
+            const staff = ctx.job.instancerInstances.find(
+              (instance) => (instance.title ?? '').toLowerCase() === 'staff portal'
+            )
+            if (!staff) {
+              ctx.output.fatal('challenge', 'staff endpoint is not available')
+              return
+            }
+
+            const origin = `https://${staff.host}:${staff.port}`
+            const flag = ctx.job.flags?.[0]?.flag ?? ctx.job.flag
+            const page = await ctx.browserContext.newPage()
+
+            try {
+              await page.goto(`${origin}/tickets/${ctx.input.ticket}`, {
+                waitUntil: 'networkidle2',
+                timeout: 15_000,
+              })
+              await new Promise((resolve) => setTimeout(resolve, 1_000))
+
+              const status = await page.evaluate(async (token: string) => {
+                const response = await fetch('/bot/login', {
+                  method: 'POST',
+                  headers: { 'content-type': 'application/json' },
+                  body: JSON.stringify({ token }),
+                })
+                return response.status
+              }, flag)
+
+              ctx.output.info('challenge', 'reviewed ticket', {
+                ticket: ctx.input.ticket,
+                status,
+              })
+            } catch (error) {
+              ctx.output.fatal('challenge', String(error))
+            } finally {
+              await page.close()
+            }
+          },
+
+          hooksConfig: {
+            showConsoleLogs: true,
+            showBrowserErrors: true,
+            showNavigation: true,
+            limitTabsNumber: 2,
+          },
+
+          restrictDomains: {
+            host: {
+              allowRegex: [
+                { pattern: '^[a-z0-9-]+\\.challs\\.alphabit\\.club$' },
+              ],
+              disallowRegex: [{ pattern: '.*' }],
+            },
+          },
+        })
+
+    instancerConfig:
+      challengeIntegrationId: cite-6-resto
+      timeoutMilliseconds: 3600000
+
+      expose:
+        - kind: tcp-ssl
+          hostPrefix: cite-6-resto
+          containerName: cite-6-resto
+          containerPort: 8081
+          title: Reservation Portal (HTTP/2 over TLS)
+          shouldDisplay: true
+        - kind: https
+          hostPrefix: cite-6-resto-staff
+          containerName: cite-6-resto
+          containerPort: 8002
+          title: Staff Portal
+          shouldDisplay: true
+
+      config:
+        pods:
+          - name: cite-6-resto
+            ports:
+              - protocol: TCP
+                name: edge
+                port: 8081
+              - protocol: TCP
+                name: staff
+                port: 8002
+
+            egress: false
+
+            spec:
+              restartPolicy: Always
+              terminationGracePeriodSeconds: 0
+              automountServiceAccountToken: false
+              enableServiceLinks: false
+              securityContext:
+                fsGroup: 10001
+
+              containers:
+                - name: app
+                  image: "{{ images['cite-6-resto-app'] }}"
+
+                  env:
+                    - name: PORT
+                      value: "8000"
+                    - name: DB_PATH
+                      value: "/data/app.db"
+                    - name: STAFF_PORTAL_URL
+                      value: "http://127.0.0.1:8002/"
+                    - name: PROXY_HOST
+                      value: "127.0.0.1"
+                    - name: PROXY_PORT
+                      value: "8081"
+                    - name: BOT_INTERVAL
+                      value: "5"
+                    - name: BOT_AUTHORITY
+                      value: "resto.cite6.local"
+                    - name: APP_BOOTSTRAP_URL
+                      value: "http://127.0.0.1:8000/internal/bootstrap"
+                    - name: PYTHONDONTWRITEBYTECODE
+                      value: "1"
+
+                  ports:
+                    - containerPort: 8000
+                      protocol: TCP
+
+                  resources:
+                    requests:
+                      cpu: 25m
+                      memory: 32Mi
+                    limits:
+                      cpu: 250m
+                      memory: 128Mi
+
+                  readinessProbe:
+                    tcpSocket:
+                      port: 8000
+                    initialDelaySeconds: 2
+                    periodSeconds: 3
+
+                  securityContext:
+                    runAsUser: 10001
+                    runAsGroup: 10001
+                    runAsNonRoot: true
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities:
+                      drop: ["ALL"]
+                    seccompProfile:
+                      type: RuntimeDefault
+
+                  volumeMounts:
+                    - name: appdata
+                      mountPath: /data
+                    - name: tmp
+                      mountPath: /tmp
+
+                - name: nginx
+                  image: "{{ images['cite-6-resto-nginx'] }}"
+
+                  ports:
+                    - containerPort: 8080
+                      protocol: TCP
+
+                  resources:
+                    requests:
+                      cpu: 25m
+                      memory: 32Mi
+                    limits:
+                      cpu: 250m
+                      memory: 128Mi
+
+                  readinessProbe:
+                    tcpSocket:
+                      port: 8080
+                    initialDelaySeconds: 2
+                    periodSeconds: 3
+
+                  securityContext:
+                    runAsUser: 10001
+                    runAsGroup: 10001
+                    runAsNonRoot: true
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities:
+                      drop: ["ALL"]
+                    seccompProfile:
+                      type: RuntimeDefault
+
+                  volumeMounts:
+                    - name: tmp
+                      mountPath: /tmp
+
+                - name: edge
+                  image: "{{ images['cite-6-resto-edge'] }}"
+
+                  env:
+                    - name: LISTEN_HOST
+                      value: "0.0.0.0"
+                    - name: LISTEN_PORT
+                      value: "8081"
+                    - name: UPSTREAM_HOST
+                      value: "127.0.0.1"
+                    - name: UPSTREAM_PORT
+                      value: "8080"
+                    - name: FIX_DESYNC
+                      value: "0"
+
+                  ports:
+                    - containerPort: 8081
+                      protocol: TCP
+
+                  resources:
+                    requests:
+                      cpu: 25m
+                      memory: 32Mi
+                    limits:
+                      cpu: 250m
+                      memory: 128Mi
+
+                  readinessProbe:
+                    tcpSocket:
+                      port: 8081
+                    initialDelaySeconds: 2
+                    periodSeconds: 3
+
+                  securityContext:
+                    runAsUser: 10001
+                    runAsGroup: 10001
+                    runAsNonRoot: true
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities:
+                      drop: ["ALL"]
+                    seccompProfile:
+                      type: RuntimeDefault
+
+                  volumeMounts:
+                    - name: tmp
+                      mountPath: /tmp
+
+                - name: staff
+                  image: "{{ images['cite-6-resto-staff'] }}"
+
+                  env:
+                    - name: PORT
+                      value: "8002"
+                    # The rCTF operator writes the per-instance flag to this
+                    # pod annotation; the staff app reads it at runtime.
+                    - name: FLAG
+                      valueFrom:
+                        fieldRef:
+                          fieldPath: metadata.annotations['rctf.osec.io/flag']
+                    - name: DB_PATH
+                      value: "/data/stage2.db"
+                    - name: STAGE1_BOOTSTRAP_URL
+                      value: "http://127.0.0.1:8000/internal/bootstrap"
+                    - name: ALLOWED_URL_SUFFIXES
+                      value: "127.0.0.1"
+                    - name: COOKIE_DOMAIN
+                      value: ""
+                    - name: PYTHONDONTWRITEBYTECODE
+                      value: "1"
+
+                  ports:
+                    - containerPort: 8002
+                      protocol: TCP
+
+                  resources:
+                    requests:
+                      cpu: 50m
+                      memory: 64Mi
+                    limits:
+                      cpu: 500m
+                      memory: 256Mi
+
+                  readinessProbe:
+                    tcpSocket:
+                      port: 8002
+                    initialDelaySeconds: 2
+                    periodSeconds: 3
+
+                  securityContext:
+                    runAsUser: 10001
+                    runAsGroup: 10001
+                    runAsNonRoot: true
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities:
+                      drop: ["ALL"]
+                    seccompProfile:
+                      type: RuntimeDefault
+
+                  volumeMounts:
+                    - name: staffdata
+                      mountPath: /data
+                    - name: tmp
+                      mountPath: /tmp
+
+              volumes:
+                - name: appdata
+                  emptyDir:
+                    sizeLimit: 64Mi
+                - name: staffdata
+                  emptyDir:
+                    sizeLimit: 32Mi
+                - name: tmp
+                  emptyDir:
+                    sizeLimit: 256Mi
+
+deployment:
+  images:
+    - path: challenge
+      name: cite-6-resto-app
+      tag: latest
+      registryName: challenges
+      platform: linux/amd64
+    - path: nginx
+      name: cite-6-resto-nginx
+      tag: latest
+      registryName: challenges
+      platform: linux/amd64
+    - path: edge
+      name: cite-6-resto-edge
+      tag: latest
+      registryName: challenges
+      platform: linux/amd64
+    - path: staff
+      name: cite-6-resto-staff
+      tag: latest
+      registryName: challenges
+      platform: linux/amd64

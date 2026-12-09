@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Create Note - Notes App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="mb-0">Create New Note</h2>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="form-group">
+                        <label for="content" class="form-label">Note Content</label>
+                        <textarea class="form-control" id="content" name="content" rows="15" required
+                                  placeholder="Write your note content here...
+
+You can use multiple lines and format your text as needed."></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-between gap-3">
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            Save Note
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <small class="text-muted">
+                Your note will be assigned a unique ID and saved securely.
+                Your notes are stored as raw text files, so you can access them anytime.
+            </small>
+        </div>
+    </div>
+</div>
+{% endblock %}
