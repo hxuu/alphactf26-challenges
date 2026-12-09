@@ -1,0 +1,89 @@
+challenges:
+- category: pwn
+  name: pwnpwnpwnpwnpwnpwnpwnpwn
+  author: nothoudaifa
+  description: lotta pwn
+  hidden: true
+  flags:
+    rctf: Alphactf{al_tasaro3_al_kawni_kasjdhadfkjhdfaskjfdjhdaflkjh}
+  scoring:
+    initialValue: 500
+    minimumValue: 100
+  attachments:
+    files:
+    - dist/randomizer.py
+    - dist/chall.s
+    stripComponents: 1
+  instancerConfig:
+    challengeIntegrationId: pwn-autopwn
+    timeoutMilliseconds: 1800000
+    expose:
+    - kind: tcp-ssl
+      hostPrefix: pwn-autopwn
+      containerName: app
+      containerPort: 1337
+    config:
+      pods:
+      - name: app
+        egress: false
+        ports:
+        - protocol: TCP
+          port: 1337
+        spec:
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          containers:
+          - name: app
+            image: '{{ images[''pwn-autopwn''] }}'
+            imagePullPolicy: Always
+            ports:
+            - containerPort: 1337
+              protocol: TCP
+            env:
+            - name: FLAG
+              value: Alphactf{al_tasaro3_al_kawni_kasjdhadfkjhdfaskjfdjhdaflkjh}
+            - name: PORT
+              value: '1337'
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
+            securityContext:
+              runAsUser: 0
+              runAsGroup: 0
+              runAsNonRoot: false
+              allowPrivilegeEscalation: true
+              readOnlyRootFilesystem: false
+              capabilities:
+                drop:
+                - ALL
+                add:
+                - FOWNER
+                - SETGID
+                - SETUID
+              seccompProfile:
+                type: RuntimeDefault
+            volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            readinessProbe:
+              tcpSocket:
+                port: 1337
+              initialDelaySeconds: 2
+              periodSeconds: 3
+          volumes:
+          - name: tmp
+            emptyDir:
+              sizeLimit: 64Mi
+          restartPolicy: Always
+          terminationGracePeriodSeconds: 0
+deployment:
+  images:
+  - path: challenge
+    name: pwn-autopwn
+    tag: latest
+    registryName: challenges
+    platform: linux/amd64
