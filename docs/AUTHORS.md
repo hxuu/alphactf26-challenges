@@ -2,15 +2,14 @@
 
 **Goal:** write the challenge, not the infrastructure. The toolkit creates native Konata v0.0.33 configuration. You never need production SSH, GHCR write access, Kubernetes credentials, or an rCTF admin token.
 
-## Quick start (five commands)
+## Quick start
 
-Prerequisites: Git, Python 3.12+, Docker Engine + Compose v2 (online challenges), and access to the private challenge repo. Run from the repo root. Use your existing Python venv if available; otherwise create one.
+Prerequisites are Git, Python 3.12+, Docker Engine with Compose v2 for online challenges, and access to the private challenge repo. From the repo root, [create a challenge branch](../README.md#1-create-a-challenge-branch) and [complete the deployment interview](../README.md#2-complete-the-deployment-interview) before scaffolding. Activate an existing virtual environment or create one below.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r tools/requirements.txt
-git switch -c challenge/my-web
+python -m pip install -r tools/requirements.txt konata==0.0.33
 python tools/challenge.py new instanced-web web/my-web
 ```
 
@@ -31,14 +30,21 @@ port: 8080
 ```bash
 python tools/challenge.py local web/my-web  # Ctrl+C stops and removes local containers
 # In a second terminal: curl -f http://127.0.0.1:8080
-python tools/challenge.py render web/my-web
-python tools/challenge.py check web/my-web
+python tools/challenge.py render web/my-web --konata
+python tools/challenge.py check --konata
 git add web/my-web
 git commit -m 'Add my web challenge'
-git format-patch -1 --stdout > ../my-web.patch
 ```
 
-Send the patch privately to a maintainer. It can contain private flags and solution files. The maintainer applies it with `git am` on a review branch and opens a PR. Approved merges to main are deployed by the existing GitHub Actions pipeline. The `local` command builds and tests on your computer.
+## Submit for review
+
+With write access, push your challenge branch with `git push -u origin HEAD` and open a PR against `main`. With read-only access, export the commits on your challenge branch.
+
+```bash
+git format-patch --stdout origin/main..HEAD > ../my-web.patch
+```
+
+Send the patch privately to a maintainer because it may contain flags and solution files. The maintainer applies it with `git am` on a review branch, pushes the branch, and opens the PR. Approved merges to `main` trigger deployment.
 
 ## Choose your template
 
