@@ -16,6 +16,7 @@ Inventory the README, Compose and Dockerfiles, source layout, handouts, private 
 - Reuse an existing challenge directory and configuration when present. For a new directory, use `category/lowercase-slug` as described in the author guide. Keep only deliberately published files in `dist/` and review Docker contexts and ignore rules for private files. Keep the original metadata and review materials.
 - Match the simplest supported topology using `python tools/challenge.py new TYPE CATEGORY/SLUG`. Keep HTTPS for ordinary Web workloads. Use hidden metadata for initial review, deny instance egress by default, and start with the toolkit's bounded resource profile. Confirm flag handling independently of whether a service is shared or instanced.
 - For multiple pods, multiple public endpoints, custom volumes, or a custom flag provider, use [native Konata](../../../docs/NATIVE.md). Keep a single native `kona.yaml`, preserve image build contexts and internal ports, and request infrastructure review for the topology. Keep shared defaults and CI settings out of a challenge import.
+- When a challenge needs new or revised player-facing copy, follow [alphactf-challenge-description](../alphactf-challenge-description/SKILL.md) before rendering the config.
 
 ## Validate and prepare the PR
 

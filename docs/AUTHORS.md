@@ -16,6 +16,8 @@ python tools/challenge.py new instanced-web web/my-web
 
 Edit `web/my-web/challenge.yaml`, implement the app in `challenge/`, and document a working solution in `solution/README.md`.
 
+Use the [description skill](../.agents/skills/alphactf-challenge-description/SKILL.md) for player-facing copy. Write in active voice, skip em dashes, and use rCTF's Markdown formatting for player instructions.
+
 ```yaml
 type: instanced-web
 name: My Web Challenge
