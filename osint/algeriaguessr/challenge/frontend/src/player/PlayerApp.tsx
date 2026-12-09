@@ -10,9 +10,8 @@ import { prefetchMap } from "../map/loader";
 import { devLogin, logout, teamIdForQuickLogin } from "../net/auth";
 import { useSession } from "../net/useSession";
 import { useLiveGame, type LiveGame } from "../net/useLiveGame";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { CountdownScreen } from "./CountdownScreen";
@@ -89,15 +88,15 @@ function TeamGame({
   const handOff = useCallback(() => {
     setBusy(true);
     const ok = game.handOffPilot();
-    if (ok) toasts.push("info", "Pilot seat released", "A teammate can take over immediately.");
-    else toasts.push("error", "Hand off failed", "You are not the pilot or the connection is down.");
+    if (ok) toasts.push("info", "Pilot seat released");
+    else toasts.push("error", "Hand off failed", "You are not the pilot, or the connection is down.");
     window.setTimeout(() => setBusy(false), 600);
   }, [game, toasts]);
 
   const takeOver = useCallback(() => {
     setBusy(true);
     const ok = game.claimPilot();
-    if (!ok) toasts.push("error", "Cannot take the seat", "Wait for the 15 s hold to finish, then try again.");
+    if (!ok) toasts.push("error", "Seat unavailable", "Wait for the 15 s hold to finish.");
     window.setTimeout(() => setBusy(false), 900);
   }, [game, toasts]);
 
@@ -129,7 +128,6 @@ function TeamGame({
         {game.phase === "lobby" || game.phase === "voided" ? (
           <LobbyScreen
             game={game}
-            teamName={team.name}
             teamId={team.id}
             points={points}
             rank={rank}
@@ -148,7 +146,6 @@ function TeamGame({
         ) : (
           <LobbyScreen
             game={game}
-            teamName={team.name}
             teamId={team.id}
             points={points}
             rank={rank}
@@ -187,25 +184,15 @@ export function PlayerApp() {
         <aside className="relative hidden flex-col justify-between overflow-hidden bg-foreground px-10 py-10 text-background lg:flex xl:px-14">
           <div className="flex items-center justify-between gap-4">
             <Logo tone="inverse" />
-            <span className="font-data text-[10px] uppercase tracking-[0.12em] text-background/55">
-              36.7538° N / 3.0588° E
-            </span>
+            <span className="font-data text-[10px] tracking-[0.12em] text-background/55">36.7538° N / 3.0588° E</span>
           </div>
-          <div className="max-w-xl space-y-5">
-            <span className="font-data text-[10px] uppercase tracking-[0.18em] text-background/50">Surface access</span>
+          <div className="max-w-xl space-y-4">
             <h1 className="font-display text-6xl leading-[0.92] tracking-[-0.04em]">
-              Signed in as <em>{me.scope}</em>.
+              This session is for the <em>{me.scope}</em> surface.
             </h1>
-            <p className="max-w-md text-sm leading-relaxed text-background/65">
-              This browser session belongs to an organizer surface, not a player team. Switch to the surface this
-              session was issued for, or sign out and enter a team token.
-            </p>
+            <p className="text-sm text-background/60">Switch surface, or sign out and enter a team token.</p>
           </div>
-          <div className="flex flex-wrap gap-8 border-t border-background/15 pt-5 font-data text-[10px] uppercase tracking-[0.08em] text-background/50">
-            <span>Player / team surfaces</span>
-            <span>Auth / signed cookie</span>
-            <span>16 teams</span>
-          </div>
+          <div className="h-px w-full bg-background/15" aria-hidden="true" />
         </aside>
 
         <main className="flex items-center justify-center px-6 py-12">
@@ -215,7 +202,6 @@ export function PlayerApp() {
                 <ShieldCheck className="size-5" aria-hidden="true" />
               </div>
               <CardTitle className="font-display text-3xl font-normal leading-tight">Switch surface</CardTitle>
-              <CardDescription>Sign out, or open the surface this session belongs to.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-2.5 px-6 py-5">
               {me.scope === "admin" ? (
@@ -306,15 +292,10 @@ export function PlayerApp() {
       ) : null}
       {me?.mode === "local" ? (
         <div className="quick-login mt-6 space-y-3.5 rounded-xl border border-border/80 bg-card p-4 shadow-card">
-          <div className="flex items-center justify-between gap-3">
-            <strong className="flex items-center gap-2 text-[13px] font-semibold">
-              <Users className="size-3.5 text-primary" aria-hidden="true" />
-              Local Dev Quick-Login
-            </strong>
-            <Badge variant="secondary" className="h-5 px-2 font-data text-[9px] uppercase tracking-[0.06em] text-muted-foreground">
-              No passwords
-            </Badge>
-          </div>
+          <strong className="flex items-center gap-2 text-[13px] font-semibold">
+            <Users className="size-3.5 text-primary" aria-hidden="true" />
+            Local Dev Quick-Login
+          </strong>
           <Separator />
           <div className="quick-grid grid grid-cols-4 gap-1.5">
             {Array.from({ length: 16 }, (_, index) => index + 1).map((n) => (

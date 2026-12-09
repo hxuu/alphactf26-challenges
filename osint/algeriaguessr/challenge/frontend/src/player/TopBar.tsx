@@ -1,4 +1,4 @@
-import { CircleHelp, LogOut, Radio } from "lucide-react";
+import { CircleHelp, LogOut } from "lucide-react";
 import { Logo } from "../components/Logo";
 import { MuteButton } from "../components/MuteButton";
 import { ConnectionBadge } from "../components/ConnectionBadge";
@@ -35,30 +35,27 @@ export function PlayerTopBar({
   handOffDisabled,
 }: PlayerTopBarProps) {
   return (
-    <header className="player-topbar sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-[1500px] items-center gap-3 px-5 lg:px-8">
+    <header className="player-topbar sticky top-0 z-40 h-14 border-b border-border bg-background">
+      <div className="mx-auto flex h-full w-full max-w-[1520px] items-center gap-3 px-4 lg:px-6">
         <Logo className="shrink-0" />
 
-        <div className="ml-1 hidden min-w-0 max-w-[20rem] shrink xl:block">
+        <div className="ml-1 hidden min-w-0 shrink xl:block">
           <Badge
             variant="outline"
-            className="session-chip h-7 w-full items-center gap-1.5 border-border/80 bg-card/60 px-2.5 font-data text-[10px] font-medium tracking-[0.04em] text-muted-foreground"
+            className="session-chip h-6 max-w-[20rem] items-center gap-1.5 rounded-md border-border/80 bg-secondary/50 px-2 font-data text-[10px] font-normal tracking-[0.02em] text-muted-foreground"
             data-testid="session-chip"
             title={sessionLabel}
           >
-            <Radio className="size-3 shrink-0 text-primary" aria-hidden="true" />
+            <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
             <span className="truncate">{sessionLabel}</span>
           </Badge>
         </div>
 
-        <div className="ml-auto flex min-w-0 items-center gap-3">
-          <div className="hidden min-w-0 items-baseline gap-2 lg:flex">
-            <span className="topbar-team-name max-w-[11rem] truncate text-[13px] font-medium">{teamName}</span>
-            <span className="text-border" aria-hidden="true">
-              /
-            </span>
+        <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <div className="hidden min-w-0 items-baseline gap-2 pr-1 lg:flex">
+            <span className="topbar-team-name max-w-[9rem] truncate text-[13px] font-medium">{teamName}</span>
             <span
-              className="topbar-points font-data text-sm tabular-nums"
+              className="topbar-points font-data text-[17px] leading-none tabular-nums"
               title={`${formatPoints(points)} of ${TEAM_SCORE_CAP} CTF points`}
             >
               {formatPoints(points)}
@@ -66,13 +63,13 @@ export function PlayerTopBar({
             </span>
           </div>
 
-          <Separator orientation="vertical" className="hidden h-6 lg:block" />
+          <Separator orientation="vertical" className="hidden h-5 lg:block" />
 
           {isPilot ? (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0.5">
               <Badge
                 variant="outline"
-                className="role-chip is-pilot h-6 gap-1.5 border-primary/30 bg-primary/10 px-2 font-data text-[10px] tracking-[0.08em] text-primary uppercase"
+                className="role-chip is-pilot h-6 gap-1.5 rounded-md border-primary/25 bg-primary/[0.07] px-2 text-[11px] font-medium tracking-[0.02em] text-primary"
               >
                 <span className="role-mark size-1.5 rounded-full bg-primary" aria-hidden="true" />
                 Pilot
@@ -80,7 +77,7 @@ export function PlayerTopBar({
               <Button
                 variant="ghost"
                 size="xs"
-                className="role-handoff h-6 px-2 text-[10px] font-medium text-primary hover:bg-primary/10 hover:text-primary"
+                className="role-handoff h-6 px-1.5 text-[11px] font-medium text-muted-foreground hover:bg-primary/10 hover:text-primary"
                 onClick={onHandOff}
                 disabled={handOffDisabled}
                 title="Release the pilot seat"
@@ -91,7 +88,7 @@ export function PlayerTopBar({
           ) : (
             <Badge
               variant="outline"
-              className="role-chip h-6 gap-1.5 border-border/80 bg-secondary/60 px-2 font-data text-[10px] tracking-[0.08em] text-muted-foreground uppercase"
+              className="role-chip h-6 gap-1.5 rounded-md border-border/80 bg-secondary/50 px-2 text-[11px] font-medium tracking-[0.02em] text-muted-foreground"
             >
               <span className="role-mark size-1.5 rounded-full bg-muted-foreground/60" aria-hidden="true" />
               Watching
@@ -105,7 +102,7 @@ export function PlayerTopBar({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="help-btn text-muted-foreground hover:text-foreground"
+                className="help-btn hidden text-muted-foreground hover:text-foreground sm:inline-flex"
                 onClick={onHelp}
                 aria-label="How to play"
               >
@@ -121,12 +118,12 @@ export function PlayerTopBar({
             variant="ghost"
             size="sm"
             className={cn(
-              "player-signout h-8 gap-1.5 px-2.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
+              "player-signout h-8 gap-1.5 px-2 text-[12px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
             )}
             onClick={onLogout}
           >
             <LogOut className="size-3.5" aria-hidden="true" />
-            Sign out
+            <span className="hidden md:inline">Sign out</span>
           </Button>
         </div>
       </div>

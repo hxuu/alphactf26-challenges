@@ -1,8 +1,6 @@
-import { useMemo, useRef, type PointerEvent } from "react";
-import { CalendarClock } from "lucide-react";
-import { YEAR_MAX, YEAR_MIN, YEAR_MIDPOINT } from "../contracts/constants";
+import { useRef, type PointerEvent } from "react";
+import { YEAR_MAX, YEAR_MIDPOINT, YEAR_MIN } from "../contracts/constants";
 import { Slider } from "@/components/ui/slider";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 interface YearSliderProps {
@@ -18,12 +16,7 @@ const TICKS = (() => {
   return ticks;
 })();
 
-const LABELS = (() => {
-  const labels: number[] = [];
-  for (let year = YEAR_MIN; year <= YEAR_MAX; year += 40) labels.push(year);
-  labels.push(YEAR_MAX);
-  return labels;
-})();
+const LABELS = [YEAR_MIN, YEAR_MIDPOINT, YEAR_MAX];
 
 function pct(year: number): number {
   return ((year - YEAR_MIN) / (YEAR_MAX - YEAR_MIN)) * 100;
@@ -33,7 +26,6 @@ export function YearSlider({ value, onChange, disabled = false }: YearSliderProp
   const current = value ?? YEAR_MIDPOINT;
   const latestRef = useRef(current);
   latestRef.current = current;
-  const labels = useMemo(() => LABELS, []);
 
   // A first interaction on the untouched midpoint still has to commit 1928:
   // Radix does not emit a change when the pointer lands on the existing value.
@@ -45,50 +37,28 @@ export function YearSlider({ value, onChange, disabled = false }: YearSliderProp
 
   return (
     <section className={cn("year-slider", disabled && "is-disabled")} aria-labelledby="year-heading">
-      <div className="rail-head year-head flex items-start gap-3">
-        <span className="rail-index mt-0.5 font-data text-[10px] font-medium tracking-[0.1em] text-muted-foreground">
-          02
+      <div className="year-head flex items-baseline justify-between gap-4">
+        <h2
+          id="year-heading"
+          className="font-data text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase"
+        >
+          Year
+        </h2>
+        <span
+          className={cn(
+            "year-value block font-data text-4xl leading-none tracking-[-0.03em] tabular-nums",
+            value === undefined && "is-unset text-muted-foreground/35",
+            disabled && "text-muted-foreground",
+          )}
+          data-testid="year-value"
+        >
+          {value === undefined ? "—" : value}
         </span>
-        <div className="rail-head-copy min-w-0 flex-1">
-          <h2 id="year-heading" className="flex items-center gap-1.5 text-sm font-semibold leading-tight">
-            <CalendarClock className="size-3.5 text-gold-foreground" aria-hidden="true" />
-            Year
-          </h2>
-          <p className="rail-note mt-0.5 text-[11px] leading-snug text-muted-foreground">
-            {value === undefined
-              ? "Exact year the photo was taken"
-              : disabled
-                ? "Read-only for this round"
-                : "Drag to adjust the exact year"}
-          </p>
-        </div>
-        <div className="year-readout shrink-0 text-right">
-          <span
-            className={cn(
-              "year-value block font-data text-2xl leading-none tabular-nums",
-              value === undefined && "is-unset text-muted-foreground/50",
-            )}
-            data-testid="year-value"
-          >
-            {value === undefined ? "—" : value}
-          </span>
-          <Badge
-            variant="outline"
-            className={cn(
-              "year-state mt-1 h-4 px-1.5 font-data text-[8px] uppercase tracking-[0.08em]",
-              value === undefined
-                ? "border-dashed border-border bg-transparent text-muted-foreground"
-                : "border-primary/25 bg-primary/5 text-primary",
-            )}
-          >
-            {value === undefined ? "Not set" : "Selected"}
-          </Badge>
-        </div>
       </div>
 
-      <div className="year-track-wrap mt-4">
+      <div className="year-track-wrap mt-2">
         <div
-          className="px-3"
+          className="px-3 py-2"
           data-testid="year-slider"
           aria-valuetext={value === undefined ? "No year chosen" : String(value)}
           onPointerUp={commitUntouched}
@@ -107,20 +77,20 @@ export function YearSlider({ value, onChange, disabled = false }: YearSliderProp
               onChange(year);
             }}
             className={cn(
-              "year-range [&_[data-slot=slider-track]]:h-2 [&_[data-slot=slider-track]]:bg-secondary [&_[data-slot=slider-range]]:bg-primary [&_[data-slot=slider-thumb]]:size-6 [&_[data-slot=slider-thumb]]:border-2 [&_[data-slot=slider-thumb]]:border-primary [&_[data-slot=slider-thumb]]:bg-card [&_[data-slot=slider-thumb]]:shadow-sm [&_[data-slot=slider-thumb]]:after:-inset-3",
+              "year-range [&_[data-slot=slider-track]]:h-2.5 [&_[data-slot=slider-track]]:bg-secondary [&_[data-slot=slider-range]]:bg-primary [&_[data-slot=slider-thumb]]:size-7 [&_[data-slot=slider-thumb]]:border-[3px] [&_[data-slot=slider-thumb]]:border-primary [&_[data-slot=slider-thumb]]:bg-card [&_[data-slot=slider-thumb]]:shadow-sm [&_[data-slot=slider-thumb]]:after:-inset-3",
               value === undefined &&
-                "[&_[data-slot=slider-range]]:bg-muted-foreground/20 [&_[data-slot=slider-thumb]]:border-muted-foreground/40",
+                "[&_[data-slot=slider-range]]:bg-muted-foreground/20 [&_[data-slot=slider-thumb]]:border-muted-foreground/35",
               disabled && "cursor-not-allowed opacity-60",
             )}
           />
         </div>
 
-        <div className="year-ticks relative mx-3 mt-2 h-1.5" aria-hidden="true">
+        <div className="year-ticks relative mx-3 h-1" aria-hidden="true">
           {TICKS.map((year) => (
             <span
               key={year}
               className={cn(
-                "year-tick absolute top-0 h-1.5 w-px -translate-x-1/2 bg-border",
+                "year-tick absolute top-0 h-1 w-px -translate-x-1/2 bg-border",
                 Math.abs(year - current) < 1 && "is-current bg-primary",
               )}
               style={{ left: `${pct(year)}%` }}
@@ -128,19 +98,14 @@ export function YearSlider({ value, onChange, disabled = false }: YearSliderProp
           ))}
         </div>
 
-        <div className="year-labels relative mx-3 mt-1.5 h-4" aria-hidden="true">
-          {labels.map((year) => (
-            <span
-              key={year}
-              className="year-label absolute -translate-x-1/2 font-data text-[9px] tabular-nums text-muted-foreground first:translate-x-0 last:-translate-x-full"
-              style={{ left: `${pct(year)}%` }}
-            >
+        <div className="year-labels relative mx-3 mt-1.5 flex justify-between font-data text-[9px] tabular-nums text-muted-foreground" aria-hidden="true">
+          {LABELS.map((year) => (
+            <span key={year} className={cn("year-label", year === YEAR_MIDPOINT && "text-muted-foreground/60")}>
               {year}
             </span>
           ))}
         </div>
       </div>
-
     </section>
   );
 }
