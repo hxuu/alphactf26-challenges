@@ -1,5 +1,5 @@
 challenges:
-  - category: web
+  - category: osint
     name: AlgeriaGuessr
     author: RedhaIWNL
     description: |
