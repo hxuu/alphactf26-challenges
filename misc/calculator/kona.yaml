@@ -10,6 +10,11 @@ challenges:
     Read the attached source, then connect and break it.
 
 
+    > [!CONNECTION]
+
+    > ncat --ssl misc-calculator.challs.alphabit.club 9305
+
+
     Flag format: `Alphactf{...}`'
   hidden: true
   flags:

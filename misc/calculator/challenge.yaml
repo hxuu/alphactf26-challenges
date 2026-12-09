@@ -6,6 +6,9 @@ description: |-
 
   Read the attached source, then connect and break it.
 
+  > [!CONNECTION]
+  > ncat --ssl misc-calculator.challs.alphabit.club 9305
+
   Flag format: `Alphactf{...}`
 flag_file: flag.txt
 hidden: true
