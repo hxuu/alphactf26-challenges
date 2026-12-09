@@ -8,7 +8,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 KINDS = ('static','attachments','instanced-web','instanced-pwn','shared-web','shared-pwn','shared-udp','shared-web-bot','instanced-web-multi')
-CATEGORIES = ('web','pwn','crypto','reverse','forensics','misc','game','blockchain','osint')
+CATEGORIES = ('web','pwn','crypto','reverse','forensics','misc','game','blockchain','osint','machine')
 INFRA = None
 
 class UniqueLoader(yaml.SafeLoader):
