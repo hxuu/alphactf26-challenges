@@ -142,6 +142,8 @@ Use a 16:9 display and full-screen the browser.
 
 ![Stage reveal](screenshots/15-stage-reveal.png)
 
+![Stage complete](screenshots/17-stage-complete.png)
+
 The stage is read-only. It shows:
 
 - the next session and global standings in the lobby;
@@ -170,6 +172,8 @@ Players sign in at `/` with the team token issued by rCTF.
   round breakdown and the challenge flag.
 
 ![Player round](screenshots/11b-player-round-filled.png)
+
+![Player reveal](screenshots/14-player-reveal.png)
 
 ![Player summary with the unlocked flag](screenshots/16-player-summary.png)
 
