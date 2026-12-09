@@ -1,0 +1,18 @@
+challenges:
+  - category: crypto
+    name: Attachment Test
+    author: AlphaCTF
+    description: Decode the attached message.
+    hidden: true
+
+    attachments:
+      files:
+        - "challenge/"
+      stripComponents: 1
+
+    flags:
+      rctf: ALPHA{attachments_work}
+
+    scoring:
+      initialValue: 100
+      minimumValue: 100

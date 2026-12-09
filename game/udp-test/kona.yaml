@@ -1,0 +1,107 @@
+
+challenges:
+  - category: game
+    name: UDP Game Test
+    author: AlphaCTF
+    description: |
+      UDP infrastructure test.
+
+      Host: game.challs.alphabit.club
+      Port: 9057
+
+    hidden: true
+
+    flags:
+      rctf: ALPHA{udp_works}
+
+    scoring:
+      initialValue: 100
+      minimumValue: 100
+
+deployment:
+  images:
+    - path: challenge
+      name: udp-game-test
+      tag: latest
+      registryName: challenges
+      platform: linux/amd64
+
+  kubernetesInlineManifests:
+    - clusterName: main
+      rolloutRestart:
+        image: true
+
+      documents:
+        - apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: udp-game-test
+            namespace: "{{ kv['namespace'] }}"
+          spec:
+            replicas: 1
+            selector:
+              matchLabels:
+                app: udp-game-test
+            template:
+              metadata:
+                labels:
+                  app: udp-game-test
+              spec:
+                automountServiceAccountToken: false
+                enableServiceLinks: false
+
+                securityContext:
+                  runAsNonRoot: true
+                  seccompProfile:
+                    type: RuntimeDefault
+
+                containers:
+                  - name: game
+                    image: "{{ images['udp-game-test'] }}"
+                    imagePullPolicy: Always
+
+                    ports:
+                      - containerPort: 27015
+                        protocol: UDP
+
+                    resources:
+                      requests: { cpu: 50m, memory: 32Mi }
+                      limits: { cpu: 500m, memory: 256Mi }
+
+                    securityContext:
+                      runAsUser: 10001
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                        drop: ["ALL"]
+
+        - apiVersion: v1
+          kind: Service
+          metadata:
+            name: udp-game-test
+            namespace: "{{ kv['namespace'] }}"
+          spec:
+            type: LoadBalancer
+            selector:
+              app: udp-game-test
+            ports:
+              - port: 27015
+                targetPort: 27015
+                protocol: UDP
+
+        - apiVersion: networking.k8s.io/v1
+          kind: NetworkPolicy
+          metadata:
+            name: allow-udp-game
+            namespace: "{{ kv['namespace'] }}"
+          spec:
+            podSelector:
+              matchLabels:
+                app: udp-game-test
+            policyTypes:
+              - Ingress
+            ingress:
+              - ports:
+                  - protocol: UDP
+                    port: 27015
+

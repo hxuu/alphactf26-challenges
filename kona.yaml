@@ -1,0 +1,25 @@
+secrets:
+  token:
+    env: RCTF_TOKEN
+
+rctf:
+  baseUrl: https://ctf.alphabit.club
+  teamToken:
+    secret: token
+
+registries:
+  challenges: ghcr.io/hxuu
+
+clusters:
+  main:
+    useDefault: true
+
+kv:
+  static: challs.alphabit.club
+  instancer: challs.alphabit.club
+
+  namespace: shared-challenges
+  https_port: "9092"
+  tcp_port: "9305"
+
+challenge_id_format: path

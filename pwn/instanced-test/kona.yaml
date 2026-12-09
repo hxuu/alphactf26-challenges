@@ -1,0 +1,70 @@
+challenges:
+  - category: pwn
+    name: Konata Pwn Test
+    author: AlphaCTF
+    description: TCP-SSL deployment test.
+    hidden: true
+
+    flags:
+      rctf: ALPHA{tcp_works}
+
+    scoring:
+      initialValue: 100
+      minimumValue: 100
+
+    instancerConfig:
+      instancer: k8s
+      challengeIntegrationId: konata-pwn-test
+      timeoutMilliseconds: 1800000
+
+      expose:
+        - kind: tcp-ssl
+          hostPrefix: konata-pwn
+          containerName: app
+          containerPort: 1337
+
+      config:
+        pods:
+          - name: app
+            ports:
+              - protocol: TCP
+                port: 1337
+
+            egress: false
+
+            spec:
+              restartPolicy: Always
+              terminationGracePeriodSeconds: 0
+              automountServiceAccountToken: false
+              enableServiceLinks: false
+
+              containers:
+                - name: app
+                  image: "{{ images['konata-pwn-test'] }}"
+
+                  resources:
+                    requests:
+                      cpu: 25m
+                      memory: 32Mi
+                    limits:
+                      cpu: 250m
+                      memory: 128Mi
+
+                  readinessProbe:
+                    tcpSocket:
+                      port: 1337
+
+                  securityContext:
+                    runAsNonRoot: true
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities:
+                      drop: ["ALL"]
+
+deployment:
+  images:
+    - path: challenge
+      name: konata-pwn-test
+      tag: v1
+      registryName: challenges
+      platform: linux/amd64

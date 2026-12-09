@@ -1,0 +1,115 @@
+
+name: Deploy challenges
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alphactf-deployment
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+
+    outputs:
+      matrix: ${{ steps.detect.outputs.matrix }}
+      should_sync: ${{ steps.detect.outputs.should-sync }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: project-sekai-ctf/konata-deploy-action/detect@main
+        id: detect
+
+  sync:
+    needs: detect
+    if: needs.detect.outputs.should_sync == 'true'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      matrix:
+        challenge: ${{ fromJson(needs.detect.outputs.matrix) }}
+      fail-fast: false
+      max-parallel: 3
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Konata
+        run: pip install konata==0.0.33
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ vars.GHCR_USERNAME }}
+          password: ${{ secrets.GHCR_TOKEN }}
+
+      - name: Configure Kubernetes tunnel
+        env:
+          SSH_KEY: ${{ secrets.KUBE_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.KUBE_SSH_KNOWN_HOSTS }}
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
+          SSH_HOST: ${{ vars.KUBE_SSH_HOST }}
+          SSH_PORT: ${{ vars.KUBE_SSH_PORT }}
+          SSH_USER: ${{ vars.KUBE_SSH_USER }}
+        run: |
+          umask 077
+          mkdir -p "$HOME/.ssh" "$HOME/.kube"
+
+          printf '%s\n' "$SSH_KEY" \
+            > "$HOME/.ssh/alphactf"
+
+          printf '%s\n' "$KNOWN_HOSTS" \
+            > "$HOME/.ssh/known_hosts"
+
+          printf '%s' "$KUBECONFIG_B64" | base64 -d \
+            > "$HOME/.kube/alphactf.yaml"
+
+          ssh -fN \
+            -i "$HOME/.ssh/alphactf" \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ExitOnForwardFailure=yes \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=3 \
+            -p "$SSH_PORT" \
+            -L 127.0.0.1:16443:127.0.0.1:6443 \
+            "$SSH_USER@$SSH_HOST"
+
+          echo "KUBECONFIG=$HOME/.kube/alphactf.yaml" \
+            >> "$GITHUB_ENV"
+
+      - name: Verify Kubernetes connection
+        run: |
+          kubectl get deployments \
+            -n shared-challenges \
+            --request-timeout=15s
+
+      - name: Deploy challenge
+        env:
+          RCTF_TOKEN: ${{ secrets.RCTF_TOKEN }}
+          CHALLENGE_PATH: ${{ matrix.challenge }}
+        run: |
+          kona sync "$CHALLENGE_PATH"
+
+      - name: Deployment summary
+        env:
+          CHALLENGE_PATH: ${{ matrix.challenge }}
+        run: |
+          echo "Deployed: $CHALLENGE_PATH" \
+            >> "$GITHUB_STEP_SUMMARY"
+

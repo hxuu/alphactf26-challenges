@@ -1,0 +1,13 @@
+challenges:
+  - category: misc
+    name: Konata Test
+    author: hxuu
+    description: Testing automated deployment.
+    hidden: true
+
+    flags:
+      rctf: Alphactf{konata_works}
+
+    scoring:
+      initialValue: 100
+      minimumValue: 100

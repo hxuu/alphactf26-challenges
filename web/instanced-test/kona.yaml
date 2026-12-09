@@ -1,0 +1,74 @@
+challenges:
+  - category: web
+    name: Konata Instanced Test
+    author: Anas
+    description: Automated instancer deployment test.
+    hidden: true
+
+    flags:
+      rctf: ALPHA{instancer_works}
+
+    scoring:
+      initialValue: 100
+      minimumValue: 100
+
+    instancerConfig:
+      challengeIntegrationId: konata-instanced-test
+      timeoutMilliseconds: 1800000
+
+      expose:
+        - kind: https
+          hostPrefix: konata-web
+          containerName: app
+          containerPort: 8080
+          shouldDisplay: true
+
+      config:
+        pods:
+          - name: app
+            ports:
+              - protocol: TCP
+                name: http
+                port: 8080
+
+            egress: false
+
+            spec:
+              restartPolicy: Always
+              terminationGracePeriodSeconds: 0
+              automountServiceAccountToken: false
+              enableServiceLinks: false
+
+              containers:
+                - name: app
+                  image: "{{ images['konata-web-test'] }}"
+
+                  resources:
+                    requests:
+                      cpu: 25m
+                      memory: 32Mi
+                    limits:
+                      cpu: 250m
+                      memory: 128Mi
+
+                  readinessProbe:
+                    tcpSocket:
+                      port: 8080
+                    initialDelaySeconds: 2
+                    periodSeconds: 3
+
+                  securityContext:
+                    runAsNonRoot: true
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities:
+                      drop: ["ALL"]
+
+deployment:
+  images:
+    - path: challenge
+      name: konata-web-test
+      tag: v1
+      registryName: challenges
+      platform: linux/amd64
+
