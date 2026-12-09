@@ -1,0 +1,17 @@
+type: attachments
+name: blue room
+author: koyphshi
+description: |-
+  dear blue room visitor, you have been binded to a commitment worth 16 ETH, sadly that is not enough to enter the room :<
+
+  > [!CONNECTION]
+  > nc app.alpha.openscaler.net 9384
+flag: "Alphactf{golnalek_jib_m3ak_scalope___://///}"
+hidden: true
+tags:
+  - blockchain
+  - crypto
+attachments:
+  - dist/Setup.sol
+  - dist/Vault.sol
+  - dist/Challenge.sol
