@@ -27,14 +27,22 @@ jobs:
           CHALLENGE_ID: ${{ inputs.challenge_id }}
         run: |
           set -euo pipefail
+          AUTH_TOKEN="$RCTF_TOKEN"
+          VERIFIED=$(curl -sS -X POST "https://ctf.alphabit.club/api/v2/auth/verify" \
+            -H "Content-Type: application/json" \
+            -d "{\"verifyToken\":\"$RCTF_TOKEN\"}" \
+            | jq -r '.data.authToken // empty' || true)
+          if [ -n "$VERIFIED" ]; then
+            AUTH_TOKEN="$VERIFIED"
+          fi
           if [ "$ACTION" = "list" ]; then
             curl -fsS "https://ctf.alphabit.club/api/v2/admin/challs" \
-              -H "Authorization: Bearer $RCTF_TOKEN" \
+              -H "Authorization: Bearer $AUTH_TOKEN" \
               | jq -r '.data[] | [.id, .category, .name, (.hidden|tostring)] | @tsv'
           elif [ "$ACTION" = "delete" ]; then
             test -n "$CHALLENGE_ID"
             curl -fsS -X DELETE "https://ctf.alphabit.club/api/v1/admin/challs/$CHALLENGE_ID" \
-              -H "Authorization: Bearer $RCTF_TOKEN"
+              -H "Authorization: Bearer $AUTH_TOKEN"
           else
             echo "unknown action" >&2
             exit 2
