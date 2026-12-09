@@ -1,0 +1,11 @@
+{
+  "aad": "",
+  "algorithm": "AES-256-GCM",
+  "ciphertext_b64_std": "+L1aA4/cO0MKa9EYg6VWtnnnkPvY/EDDSHu2lCImvUcfn/y/qJH9FABI4PvUWTlUfMRQk6n53pY6nfOErRZGLf9v5KfjCyqYouQzhmf025SS7TYmDYUmVqeXsF+V5znEZbUiPySHN9vBqTwZBgiYmYa9d10h7DFjhB1P5AWXE7CPmYw=",
+  "iv_b64_std": "oKGio6Slpqeoqaqr",
+  "key_b64_std": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+  "note": "crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['decrypt']) then decrypt({name:'AES-GCM', iv: ivBytes}, key, ciphertext). Tag is the last 16 bytes.",
+  "plaintext_b64_std": "QWxnZXJpYUd1ZXNzciB2Mi4wIOKAlCBHbyBjaXBoZXIuTmV3R0NNIC0+IGJyb3dzZXIgV2ViIENyeXB0byBBRVMtR0NNIGZpeHR1cmUuIEtfciBtdXN0IG5ldmVyIGxlYWsgYmVmb3JlIHJvdW5kX2dvLg==",
+  "plaintext_utf8": "AlgeriaGuessr v2.0 — Go cipher.NewGCM -\u003e browser Web Crypto AES-GCM fixture. K_r must never leak before round_go.",
+  "spec_version": "2.0"
+}
