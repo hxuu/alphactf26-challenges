@@ -44,6 +44,30 @@ deployment:
         image: true
 
       documents:
+        - apiVersion: v1
+          kind: PersistentVolumeClaim
+          metadata:
+            name: algeriaguessr-db-data
+            namespace: shared-challenges
+          spec:
+            accessModes:
+              - ReadWriteOnce
+            resources:
+              requests:
+                storage: 2Gi
+
+        - apiVersion: v1
+          kind: PersistentVolumeClaim
+          metadata:
+            name: algeriaguessr-media
+            namespace: shared-challenges
+          spec:
+            accessModes:
+              - ReadWriteOnce
+            resources:
+              requests:
+                storage: 2Gi
+
         - apiVersion: apps/v1
           kind: Deployment
           metadata:
@@ -114,8 +138,8 @@ deployment:
                         mountPath: /tmp
                 volumes:
                   - name: dbdata
-                    emptyDir:
-                      sizeLimit: 2Gi
+                    persistentVolumeClaim:
+                      claimName: algeriaguessr-db-data
                   - name: run
                     emptyDir:
                       sizeLimit: 16Mi
@@ -258,8 +282,8 @@ deployment:
                         mountPath: /tmp
                 volumes:
                   - name: media
-                    emptyDir:
-                      sizeLimit: 2Gi
+                    persistentVolumeClaim:
+                      claimName: algeriaguessr-media
                   - name: tmp
                     emptyDir:
                       sizeLimit: 128Mi

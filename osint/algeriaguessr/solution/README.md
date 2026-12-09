@@ -27,10 +27,9 @@ flag unlocks after a team settles its first session.
   to the lobby, then start it from Session Builder or the Director.
 - `/stage` uses the stage token and is read-only. It shows no truth before the
   reveal.
-- **Storage is currently ephemeral.** The deployment uses `emptyDir` because
-  the deployer cannot manage PVCs. A UI image rollout recreates the pod and
-  can wipe the contributed photos, sessions and points. Do not load the final
-  competition pool until persistent storage is enabled.
+- **Storage is persistent.** The deployment declares PVCs for PostgreSQL data
+  and contributed media (`/data`), so UI redeploys and pod recreation keep
+  photos, sessions and points. The cluster must provision/bind these claims.
 
 ## Local test
 
@@ -55,7 +54,7 @@ deployment. The map tiles and glyphs are fetched during the image build.
 `kona.yaml` is a native shared-service configuration:
 
 - one app Deployment and one PostgreSQL Deployment
-- ephemeral `emptyDir` volumes for the database and contributed media
+- PersistentVolumeClaims for PostgreSQL data and contributed media
 - one HTTPS IngressRoute at `algeriaguessr.challs.alphabit.club:9092`
 - one NetworkPolicy that allows DNS, the database port, and outbound HTTPS for
   rCTF authentication
@@ -66,13 +65,11 @@ private environment values generated into `kona.yaml`.
 
 ## Review items for infrastructure
 
-- **Persistent storage (blocker).** The shared deployer service account cannot
-  get or create PersistentVolumeClaims or StatefulSets, so this deployment uses
-  `emptyDir` volumes. Any UI image rollout recreates the pod and can wipe the
-  pool. The fastest fix is for infrastructure to pre-create two PVCs in
-  `shared-challenges` (`algeriaguessr-db` and `algeriaguessr-media`); the
-  Deployment can reference them without the deployer needing PVC permissions.
-  Alternatively grant the deployer PVC/StatefulSet access.
+- **Persistent storage.** `kona.yaml` declares PVCs
+  `algeriaguessr-db-data` (PostgreSQL) and `algeriaguessr-media` (uploads).
+  The cluster must provision/bind them, and the deployer must have permission
+  to apply PVC manifests if it is expected to create them. If PVC creation is
+  not permitted, pre-create those claims in `shared-challenges` before deploy.
 - **Egress.** The shared namespace baseline denies egress. The included policy
   allows DNS, PostgreSQL, and outbound HTTPS so team token verification can
   reach rCTF. Narrow the HTTPS rule to the rCTF egress address at review time
