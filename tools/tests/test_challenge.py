@@ -65,6 +65,35 @@ class Tests(unittest.TestCase):
                     self.assertNotIn('ports',local['services']['backend'])
                 if kind=='shared-udp':
                     self.assertIn('19999',d['challenges'][0]['description'])
+    def test_shared_web_egress(self):
+        p,c=self.make('shared-web'); c['egress']=True; self.write(p,c)
+        d=compiler.compile_config(p)
+        docs=d['deployment']['kubernetesInlineManifests'][0]['documents']
+        kinds=[(x['kind'],x['metadata']['name']) for x in docs]
+        self.assertIn(('NetworkPolicy','web-shared-web-allow-egress'), kinds)
+        pol=[x for x in docs if x['kind']=='NetworkPolicy' and x['metadata']['name']=='web-shared-web-allow-egress'][0]
+        self.assertEqual(pol['spec']['policyTypes'],['Egress'])
+        self.assertEqual(pol['spec']['podSelector'],{'matchLabels':{'app':'web-shared-web'}})
+        egress=pol['spec']['egress']
+        self.assertEqual(egress[0]['to'][0]['ipBlock']['cidr'],'0.0.0.0/0')
+        self.assertIn('10.0.0.0/8', egress[0]['to'][0]['ipBlock']['except'])
+        self.assertEqual(egress[1]['ports'][0],{'protocol':'UDP','port':53})
+        # default stays off
+        p2,c2=self.make('shared-pwn', path='pwn/no-egress')
+        d2=compiler.compile_config(p2)
+        docs2=d2['deployment']['kubernetesInlineManifests'][0]['documents']
+        self.assertFalse(any(x['kind']=='NetworkPolicy' for x in docs2))
+        # instanced uses instancerConfig egress field
+        p3,c3=self.make('instanced-web', path='web/inst-egress'); c3['egress']=True; self.write(p3,c3)
+        d3=compiler.compile_config(p3)
+        self.assertEqual(d3['challenges'][0]['instancerConfig']['config']['pods'][0]['egress'], True)
+        p4,c4=self.make('instanced-pwn', path='pwn/inst-no-egress')
+        d4=compiler.compile_config(p4)
+        self.assertEqual(d4['challenges'][0]['instancerConfig']['config']['pods'][0]['egress'], False)
+    def test_egress_validation(self):
+        p,c=self.make('shared-web'); c['egress']='yes'; self.write(p,c)
+        with self.assertRaisesRegex(ValueError,'egress must be boolean'): compiler.compile_config(p)
+
     def test_web_exposure(self):
         for kind in ('instanced-web','instanced-web-multi','shared-web','shared-web-bot'):
             with self.subTest(kind=kind):
