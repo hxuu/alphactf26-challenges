@@ -3,19 +3,8 @@ challenges:
 - category: misc
   name: calculator
   author: N0V4
-  description: '7sabli is a "safe" calculator. Send it a math expression and it computes the result. It only allows math,
-    and it runs with no builtins. Totally safe, right?
-
-
-    Read the attached source, then connect and break it.
-
-
-    > [!CONNECTION]
-
-    > ncat --ssl misc-calculator.challs.alphabit.club 9305
-
-
-    Flag format: `Alphactf{...}`'
+  description: I built a calculator that only does math. No funny business, I stripped out everything dangerous. Go ahead,
+    try to break it.
   hidden: true
   flags:
     rctf:
