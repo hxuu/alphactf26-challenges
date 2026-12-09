@@ -1,0 +1,16 @@
+type: static
+name: Timekeeper
+author: kanyo
+description: |-
+  AlphaBit used to run employee off-boarding from a lobby kiosk. The kiosk was retired a while back, but nobody finished cleaning up after it. Loose ends have a way of staying loose.
+
+  You start with network access and no credentials. Work your way into alphabit.local and read the flag from the domain controller.
+
+  > [!CONNECTION]
+  > dc01.alphabit.local (34.53.210.187) and srv01.alphabit.local (34.79.126.57)
+
+  The box resets itself periodically. If you hit an infrastructure problem (not the challenge), open a ticket.
+flag_file: flag.txt
+hidden: true
+points: {initial: 750, minimum: 200}
+tags: [hard, Active-Directory]

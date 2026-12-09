@@ -42,7 +42,6 @@ services:
       GLYPHS_DIR: /app/glyphs
       FLAG: Alphactf{local_test}
       ADMIN_TOKEN: local-admin
-      AUTHOR_UPLOAD_TOKEN: local-author
       STAGE_DISPLAY_TOKEN: local-stage
       IMAGE_SIGNING_SECRET: local-image-signing-secret
       SESSION_SECRET: local-session-secret

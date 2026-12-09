@@ -1,5 +1,8 @@
 # AlgeriaGuessr — private operations notes
 
+Illustrated operator and author guide: [`../../../docs/algeriaguessr/GUIDE.md`](../../../docs/algeriaguessr/GUIDE.md).
+Copy-paste author invitation: [`../../../docs/algeriaguessr/AUTHOR-INVITE.md`](../../../docs/algeriaguessr/AUTHOR-INVITE.md).
+
 AlgeriaGuessr is a live, synchronized OSINT game for the AlphaCTF venue. It is
 not a one-shot puzzle: teams play scheduled sessions, and the static challenge
 flag unlocks after a team settles its first session.
@@ -17,10 +20,9 @@ flag unlocks after a team settles its first session.
 
 ## Organizer flow
 
-- `/contribute` uses the author token from the private `kona.yaml` deployment manifest.
-  Upload photos with the exact camera position, year, wilaya, evidence notes
-  and rights confirmation. The admin must approve each image before it can be
-  used.
+- `/contribute` is public: authors enter their contributor name and upload
+  photos without a token. The typed name is the identity for the submission
+  table. The admin must approve each image before it can be used.
 - `/admin` uses the admin token. Build a session from READY images, publish it
   to the lobby, then start it from Session Builder or the Director.
 - `/stage` uses the stage token and is read-only. It shows no truth before the
@@ -40,7 +42,7 @@ docker compose up --build
 Local tokens:
 
 - Admin: `local-admin`
-- Author: `local-author`
+- Author: no token; open `/contribute` and enter a name
 - Stage: `local-stage`
 - Team quick login: the local-mode buttons on the login screen
 

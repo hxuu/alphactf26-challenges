@@ -8,7 +8,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 KINDS = ('static','attachments','instanced-web','instanced-pwn','shared-web','shared-pwn','shared-udp','shared-web-bot','instanced-web-multi')
-CATEGORIES = ('web','pwn','crypto','reverse','forensics','misc','game','blockchain','osint')
+CATEGORIES = ('web','pwn','crypto','reverse','forensics','misc','game','blockchain','osint','machine')
 INFRA = None
 
 class UniqueLoader(yaml.SafeLoader):
@@ -69,7 +69,7 @@ def compile_config(p, *, local=False):
     c = load(p/'challenge.yaml')
     require(isinstance(c,dict), 'Expected a YAML mapping')
     require(not p.name.endswith('-backend') or not (p.parent/p.name[:-8]/'sidecar').exists(),'Slug conflicts with a multi-container backend image')
-    allowed={'name','author','description','flag','type','hidden','tags','points','port','replicas','timeout_minutes','public_udp_port','env','resources','attachments','admin_bot','profile','release_time','flag_file','precompressed','eligible_for_tiebreaks','sidecar_port','exposure'}
+    allowed={'name','author','description','flag','type','hidden','tags','points','port','replicas','timeout_minutes','public_udp_port','env','resources','attachments','admin_bot','profile','release_time','flag_file','precompressed','eligible_for_tiebreaks','sidecar_port','exposure','egress'}
     require(not (set(c)-allowed), f'Unknown keys: {set(c)-allowed}')
     kind=c.get('type'); require(kind in KINDS, f'type must be one of {KINDS}')
     for k in ('name','author','description'):
@@ -144,6 +144,8 @@ def compile_config(p, *, local=False):
     else: require('replicas' not in c,'replicas only for shared services')
     replicas=integer(c.get('replicas',1),1,3,'replicas') if shared else 1
     if udp: require(replicas==1,'UDP template supports one replica')
+    egress=c.get('egress', False)
+    require(type(egress) is bool, 'egress must be boolean')
     profile=c.get('profile','standard'); require(profile in cfg['profiles'],'Unknown resource profile')
     require(not ('profile' in c and 'resources' in c),'Choose profile or explicit resources, not both')
     resources=c.get('resources',cfg['profiles'][profile])
@@ -184,7 +186,7 @@ def compile_config(p, *, local=False):
         container['env'].append({'name':'BACKEND_URL','value':f'http://127.0.0.1:{sideport}'})
     else: require('sidecar_port' not in c,'sidecar_port only for instanced-web-multi')
     if not shared:
-        ch['instancerConfig']={'challengeIntegrationId':ident,'timeoutMilliseconds':integer(c.get('timeout_minutes',30),1,120,'timeout_minutes')*60000,'expose':[{'kind':exposure,'hostPrefix':ident,'containerName':'app','containerPort':port}],'config':{'pods':[{'name':'app','egress':False,'ports':[{'protocol':'TCP','port':port}],'spec':dict(pod,restartPolicy='Always',terminationGracePeriodSeconds=0)}]}}
+        ch['instancerConfig']={'challengeIntegrationId':ident,'timeoutMilliseconds':integer(c.get('timeout_minutes',30),1,120,'timeout_minutes')*60000,'expose':[{'kind':exposure,'hostPrefix':ident,'containerName':'app','containerPort':port}],'config':{'pods':[{'name':'app','egress':egress,'ports':[{'protocol':'TCP','port':port}],'spec':dict(pod,restartPolicy='Always',terminationGracePeriodSeconds=0)}]}}
         if cfg['instancer']: ch['instancerConfig']['instancer']=cfg['instancer']
         require('admin_bot' not in c,'Instanced admin bots are deferred')
         return out
@@ -203,6 +205,8 @@ def compile_config(p, *, local=False):
     else:
         ch['endpoints']=[{'type':'https' if web else 'ncat-ssl','endpoint':host,'port':cfg['tcp_ssl_port']}]
         docs.append({'apiVersion':'traefik.io/v1alpha1','kind':'IngressRouteTCP','metadata':meta,'spec':{'entryPoints':[cfg['tcp_entrypoint']],'routes':[{'match':f'HostSNI(`{host}`)','services':[{'name':ident,'port':port}]}],'tls':{'passthrough':False}}})
+    if egress:
+        docs.append({'apiVersion':'networking.k8s.io/v1','kind':'NetworkPolicy','metadata':{'name':ident+'-allow-egress','namespace':NS},'spec':{'podSelector':{'matchLabels':label},'policyTypes':['Egress'],'egress':[{'to':[{'ipBlock':{'cidr':'0.0.0.0/0','except':['10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','169.254.0.0/16','100.64.0.0/10','127.0.0.0/8']}}]},{'to':[{'namespaceSelector':{'matchLabels':{'kubernetes.io/metadata.name':'kube-system'}},'podSelector':{'matchLabels':{'k8s-app':'kube-dns'}}}],'ports':[{'protocol':'UDP','port':53},{'protocol':'TCP','port':53}]}]}})
     out['deployment']['kubernetesInlineManifests']=[{'clusterName':cfg['cluster'],'rolloutRestart':{'image':True},'documents':docs}]
     return out
 

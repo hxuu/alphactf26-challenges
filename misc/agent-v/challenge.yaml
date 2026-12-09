@@ -12,3 +12,4 @@ description: |
 flag: Alphactf{agent_v_should_do_the_work_instead_of_giving_it_to_agents}
 hidden: true
 port: 1337
+egress: true

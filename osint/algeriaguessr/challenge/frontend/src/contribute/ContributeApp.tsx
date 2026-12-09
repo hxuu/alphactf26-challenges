@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { LogOut, ShieldCheck, Upload } from "lucide-react";
-import { LoginScreen } from "../components/LoginScreen";
+import { Link } from "react-router-dom";
+import { ShieldCheck } from "lucide-react";
 import { Logo } from "../components/Logo";
-import { devLogin, logout } from "../net/auth";
 import { useSession } from "../net/useSession";
 import { useSurfaceEnvironment } from "../components/hooks";
 import { ToastHost, useToasts } from "../components/Toasts";
@@ -13,7 +11,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { Spinner } from "@/components/ui/spinner";
 import type { UploadedImage } from "./types";
 
 const AUTHOR_KEY = "ag_author_handle";
@@ -27,8 +24,7 @@ function storedAuthor(): string {
 }
 
 export default function ContributeApp() {
-  const { me, loading, refresh } = useSession();
-  const navigate = useNavigate();
+  const { me } = useSession();
   const [author, setAuthor] = useState(storedAuthor);
   const [accepted, setAccepted] = useState<UploadedImage | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -54,79 +50,6 @@ export default function ContributeApp() {
     },
     [toasts],
   );
-
-  if (loading) {
-    return (
-      <div className="grid min-h-svh place-items-center bg-background">
-        <div className="flex items-center gap-3 text-muted-foreground">
-          <Spinner className="size-5" />
-          <span className="font-data text-[10px] tracking-[0.16em] uppercase">Loading author portal</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (!me?.authenticated || me.scope !== "author") {
-    return (
-      <LoginScreen
-        scope="author"
-        mode={me?.mode}
-        title="Author portal"
-        subtitle="Upload original Algerian photos with a verified camera pin and exact year."
-        tokenLabel="Author Upload Token"
-        cta="Open the portal"
-        onAuthed={refresh}
-        foot={
-          <>
-            <Link to="/">Player</Link>
-            <Link to="/stage">Stage</Link>
-            <Link to="/admin">Admin</Link>
-          </>
-        }
-      >
-        {me?.mode === "local" ? (
-          <div className="quick-login">
-            <Separator className="mb-4" />
-            <div className="flex items-center justify-between gap-3">
-              <strong className="flex items-center gap-2 font-data text-[10px] font-medium tracking-[0.14em] text-foreground/80 uppercase">
-                <Upload className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                Local Dev Quick-Login
-              </strong>
-              <span className="font-data text-[9px] tracking-[0.1em] text-muted-foreground uppercase">
-                No passwords
-              </span>
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="h-10"
-                onClick={async () => {
-                  await devLogin("author");
-                  await refresh();
-                }}
-              >
-                <Upload className="size-4" aria-hidden="true" />
-                Author Portal
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="h-10"
-                onClick={async () => {
-                  await devLogin("admin");
-                  navigate("/admin");
-                }}
-              >
-                <ShieldCheck className="size-4" aria-hidden="true" />
-                Admin
-              </Button>
-            </div>
-          </div>
-        ) : null}
-      </LoginScreen>
-    );
-  }
 
   return (
     <div className="contribute-shell min-h-svh bg-background">
@@ -165,16 +88,8 @@ export default function ContributeApp() {
               <Button asChild variant="ghost" size="sm">
                 <Link to="/stage">Stage</Link>
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={async () => {
-                  await logout();
-                  await refresh();
-                }}
-              >
-                <LogOut className="size-3.5" aria-hidden="true" />
-                Sign out
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/admin">Admin</Link>
               </Button>
             </nav>
           </div>
@@ -210,7 +125,7 @@ export default function ContributeApp() {
                 variant="outline"
                 className="rounded-md border-border bg-card px-2.5 py-1 font-data text-[10px] tracking-[0.06em] text-muted-foreground uppercase"
               >
-                {me.mode === "local" ? "Local / dev" : "rCTF2 / live"}
+                {me?.mode === "local" ? "Local / dev" : me?.mode === "rctf2" ? "rCTF2 / live" : "Open"}
               </Badge>
             </div>
             <ul className="contribute-rules flex flex-wrap items-center gap-x-5 gap-y-2 font-data text-[10px] tracking-[0.1em] text-muted-foreground uppercase">

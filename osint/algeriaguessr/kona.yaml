@@ -214,8 +214,6 @@ deployment:
                         value: "Alphactf{the_camera_never_lies}"
                       - name: ADMIN_TOKEN
                         value: "3e4619c6201f3f009f974e672ad7cdef"
-                      - name: AUTHOR_UPLOAD_TOKEN
-                        value: "5d6bd98f9f1cff408b7d9532fc1220cb"
                       - name: STAGE_DISPLAY_TOKEN
                         value: "8dcc23aecfd8d1151bc16e0fc2da5398"
                       - name: IMAGE_SIGNING_SECRET
