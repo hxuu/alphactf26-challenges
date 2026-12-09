@@ -8,7 +8,7 @@ challenges:
       Start at the **Reservation Portal** and find the flag.
 
       > [!NOTE]
-      > The **Reservation Portal** speaks HTTP/2 over TLS. The **Staff Portal** is a separate HTTPS service. Open both from the instance panel.
+      > The **Reservation Portal** speaks HTTP/2 over TLS on port 9305. The **Staff Portal** is a separate HTTPS service on port 9092. Both are in the instance panel.
 
       After you reach the support console, create a ticket and submit its ID to the admin bot from this challenge page.
     hidden: true
@@ -289,8 +289,10 @@ challenges:
                       value: "/data/stage2.db"
                     - name: STAGE1_BOOTSTRAP_URL
                       value: "http://127.0.0.1:8000/internal/bootstrap"
+                    # Ticket URLs may point at the reservation portal, which is
+                    # on the platform domain. rCTF renders this before deploy.
                     - name: ALLOWED_URL_SUFFIXES
-                      value: "127.0.0.1"
+                      value: "127.0.0.1,{{ kv['instancer'] }}"
                     # COOKIE_DOMAIN is intentionally unset. The staff app treats
                     # an absent value as a host-only cookie. rCTF rejects an
                     # explicit empty env value ("value: Invalid input").

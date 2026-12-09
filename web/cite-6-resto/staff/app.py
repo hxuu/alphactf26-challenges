@@ -268,15 +268,6 @@ def vault():
     return make_response(FLAG, 200)
 
 
-@app.get("/status/")
-@app.get("/status")
-def status_page():
-    # Legacy status page, kept on the staff origin. Operator notices are rendered
-    # directly by the template.
-    msg = request.args.get("msg", "All systems operational.")
-    return render_template("status.html", msg=msg)
-
-
 @app.post("/bot/login")
 def bot_login():
     # The rCTF admin bot authenticates with the team flag and adopts the session
