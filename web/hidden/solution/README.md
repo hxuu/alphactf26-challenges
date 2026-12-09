@@ -2,13 +2,23 @@
 
 ## Topology
 
-The deployed instance is one pod per team with two containers, both on the
-pod's loopback network:
+The deployed instance is two pods per team. The `notes-nginx-app` pod holds the
+public edge and the nginx/Flask container; the `php-app` pod holds the PHP
+backend. Containers in a pod share its network namespace, so they reach each
+other over `127.0.0.1`.
 
 | Pod | Container | Listens | Role |
 | --- | --- | --- | --- |
-| `notes-nginx-app` | `app` | `8080` | nginx front end + Flask notes app on `127.0.0.1:5000` |
+| `notes-nginx-app` | `edge` | `8080` | h2c/HTTP1.1 edge proxy (public TCP-SSL) |
+| `notes-nginx-app` | `app` | `8081` | nginx front end; Flask notes app on `127.0.0.1:5000` |
 | `php-app` | `php` | `8081` | PHP built-in server, `allow_url_include=On` |
+
+The `notes-nginx-app` default vhost is the Flask notes app. A player who opens
+the instance lands there; the PHP app is reachable only with an explicit
+`Host: php.localhost` request that also satisfies the forwarded-address check.
+Traefik negotiates ALPN, so the edge accepts HTTP/2 cleartext (h2c) as well as
+plain HTTP/1.1 and forwards the original `Host` and `X-Forwarded-For` headers
+to nginx.
 
 The note store is an `emptyDir` mounted at `/app/notes`. The flag is written at
 startup by the PHP container's entrypoint from the `FLAG` environment variable
@@ -72,6 +82,13 @@ TLS certificate is issued for the public challenge hostname.
 
 ## Notes for reviewers
 
+- `notes-nginx-app` has an `edge` container because Traefik's TCP-SSL router
+  terminates TLS with ALPN and can hand the backend HTTP/2 cleartext. nginx
+  only speaks HTTP/1.1, so the edge exposes h2c and HTTP/1.1 on port `8080` and
+  forwards to nginx on the pod IP at `8081`. It preserves the player's `Host`
+  and `X-Forwarded-For` verbatim. The non-loopback hop keeps the php.localhost
+  allowlist dependent on the spoofed `X-Forwarded-For`, so the vhost bypass and
+  rate limiting behave as before.
 - `php-app` is a separate pod so the `/etc/hosts` reconnaissance step and the
   original RFI hostname survive. The operator's intra-namespace network policy
   allows pod-to-pod traffic; `egress: false` only blocks external egress.

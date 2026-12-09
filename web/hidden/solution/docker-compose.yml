@@ -12,6 +12,17 @@ services:
       - "/app/notes:rw,size=64m,mode=1777"
       - "/tmp:rw,size=64m,mode=1777"
 
+  # The deployed pod runs this next to notes-nginx-app and shares its network
+  # namespace. It terminates Traefik's h2c stream and forwards HTTP/1.1 to nginx.
+  edge:
+    build: ../edge
+    network_mode: "service:notes-nginx-app"
+    depends_on:
+      - notes-nginx-app
+    environment:
+      LISTEN_ADDR: 0.0.0.0:8080
+      UPSTREAM_URL: http://notes-nginx-app:8081
+
   php-app:
     build: ../sidecar
     hostname: php-app

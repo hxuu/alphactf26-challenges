@@ -57,7 +57,7 @@ challenges:
                       value: "1"
 
                   ports:
-                    - containerPort: 8080
+                    - containerPort: 8081
                       protocol: TCP
 
                   resources:
@@ -67,6 +67,57 @@ challenges:
                     limits:
                       cpu: 250m
                       memory: 128Mi
+
+                  readinessProbe:
+                    tcpSocket:
+                      port: 8081
+                    initialDelaySeconds: 2
+                    periodSeconds: 3
+
+                  securityContext:
+                    runAsUser: 10001
+                    runAsGroup: 10001
+                    runAsNonRoot: true
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities:
+                      drop: ["ALL"]
+                    seccompProfile:
+                      type: RuntimeDefault
+
+                  volumeMounts:
+                    - name: notes
+                      mountPath: /app/notes
+                    - name: tmp
+                      mountPath: /tmp
+
+                - name: edge
+                  image: "{{ images['hidden-edge'] }}"
+
+                  env:
+                    - name: LISTEN_ADDR
+                      value: "0.0.0.0:8080"
+                    # Connect to the pod IP, not 127.0.0.1: nginx must see a
+                    # non-loopback source so the php.localhost allowlist still
+                    # depends on the X-Forwarded-For bypass.
+                    - name: POD_IP
+                      valueFrom:
+                        fieldRef:
+                          fieldPath: status.podIP
+                    - name: UPSTREAM_PORT
+                      value: "8081"
+
+                  ports:
+                    - containerPort: 8080
+                      protocol: TCP
+
+                  resources:
+                    requests:
+                      cpu: 10m
+                      memory: 16Mi
+                    limits:
+                      cpu: 100m
+                      memory: 64Mi
 
                   readinessProbe:
                     tcpSocket:
@@ -86,8 +137,6 @@ challenges:
                       type: RuntimeDefault
 
                   volumeMounts:
-                    - name: notes
-                      mountPath: /app/notes
                     - name: tmp
                       mountPath: /tmp
 
@@ -179,6 +228,11 @@ deployment:
       platform: linux/amd64
     - path: sidecar
       name: hidden-php
+      tag: latest
+      registryName: challenges
+      platform: linux/amd64
+    - path: edge
+      name: hidden-edge
       tag: latest
       registryName: challenges
       platform: linux/amd64
