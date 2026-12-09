@@ -26,7 +26,6 @@ The app is a single Go binary plus built static assets.
 | `GLYPHS_DIR` | Map glyph directory |
 | `FLAG` | Static challenge flag |
 | `ADMIN_TOKEN` | Organizer console login |
-| `AUTHOR_UPLOAD_TOKEN` | `/contribute` login |
 | `STAGE_DISPLAY_TOKEN` | `/stage` login |
 | `IMAGE_SIGNING_SECRET` | Signed media URLs |
 | `SESSION_SECRET` | Signed HttpOnly session cookies |

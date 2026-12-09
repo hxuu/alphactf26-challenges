@@ -123,11 +123,23 @@ func TestAppWiringLobbyAndHealth(t *testing.T) {
 		t.Fatalf("lobby cards = %+v", lobby2.Sessions)
 	}
 
-	// Author upload route exists and is protected.
+	// The contribution form is public; a malformed body is still rejected.
 	rec = httptest.NewRecorder()
 	router.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/contribute/images", http.NoBody))
-	if rec.Code != http.StatusUnauthorized {
-		t.Fatalf("contribute unauthenticated = %d", rec.Code)
+	if rec.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("contribute malformed body = %d", rec.Code)
+	}
+
+	// Listing contributions is public but requires a contributor name.
+	rec = httptest.NewRecorder()
+	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/contribute/images", nil))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("contribute list without author = %d", rec.Code)
+	}
+	rec = httptest.NewRecorder()
+	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/contribute/images?author=Redha", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("contribute list by author = %d", rec.Code)
 	}
 }
 

@@ -58,15 +58,20 @@ test.describe("Player session lifecycle", () => {
     await context.close();
   });
 
-  test("local quick-login cross-surface buttons land on the target surface", async ({ page }) => {
+  test("local quick-login lands on admin and /contribute is public", async ({ page }) => {
     const mode = (await (await page.request.get("/api/mode")).json()) as { mode?: string };
     if (mode.mode !== "local") test.skip(true, "Quick login only exists in local mode");
-    await page.goto("/contribute");
+    await page.goto("/");
     await expect(page.getByText("Local Dev Quick-Login")).toBeVisible({ timeout: 20_000 });
     await page.locator(".quick-login").getByRole("button", { name: "Admin", exact: true }).click();
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByText("Admin Console")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible({ timeout: 15_000 });
+
+    // The author portal is public: no token and no quick-login gate.
+    await page.goto("/contribute");
+    await expect(page.getByRole("heading", { name: "Contribute a photo" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Local Dev Quick-Login")).toHaveCount(0);
   });
 });
 

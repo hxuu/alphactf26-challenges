@@ -1,7 +1,6 @@
 # Author invitation — copy and send
 
-Replace the bracketed text. Send the author token separately, never in the same
-public message.
+Replace the bracketed text.
 
 ---
 
@@ -16,7 +15,7 @@ We need your help with the photo pool.
 **Contribute here:**  
 `https://algeriaguessr.challs.alphabit.club:9092/contribute`
 
-**Author token:** [send separately]
+Enter your contributor name on the page. No account or token is needed.
 
 For each photo, please provide:
 
@@ -48,8 +47,8 @@ Thank you,
 ## Short version for a group chat
 
 > We need Algerian photos for the live AlgeriaGuessr game. Contribute at
-> `https://algeriaguessr.challs.alphabit.club:9092/contribute` with the author
-> token from the organizers. Each upload needs the exact camera pin, exact year,
+> `https://algeriaguessr.challs.alphabit.club:9092/contribute` and enter your
+> contributor name. No token is needed. Each upload needs the exact camera pin, exact year,
 > wilaya, place name, a short evidence note, the source type and the rights
 > checklist. No private faces, plates or sensitive sites. Original and family
 > photos are best. 3–10 photos per author, especially outside Algiers.
