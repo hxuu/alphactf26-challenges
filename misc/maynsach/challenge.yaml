@@ -1,0 +1,15 @@
+type: attachments
+name: maynsach
+author: N0V4
+description: |-
+  Yacine was working on his notes app when he remembered he had committed some important stuff. He deleted it right away.
+
+  Does that mean you can't find it? Unzip the attachment and recover what he tried to hide.
+
+  Flag format: `Alphactf{...}`
+flag_file: flag.txt
+hidden: true
+points: {initial: 500, minimum: 100}
+tags: [easy]
+precompressed:
+- dist/mayansach.zip
