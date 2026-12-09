@@ -3,7 +3,7 @@ challenges:
 - category: crypto
   name: I like curves
   author: AlphaCTF
-  description: lets how much
+  description: lets see how much
   hidden: true
   flags:
     rctf:
