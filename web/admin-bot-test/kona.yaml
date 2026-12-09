@@ -1,0 +1,72 @@
+challenges:
+  - category: web
+    name: Admin Bot Test
+    author: hxuu
+    description: Submit "test" to verify the browser worker.
+    hidden: true
+
+    flags:
+      rctf: Alphactf{admin_bot_works}
+
+    scoring:
+      initialValue: 100
+      minimumValue: 100
+
+    adminBot:
+      code: |
+        import { Challenge, type ChallengeContext } from '../src/types'
+
+        export const challenge = new Challenge({
+          timeoutMilliseconds: 30_000,
+
+          inputs: {
+            action: { pattern: '^test$' },
+          },
+
+          browser: 'chrome',
+
+          handler: async (ctx: ChallengeContext): Promise<void> => {
+            const page = await ctx.browserContext.newPage()
+
+            try {
+              const response = await page.goto(
+                'https://shared-test.challs.alphabit.club:9092',
+                {
+                  waitUntil: 'domcontentloaded',
+                  timeout: 15_000,
+                }
+              )
+
+              if (!response || !response.ok()) {
+                ctx.output.fatal('challenge', 'HTTP request failed')
+                return
+              }
+
+              ctx.output.info('challenge', 'Admin bot works!', {
+                status: response.status(),
+                title: await page.title(),
+              })
+            } catch (e) {
+              ctx.output.fatal('challenge', String(e))
+            } finally {
+              await page.close()
+            }
+          },
+
+          hooksConfig: {
+            showConsoleLogs: true,
+            showBrowserErrors: true,
+            showNavigation: true,
+            limitTabsNumber: 2,
+          },
+
+          restrictDomains: {
+            host: {
+              allowRegex: [
+                { pattern: '^shared-test\\.challs\\.alphabit\\.club$' },
+              ],
+              disallowRegex: [{ pattern: '.*' }],
+            },
+          },
+        })
+
