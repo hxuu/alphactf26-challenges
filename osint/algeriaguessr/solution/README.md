@@ -27,9 +27,10 @@ flag unlocks after a team settles its first session.
   to the lobby, then start it from Session Builder or the Director.
 - `/stage` uses the stage token and is read-only. It shows no truth before the
   reveal.
-- Back up PostgreSQL and the media PVC before the event and between sessions.
-  A pod restart preserves both PVCs; a PVC loss loses the contributed photo
-  pool and the points ledger.
+- **Storage is currently ephemeral.** The deployment uses `emptyDir` because
+  the deployer cannot manage PVCs. A UI image rollout recreates the pod and
+  can wipe the contributed photos, sessions and points. Do not load the final
+  competition pool until persistent storage is enabled.
 
 ## Local test
 
@@ -65,11 +66,13 @@ private environment values generated into `kona.yaml`.
 
 ## Review items for infrastructure
 
-- **Persistent storage.** The current shared deployer service account cannot
-  get or create PersistentVolumeClaims, so this deployment uses `emptyDir`
-  volumes. The database and media survive container restarts in the same pod
-  but are lost if the pod is recreated. Infrastructure should add PVC/RBAC
-  support before the event and switch the two volumes back to PVCs.
+- **Persistent storage (blocker).** The shared deployer service account cannot
+  get or create PersistentVolumeClaims or StatefulSets, so this deployment uses
+  `emptyDir` volumes. Any UI image rollout recreates the pod and can wipe the
+  pool. The fastest fix is for infrastructure to pre-create two PVCs in
+  `shared-challenges` (`algeriaguessr-db` and `algeriaguessr-media`); the
+  Deployment can reference them without the deployer needing PVC permissions.
+  Alternatively grant the deployer PVC/StatefulSet access.
 - **Egress.** The shared namespace baseline denies egress. The included policy
   allows DNS, PostgreSQL, and outbound HTTPS so team token verification can
   reach rCTF. Narrow the HTTPS rule to the rCTF egress address at review time

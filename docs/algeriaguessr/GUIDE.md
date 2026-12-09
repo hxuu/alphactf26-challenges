@@ -44,9 +44,9 @@ Do this once before the first session.
 
 > [!WARNING]
 > The current cluster deployment uses `emptyDir` storage because the shared
-> deployer cannot manage PVCs. The pool and points survive container restarts
-> in the same pod, but are lost if the pod is recreated. Ask infrastructure to
-> enable PVC/RBAC before loading the real competition pool.
+> deployer cannot manage PVCs. A UI image rollout recreates the pod; assume the
+> pool and points reset. Do not load the real competition pool until
+> infrastructure enables persistent storage.
 
 ---
 
@@ -321,11 +321,11 @@ returns `206`.
 ### Storage warning
 
 The live deployment currently uses `emptyDir` for PostgreSQL and media because
-the shared deployer cannot manage PVCs or Secrets. The data survives container
-restarts in the same pod, but not pod recreation or a rollout. Do not load the
-final competition pool until infrastructure enables PVC/RBAC. The private
-`kona.yaml` contains the database credential, organizer tokens, signing
-secrets and flag; keep it in the private repository.
+the shared deployer cannot manage PVCs. A UI image rollout recreates the pod;
+do not deploy UI changes after loading real photos. Ask infrastructure to
+pre-create the `algeriaguessr-db` and `algeriaguessr-media` PVCs or grant the
+deployer PVC access. The private `kona.yaml` contains the database credential,
+organizer tokens, signing secrets and flag; keep it in the private repository.
 
 ---
 
