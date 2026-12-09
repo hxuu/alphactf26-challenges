@@ -150,12 +150,11 @@ func (a *App) buildRouter() chi.Router {
 		r.Get("/api/flag", a.handleFlag)
 	})
 
-	// Author portal.
-	r.Group(func(r chi.Router) {
-		r.Use(a.requireScope(auth.ScopeAuthor))
-		r.Post("/api/contribute/images", a.imagesHTTP.ServeUpload)
-		r.Get("/api/contribute/images", a.imagesHTTP.ServeList)
-	})
+	// Public author portal. The contributor's typed name is the identity; the
+	// admin review queue remains protected. Upload rate limiting is in the
+	// contribute handler.
+	r.Post("/api/contribute/images", a.imagesHTTP.ServeUpload)
+	r.Get("/api/contribute/images", a.imagesHTTP.ServeList)
 
 	// Raw bytes are author/admin only.
 	r.With(a.requireAnyScope(auth.ScopeAuthor, auth.ScopeAdmin)).Get("/api/contribute/images/{id}/raw", a.imagesHTTP.ServeRaw)

@@ -17,7 +17,7 @@ so the local quick-login buttons do not appear in production.
 | Role | URL | Credential | What they do |
 |---|---|---|---|
 | Player | `/` | rCTF team token | Pin the camera location, guess the year, submit |
-| Author | `/contribute` | Author token | Upload and track contributed photos |
+| Author | `/contribute` | Contributor name | Upload and track contributed photos |
 | Admin | `/admin` | Admin token | Approve photos, build sessions, direct the game |
 | Stage | `/stage` | Stage token | Read-only venue projector |
 
@@ -34,7 +34,7 @@ public chat, or a screenshot.
 Do this once before the first session.
 
 1. Open `/admin` and log in with the admin token.
-2. Open `/contribute` and log in with the author token in a separate window.
+2. Open `/contribute` and enter the contributor name in a separate window.
 3. Collect photos from the authors. Ask them to follow the author guide below.
 4. Approve the photos in **Workbench**.
 5. Build the first session in **Sessions**.
@@ -226,7 +226,7 @@ This is the part to send to authors.
 
 ### Submit and status
 
-1. Open `/contribute` and enter the author token from the organizers.
+1. Open `/contribute` and enter the contributor name.
 2. Fill the form, set the map pin and submit.
 3. The app returns **Accepted · PENDING_REVIEW** and shows the row in
    **My submissions**.
@@ -250,8 +250,7 @@ This is the part to send to authors.
 >
 > `https://algeriaguessr.challs.alphabit.club:9092/contribute`
 >
-> Use the author token the organizers sent you separately. Do not share the
-> token.
+> Enter your contributor name. No token is needed.
 >
 > For each photo, we need:
 >
@@ -277,7 +276,7 @@ This is the part to send to authors.
 
 ### Author FAQ
 
-**Do I need an account?** No. The author token is enough.
+**Do I need an account?** No. Enter your contributor name; there is no token.
 
 **Can I submit the same photo twice?** No. The app rejects exact duplicates and
 flags near-duplicates.

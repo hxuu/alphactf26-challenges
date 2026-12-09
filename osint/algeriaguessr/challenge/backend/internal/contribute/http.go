@@ -62,7 +62,15 @@ func (h *Handler) ServeUpload(w http.ResponseWriter, r *http.Request) {
 
 // ServeList handles GET /api/contribute/images?author=<handle>.
 func (h *Handler) ServeList(w http.ResponseWriter, r *http.Request) {
-	rows, err := h.Service.ListByAuthor(r.Context(), r.URL.Query().Get("author"))
+	author := strings.TrimSpace(r.URL.Query().Get("author"))
+	if author == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]any{
+			"error":   "author_required",
+			"message": "Add the contributor name to list submissions",
+		})
+		return
+	}
+	rows, err := h.Service.ListByAuthor(r.Context(), author)
 	if err != nil {
 		h.Service.Logger.Error("list contributions", "err", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "internal", "message": "Could not list contributions"})

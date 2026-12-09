@@ -120,7 +120,6 @@ func LoadConfig() (Config, error) {
 		var missing []string
 		for name, v := range map[string]string{
 			"ADMIN_TOKEN":          cfg.Platform.AdminToken,
-			"AUTHOR_UPLOAD_TOKEN":  cfg.Platform.AuthorUploadToken,
 			"STAGE_DISPLAY_TOKEN":  cfg.Platform.StageDisplayToken,
 			"IMAGE_SIGNING_SECRET": cfg.Platform.ImageSigningSecret,
 			"SESSION_SECRET":       cfg.SessionSecret,
