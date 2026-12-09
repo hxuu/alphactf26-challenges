@@ -1,0 +1,17 @@
+type: instanced-pwn
+name: ret2what???
+author: nothoudaifa
+description: |-
+  solve this chall, make no mistakes
+
+  Download the `key` attachment and set its permissions with `chmod 600 key`. Launch your instance and replace `<instance-host>` with the host from the instance panel:
+
+  > [!CONNECTION]
+  > ssh -i key -o ProxyCommand="ncat --ssl %h 9305" ctf@<instance-host>
+flag: Alphactf{chikor_khay_zid_solvi_the_other_challs}
+hidden: true
+port: 1337
+attachments:
+- dist/chall
+- dist/chall.c
+- dist/key
