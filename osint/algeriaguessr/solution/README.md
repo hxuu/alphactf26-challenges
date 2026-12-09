@@ -1,7 +1,7 @@
 # AlgeriaGuessr — private operations notes
 
-Illustrated operator and author guide: [`../docs/GUIDE.md`](../docs/GUIDE.md).
-Copy-paste author invitation: [`../docs/AUTHOR-INVITE.md`](../docs/AUTHOR-INVITE.md).
+Illustrated operator and author guide: [`../../../docs/algeriaguessr/GUIDE.md`](../../../docs/algeriaguessr/GUIDE.md).
+Copy-paste author invitation: [`../../../docs/algeriaguessr/AUTHOR-INVITE.md`](../../../docs/algeriaguessr/AUTHOR-INVITE.md).
 
 AlgeriaGuessr is a live, synchronized OSINT game for the AlphaCTF venue. It is
 not a one-shot puzzle: teams play scheduled sessions, and the static challenge
