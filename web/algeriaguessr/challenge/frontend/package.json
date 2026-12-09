@@ -1,0 +1,46 @@
+{
+  "name": "algeriaguessr-frontend",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --pretty false",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "test:unit": "E2E_SKIP_GLOBAL_SETUP=1 playwright test tests/unit",
+    "test:e2e": "playwright test tests/e2e",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@mapbox/mapbox-gl-rtl-text": "0.3.0",
+    "@protomaps/basemaps": "5.7.2",
+    "class-variance-authority": "^0.7.1",
+    "cmdk": "^1.1.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.89.0",
+    "maplibre-gl": "5.24.1",
+    "next-themes": "^0.4.6",
+    "pmtiles": "4.5.0",
+    "radix-ui": "^1.8.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-resizable-panels": "^4.27.2",
+    "react-router-dom": "7.18.7",
+    "sonner": "^2.0.8",
+    "tw-animate-css": "^1.4.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.4",
+    "@vitejs/plugin-react": "6.3.1",
+    "shadcn": "^4.24.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9.3",
+    "vite": "8.4.2"
+  }
+}

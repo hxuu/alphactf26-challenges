@@ -1,0 +1,129 @@
+{
+  "spec_version": "2.0",
+  "haversine_km": {
+    "same_point": {
+      "distance_km": 0.0,
+      "loc_pts": 700
+    },
+    "algiers_blida": {
+      "distance_km": 37.7,
+      "loc_pts": 524
+    },
+    "oran_sba": {
+      "distance_km": 56.4,
+      "loc_pts": 437
+    },
+    "algiers_tizi_ouzou": {
+      "distance_km": 88.1,
+      "loc_pts": 289
+    },
+    "algiers_oran": {
+      "distance_km": 351.2,
+      "loc_pts": 0
+    }
+  },
+  "distance_format": {
+    "0.0": "0.0 km",
+    "2.34": "2.3 km",
+    "9.94": "9.9 km",
+    "9.96": "10 km",
+    "10.0": "10 km",
+    "12.3": "12 km",
+    "143.4": "143 km"
+  },
+  "location_points_150km": {
+    "0": 700,
+    "1": 695,
+    "5": 677,
+    "12.3": 643,
+    "25": 583,
+    "50": 467,
+    "75": 350,
+    "100": 233,
+    "125": 117,
+    "149": 5,
+    "150": 0,
+    "250": 0
+  },
+  "year_points": {
+    "0": 300,
+    "1": 285,
+    "2": 270,
+    "5": 225,
+    "10": 150,
+    "15": 75,
+    "19": 15,
+    "20": 0,
+    "50": 0
+  },
+  "session_ctf_conversion": [
+    {
+      "description": "4-round session, budget 150, k=[2,2,3,4], bases=[800,600,700,900]",
+      "budget": 150,
+      "k": [
+        2,
+        2,
+        3,
+        4
+      ],
+      "bases": [
+        800,
+        600,
+        700,
+        900
+      ],
+      "team_t2": 8500,
+      "max_possible_t2": 11000,
+      "ctf_pts": 116
+    },
+    {
+      "description": "Same session with Round 4 voided (excluded from max_possible_t2)",
+      "budget": 150,
+      "k": [
+        2,
+        2,
+        3
+      ],
+      "bases": [
+        800,
+        600,
+        700
+      ],
+      "team_t2": 4900,
+      "max_possible_t2": 7000,
+      "ctf_pts": 105
+    },
+    {
+      "description": "Perfect session (budget 200)",
+      "budget": 200,
+      "k": [
+        2,
+        2,
+        2
+      ],
+      "bases": [
+        1000,
+        1000,
+        1000
+      ],
+      "team_t2": 6000,
+      "max_possible_t2": 6000,
+      "ctf_pts": 200
+    },
+    {
+      "description": "Zero score or missed session (budget 150)",
+      "budget": 150,
+      "k": [
+        2,
+        2
+      ],
+      "bases": [
+        0,
+        0
+      ],
+      "team_t2": 0,
+      "max_possible_t2": 4000,
+      "ctf_pts": 0
+    }
+  ]
+}

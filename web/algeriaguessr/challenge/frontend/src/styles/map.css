@@ -1,0 +1,318 @@
+/* Map surface + markers. Shared by player, contributor, admin and stage.
+   Keep the MapLibre-specific class names used by Playwright. */
+
+.map-shell {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: #ebe5d7;
+  isolation: isolate;
+}
+
+.map-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* MapLibre's own .maplibregl-map sets position: relative; keep the container
+   filling its sized shell so it never collapses to zero height. */
+.map-shell > .map-canvas.maplibregl-map,
+.map-shell > .map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map-hint,
+.map-legend {
+  position: absolute;
+  bottom: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--card) 92%, transparent);
+  box-shadow: 0 6px 20px -12px rgb(17 24 39 / 0.35);
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
+
+.map-hint {
+  left: 12px;
+  padding: 6px 9px;
+}
+
+.map-legend {
+  right: 12px;
+  padding: 6px 9px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+}
+
+.legend-you {
+  background: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 22%, transparent);
+}
+
+.legend-exif {
+  background: var(--gold);
+}
+
+/* ---- pins ---- */
+
+.ag-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 5px rgb(17 24 39 / 0.24));
+}
+
+.ag-marker-inner {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--primary);
+  border: 3px solid #ffffff;
+  animation: marker-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ag-marker-you::after,
+.ag-marker-pilot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 2px solid color-mix(in oklab, var(--primary) 35%, transparent);
+  animation: pin-pulse 2.4s ease-out infinite;
+}
+
+.ag-marker-exif .ag-marker-inner {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--gold);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--gold) 30%, transparent);
+}
+
+.ag-marker-truth {
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 4px 8px rgb(17 24 39 / 0.32));
+}
+
+.ag-marker-truth .ag-marker-inner {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--foreground);
+  border: 3px solid var(--gold);
+  color: var(--gold);
+  animation: truth-pop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ag-marker-truth svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---- other teams ---- */
+
+.ag-team-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 5px rgb(17 24 39 / 0.2));
+  animation: marker-fade 180ms ease both;
+}
+
+.ag-team-dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #475569;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ag-team-index {
+  display: block;
+}
+
+.ag-team-name {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0;
+  border-radius: 0.375rem;
+  background: var(--foreground);
+  color: var(--background);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 20px;
+  opacity: 0;
+  transition:
+    max-width 180ms ease,
+    opacity 180ms ease,
+    padding 180ms ease;
+}
+
+.ag-team-marker:hover .ag-team-name,
+.ag-team-marker:focus .ag-team-name {
+  max-width: 180px;
+  padding: 0 8px;
+  opacity: 1;
+}
+
+.ag-team-marker.is-top3 .ag-team-dot {
+  background: var(--gold);
+  color: var(--gold-foreground);
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold) 30%, transparent);
+}
+
+.ag-team-marker.is-missing {
+  opacity: 0.45;
+}
+
+.ag-distance-label {
+  padding: 3px 8px;
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, var(--card) 95%, transparent);
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  box-shadow: 0 4px 14px -8px rgb(17 24 39 / 0.3);
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+/* ---- maplibre controls ---- */
+
+.maplibregl-ctrl-group {
+  border-radius: 0.5rem !important;
+  box-shadow: 0 6px 18px -12px rgb(17 24 39 / 0.35) !important;
+  overflow: hidden;
+  border: 1px solid var(--border) !important;
+}
+
+.maplibregl-ctrl-group button {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+.maplibregl-ctrl-attrib {
+  border-radius: 0.375rem 0 0 0 !important;
+  font-size: 10px !important;
+  background: color-mix(in oklab, var(--card) 86%, transparent) !important;
+  color: var(--muted-foreground) !important;
+  backdrop-filter: blur(8px);
+}
+
+.maplibregl-ctrl-attrib a {
+  color: var(--muted-foreground) !important;
+}
+
+.maplibregl-canvas:focus {
+  outline: none;
+}
+
+@keyframes marker-pop {
+  from {
+    opacity: 0.35;
+    transform: scale(0.45);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes marker-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes truth-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pin-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.75);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-marker-inner,
+  .ag-marker-truth .ag-marker-inner,
+  .ag-team-marker,
+  .ag-marker-you::after,
+  .ag-marker-pilot::after {
+    animation: none !important;
+  }
+}

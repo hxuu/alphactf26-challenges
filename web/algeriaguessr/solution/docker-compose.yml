@@ -1,0 +1,67 @@
+name: algeriaguessr-local
+
+services:
+  db:
+    build:
+      context: ../db
+    environment:
+      POSTGRES_DB: algeriaguessr
+      POSTGRES_USER: algeriaguessr
+      POSTGRES_PASSWORD: local-only-password
+    user: "10001:10001"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /var/run/postgresql:rw,size=16m,mode=1777
+      - /tmp:rw,size=32m,mode=1777
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U algeriaguessr -d algeriaguessr"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: ../challenge
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PLATFORM_MODE: local
+      PORT: "8080"
+      PUBLIC_ORIGIN: http://localhost:8080
+      ALLOWED_ORIGINS: http://localhost:8080
+      TRUST_PROXY_HOPS: "0"
+      DATABASE_URL: postgres://algeriaguessr:local-only-password@db:5432/algeriaguessr?sslmode=disable
+      DATA_DIR: /data
+      FRONTEND_DIR: /app/web
+      TILES_PATH: /app/tiles/algeria.pmtiles
+      GLYPHS_DIR: /app/glyphs
+      FLAG: Alphactf{local_test}
+      ADMIN_TOKEN: local-admin
+      AUTHOR_UPLOAD_TOKEN: local-author
+      STAGE_DISPLAY_TOKEN: local-stage
+      IMAGE_SIGNING_SECRET: local-image-signing-secret
+      SESSION_SECRET: local-session-secret
+    ports:
+      - "8080:8080"
+    user: "10001:10001"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,size=128m,mode=1777
+    volumes:
+      - media:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/up >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pg_data:
+  media:

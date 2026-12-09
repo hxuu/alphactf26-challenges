@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+*.pem
+*.key
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+**/*.log
+backend/bin
