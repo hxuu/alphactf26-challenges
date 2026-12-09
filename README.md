@@ -8,6 +8,8 @@ Deploy this challenge: /absolute/path/to/challenge
 
 Use `$alphactf-challenge-deploy /absolute/path/to/challenge` to select the [repository skill](.agents/skills/alphactf-challenge-deploy/SKILL.md) explicitly. The author workflow prepares a branch and PR for review. Maintainers approve and merge deployments.
 
+For player-facing copy, use [`$alphactf-challenge-description`](.agents/skills/alphactf-challenge-description/SKILL.md). Both skills live under `.agents/skills/` in this repository.
+
 ## Start a new challenge
 
 Use Python 3.12 or later and Docker with Compose v2 for online challenges. From the repository root:
