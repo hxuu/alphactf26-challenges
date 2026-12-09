@@ -253,6 +253,8 @@ def validate_native(data):
 def check_repository() -> None:
     settings = infra()
     root_config = load(ROOT / 'kona.yaml')
+    require(root_config.get('challenge_id_format') == 'path',
+            'Root kona.yaml must keep challenge_id_format: path for stable challenge IDs')
     expected_kv = {
         'static': settings['domain'],
         'instancer': settings['domain'],
@@ -298,6 +300,18 @@ def main():
             except KeyboardInterrupt: pass
             finally: subprocess.run(base+['down','--remove-orphans'],check=False)
         return
+    if args.cmd == 'check' and args.path and args.konata:
+        path, _, _ = directory(args.path)
+        author_config = path / 'challenge.yaml'
+        if not author_config.exists() and not author_config.is_symlink():
+            target = path / 'kona.yaml'
+            require(target.is_file() and not target.is_symlink(), 'Expected a regular native kona.yaml')
+            require(not (path / 'kona.yml').exists() and not (path / 'kona.toml').exists(),
+                    'Keep one Konata config per challenge')
+            require(not target.read_text().startswith(HEADER), 'Orphaned generated config: restore challenge.yaml')
+            validate_native(load(target))
+            print(f'check: {path.relative_to(ROOT)}')
+            return
     if not args.path:
         if args.cmd == 'check':
             check_repository()

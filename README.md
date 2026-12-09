@@ -29,12 +29,12 @@ python tools/challenge.py render web/my-web --konata
 python tools/challenge.py check --konata
 ```
 
-Commit the challenge directory, including both YAML files, and open a PR against `main`. Use [native Konata](docs/NATIVE.md) for workloads that need custom storage or additional pods and endpoints. Native challenges maintain a single `kona.yaml`.
+Commit the challenge directory, including both YAML files. Send the Git patch privately to a maintainer for a PR against `main`. Use [native Konata](docs/NATIVE.md) for workloads that need custom storage or additional pods and endpoints. Native challenges maintain a single `kona.yaml`.
 
 ## Review and deploy
 
 1. Keep the repository private. Review the source and Docker build context, handouts, flag handling, resource bounds, isolation, and player-facing endpoints. Request the infrastructure owner for changes to [owned paths](.github/CODEOWNERS) or native configuration.
-2. Require the author configuration check and maintainer review before merge. Deployment credentials belong to the existing Actions deployment job. Authors need repository access and a local test environment.
+2. Require the author configuration check and maintainer review before merge. Keep repository write access with trusted maintainers because the repository holds deployment secrets. Authors need read access and a local test environment.
 3. Approved merges run [the deployment workflow](.github/workflows/sync.yaml). Maintainers check the workflow result and verify the deployed endpoints before release. A hidden challenge can still expose a public service.
 
 See the [author guide](docs/AUTHORS.md) for templates and local testing and the [maintainer guide](docs/INFRA.md) for branch protection, detection behavior, and deployment checks.

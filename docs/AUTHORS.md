@@ -33,10 +33,10 @@ python tools/challenge.py render web/my-web
 python tools/challenge.py check web/my-web
 git add web/my-web
 git commit -m 'Add my web challenge'
-git push -u origin HEAD
+git format-patch -1 --stdout > ../my-web.patch
 ```
 
-Open a PR. Approved merges to main are deployed by the existing GitHub Actions pipeline. Do not manually deploy production. The `local` command builds and tests on your computer only. The starter page is a smoke test, not a finished CTF challenge.
+Send the patch privately to a maintainer. It can contain private flags and solution files. The maintainer applies it with `git am` on a review branch and opens a PR. Approved merges to main are deployed by the existing GitHub Actions pipeline. The `local` command builds and tests on your computer.
 
 ## Choose your template
 

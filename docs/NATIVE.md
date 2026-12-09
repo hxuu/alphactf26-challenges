@@ -43,16 +43,18 @@ flags:
 
 Review provider configuration against the installed rCTF revision. Never allow an overly broad pattern.
 
-## Temporarily opt out of discovery
+## Temporarily skip deployment
 
 ```yaml
 discovery:
   skip: true
 ```
 
-Do not rely on this for removing an already-deployed challenge or blocking public network access. Use it for unready native challenge folders; with the toolkit, avoid generating/committing kona.yaml until ready for review.
+The detector can still select this directory by filename. Konata skips the sync, even if the deployment job summary says `Deployed`. This setting applies to new syncs. Removing a live challenge or restricting its network access requires a separate maintainer action.
 
 ## Native multi-pod and multi-endpoint instances
+
+From the repository root, run `python tools/challenge.py check CATEGORY/SLUG --konata` on the native challenge directory. This checks the YAML against the pinned Konata schema. Runtime template expansion, referenced files, and deployment behavior still require review.
 
 See the official Konata instancer section and SEKAI's `web/EnD/kona.yaml`. A native `instancerConfig` describes pods, ports and exposed endpoints; rCTF creates instance resources. For shared services use standard Kubernetes manifests (Deployment, Service and Traefik route) rather than SEKAI's custom Challenge kind. Review any network, writable storage, resource, and privilege exceptions explicitly.
 

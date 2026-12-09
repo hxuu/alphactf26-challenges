@@ -19,11 +19,11 @@ Inventory the README, Compose and Dockerfiles, source layout, handouts, private 
 
 ## Validate and prepare the PR
 
-Use Python 3.12+ and install `tools/requirements.txt` and `konata==0.0.33`. For a generated challenge, run `python tools/challenge.py render CATEGORY/SLUG --konata` and `python tools/challenge.py check --konata`. For native configuration, review the pinned Konata schema and the installed deployment baseline with infrastructure maintainers. The repository-wide check covers generated configurations.
+Use Python 3.12+ and install `tools/requirements.txt` and `konata==0.0.33`. For a generated challenge, run `python tools/challenge.py render CATEGORY/SLUG --konata` and `python tools/challenge.py check --konata`. For native configuration, run `python tools/challenge.py check CATEGORY/SLUG --konata` and review the deployment baseline with infrastructure maintainers. The repository-wide check covers generated configurations.
 
 Inspect Compose settings before building. Run an ordinary local service smoke test with a dummy flag in an isolated environment without deploy credentials. Use `python tools/challenge.py local CATEGORY/SLUG` for supported starters. Check the intended public port, runtime user, and expected healthy response. Record unavailable checks and keep privileged builds, production access, and access to author secrets out of the author workflow.
 
-Review the selected paths and staged files, then prepare a PR against `main`. Report the challenge path, exposure, validation evidence, and anything a maintainer still needs to verify. Publish a draft PR when authorized. Maintainers own merge, release, and live checks through the existing CI pipeline.
+Review the selected paths and staged files, then prepare a PR against `main`. Report the challenge path, exposure, validation evidence, and anything a maintainer still needs to verify. Publish a draft PR when authorized and equipped with repository write access. With read-only access, prepare a Git patch for a maintainer to submit using the [author guide](../../../docs/AUTHORS.md). Maintainers own merge, release, and live checks through the existing CI pipeline.
 
 ## Verify an approved deployment
 

@@ -50,8 +50,9 @@ class Tests(unittest.TestCase):
                     self.assertNotIn('kubernetesInlineManifests',d['deployment'])
                     self.assertEqual(d['challenges'][0]['instancerConfig']['config']['pods'][0]['egress'],False)
                 else:
-                    self.assertEqual(d['deployment']['kubernetesInlineManifests'][0]['clusterName'],'main')
-                    self.assertEqual(d['deployment']['kubernetesInlineManifests'][0]['documents'][0]['metadata']['namespace'],'shared-challenges')
+                    manifest = d['deployment']['kubernetesInlineManifests'][0]
+                    self.assertEqual(manifest['clusterName'], compiler.infra()['cluster'])
+                    self.assertEqual(manifest['documents'][0]['metadata']['namespace'], compiler.infra()['namespace'])
                 local=compiler.compose_config(p)
                 self.assertEqual(local['services']['app']['environment']['FLAG'],'Alphactf{local_test}')
                 self.assertNotIn('Alphactf{test_only}',yaml.safe_dump(local))
@@ -79,10 +80,10 @@ class Tests(unittest.TestCase):
                 else:
                     docs=changed['deployment']['kubernetesInlineManifests'][0]['documents']
                     self.assertEqual(docs[-1]['kind'],'IngressRouteTCP')
-                    self.assertEqual(docs[-1]['spec']['entryPoints'],['tcp'])
+                    self.assertEqual(docs[-1]['spec']['entryPoints'], [compiler.infra()['tcp_entrypoint']])
                     self.assertFalse(docs[-1]['spec']['tls']['passthrough'])
                     self.assertEqual(ch['endpoints'][0]['type'],'https')
-                    self.assertEqual(ch['endpoints'][0]['port'],9305)
+                    self.assertEqual(ch['endpoints'][0]['port'], compiler.infra()['tcp_ssl_port'])
                 self.assertEqual(changed['deployment']['images'],default['deployment']['images'])
                 self.assertEqual(compiler.compose_config(p)['services']['app']['ports'][0],'127.0.0.1:8080:8080/tcp')
     def test_invalid_exposure(self):
@@ -162,5 +163,39 @@ class Tests(unittest.TestCase):
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('templates/static/kona.yml', result.stderr)
+
+    def test_repository_check_preserves_path_challenge_ids(self):
+        root = compiler.ROOT
+        shutil.copy(MODULE_PATH, root / 'tools/challenge.py')
+        config = yaml.safe_load((ORIG / 'kona.yaml').read_text())
+        config['challenge_id_format'] = 'name'
+        (root / 'kona.yaml').write_text(yaml.safe_dump(config))
+        result = subprocess.run(
+            [sys.executable, 'tools/challenge.py', 'check'],
+            cwd=root, capture_output=True, text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('challenge_id_format', result.stderr)
+
+    def test_targeted_check_validates_native_konata(self):
+        try:
+            version('konata')
+        except PackageNotFoundError:
+            self.skipTest('Konata wheel unavailable; run in CI')
+        root = compiler.ROOT
+        shutil.copy(MODULE_PATH, root / 'tools/challenge.py')
+        path, _ = self.make('static', 'misc/native-test')
+        native = path / 'kona.yaml'
+        native.write_text(yaml.safe_dump(compiler.compile_config(path)))
+        (path / 'challenge.yaml').unlink()
+        command = [
+            sys.executable, 'tools/challenge.py', 'check', 'misc/native-test', '--konata',
+        ]
+        result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        native.write_text('challenges: invalid\n')
+        result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Konata schema validation failed', result.stderr)
 
 if __name__=='__main__': unittest.main()
