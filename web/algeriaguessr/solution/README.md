@@ -17,7 +17,7 @@ flag unlocks after a team settles its first session.
 
 ## Organizer flow
 
-- `/contribute` uses the author token from the private `kona.yaml` secret.
+- `/contribute` uses the author token from the private `kona.yaml` deployment manifest.
   Upload photos with the exact camera position, year, wilaya, evidence notes
   and rights confirmation. The admin must approve each image before it can be
   used.
@@ -59,7 +59,7 @@ deployment. The map tiles and glyphs are fetched during the image build.
 
 The app image contains the Go server, built SPA, Algeria PMTiles and glyphs.
 The database credential, organizer tokens, signing secrets and flag are in the
-private `algeriaguessr-secrets` Secret generated into `kona.yaml`.
+private environment values generated into `kona.yaml`.
 
 ## Review items for infrastructure
 

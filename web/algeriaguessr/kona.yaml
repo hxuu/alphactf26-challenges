@@ -44,22 +44,6 @@ deployment:
         image: true
 
       documents:
-        - apiVersion: v1
-          kind: Secret
-          metadata:
-            name: algeriaguessr-secrets
-            namespace: shared-challenges
-          type: Opaque
-          stringData:
-            database-url: "postgres://algeriaguessr:54124fc5aa4b73ad5b36599abcbf449e@algeriaguessr-db:5432/algeriaguessr?sslmode=disable"
-            postgres-password: "54124fc5aa4b73ad5b36599abcbf449e"
-            admin-token: "3e4619c6201f3f009f974e672ad7cdef"
-            author-token: "5d6bd98f9f1cff408b7d9532fc1220cb"
-            stage-token: "8dcc23aecfd8d1151bc16e0fc2da5398"
-            image-signing-secret: "10f7ec3fcc9cafd3d28d90c85e8f05de288eb7328ef55ba896008bcb8de9d75d"
-            session-secret: "56b5f8f8543308a1de55f4a4ebb9a89f3badb8dc9b465ad227f81a462762ba6b"
-            flag: "Alphactf{the_camera_never_lies}"
-
         - apiVersion: apps/v1
           kind: Deployment
           metadata:
@@ -96,10 +80,7 @@ deployment:
                       - name: POSTGRES_USER
                         value: algeriaguessr
                       - name: POSTGRES_PASSWORD
-                        valueFrom:
-                          secretKeyRef:
-                            name: algeriaguessr-secrets
-                            key: postgres-password
+                        value: "54124fc5aa4b73ad5b36599abcbf449e"
                       - name: PGDATA
                         value: /var/lib/postgresql/data/pgdata
                     ports:
@@ -220,10 +201,7 @@ deployment:
                       - name: TRUST_PROXY_HOPS
                         value: "1"
                       - name: DATABASE_URL
-                        valueFrom:
-                          secretKeyRef:
-                            name: algeriaguessr-secrets
-                            key: database-url
+                        value: "postgres://algeriaguessr:54124fc5aa4b73ad5b36599abcbf449e@algeriaguessr-db:5432/algeriaguessr?sslmode=disable"
                       - name: DATA_DIR
                         value: /data
                       - name: FRONTEND_DIR
@@ -233,35 +211,17 @@ deployment:
                       - name: GLYPHS_DIR
                         value: /app/glyphs
                       - name: FLAG
-                        valueFrom:
-                          secretKeyRef:
-                            name: algeriaguessr-secrets
-                            key: flag
+                        value: "Alphactf{the_camera_never_lies}"
                       - name: ADMIN_TOKEN
-                        valueFrom:
-                          secretKeyRef:
-                            name: algeriaguessr-secrets
-                            key: admin-token
+                        value: "3e4619c6201f3f009f974e672ad7cdef"
                       - name: AUTHOR_UPLOAD_TOKEN
-                        valueFrom:
-                          secretKeyRef:
-                            name: algeriaguessr-secrets
-                            key: author-token
+                        value: "5d6bd98f9f1cff408b7d9532fc1220cb"
                       - name: STAGE_DISPLAY_TOKEN
-                        valueFrom:
-                          secretKeyRef:
-                            name: algeriaguessr-secrets
-                            key: stage-token
+                        value: "8dcc23aecfd8d1151bc16e0fc2da5398"
                       - name: IMAGE_SIGNING_SECRET
-                        valueFrom:
-                          secretKeyRef:
-                            name: algeriaguessr-secrets
-                            key: image-signing-secret
+                        value: "10f7ec3fcc9cafd3d28d90c85e8f05de288eb7328ef55ba896008bcb8de9d75d"
                       - name: SESSION_SECRET
-                        valueFrom:
-                          secretKeyRef:
-                            name: algeriaguessr-secrets
-                            key: session-secret
+                        value: "56b5f8f8543308a1de55f4a4ebb9a89f3badb8dc9b465ad227f81a462762ba6b"
                       - name: RCTF_BASE_URL
                         value: "https://ctf.alphabit.club"
                       - name: RCTF_VERIFY_PATH
