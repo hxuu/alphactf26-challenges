@@ -1,0 +1,90 @@
+challenges:
+- category: pwn
+  name: TODO
+  author: Houdaifa Cherifi
+  description: TODO
+  hidden: true
+  flags:
+    rctf: Alphactf{chikor_khay_zid_solvi_the_other_challs}
+  scoring:
+    initialValue: 500
+    minimumValue: 100
+  attachments:
+    files:
+    - dist/chall
+    - dist/key
+    stripComponents: 1
+  instancerConfig:
+    challengeIntegrationId: pwn-ret2what
+    timeoutMilliseconds: 1800000
+    expose:
+    - kind: tcp-ssl
+      hostPrefix: pwn-ret2what
+      containerName: app
+      containerPort: 1337
+    config:
+      pods:
+      - name: app
+        egress: false
+        ports:
+        - protocol: TCP
+          port: 1337
+        spec:
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          containers:
+          - name: app
+            image: '{{ images[''pwn-ret2what''] }}'
+            imagePullPolicy: Always
+            ports:
+            - containerPort: 1337
+              protocol: TCP
+            env:
+            - name: FLAG
+              value: Alphactf{chikor_khay_zid_solvi_the_other_challs}
+            - name: PORT
+              value: '1337'
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
+            securityContext:
+              runAsUser: 0
+              runAsGroup: 0
+              runAsNonRoot: false
+              allowPrivilegeEscalation: true
+              readOnlyRootFilesystem: false
+              capabilities:
+                drop:
+                - ALL
+                add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - SETGID
+                - SETUID
+              seccompProfile:
+                type: RuntimeDefault
+            volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            readinessProbe:
+              tcpSocket:
+                port: 1337
+              initialDelaySeconds: 2
+              periodSeconds: 3
+          volumes:
+          - name: tmp
+            emptyDir:
+              sizeLimit: 64Mi
+          restartPolicy: Always
+          terminationGracePeriodSeconds: 0
+deployment:
+  images:
+  - path: challenge
+    name: pwn-ret2what
+    tag: latest
+    registryName: challenges
+    platform: linux/amd64
