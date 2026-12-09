@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef } from "react";
 import type { LeaderboardRow } from "../contracts/protocol";
 import { formatPoints, formatSignedDelta } from "../net/format";
 import { useReducedMotion } from "../components/hooks";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import {
   Table,
   TableBody,
@@ -11,7 +10,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface LeaderboardTableProps {
@@ -27,7 +25,7 @@ export function LeaderboardTable({
   yourTeamId,
   compact = false,
   showDelta = false,
-  emptyLabel = "Waiting for the first leaderboard update.",
+  emptyLabel = "No standings yet.",
 }: LeaderboardTableProps) {
   const reduced = useReducedMotion();
   const rowRefs = useRef(new Map<string, HTMLTableRowElement>());
@@ -60,15 +58,10 @@ export function LeaderboardTable({
 
   if (rows.length === 0) {
     return (
-      <Empty className="leaderboard-empty m-4 min-h-[16rem] border border-dashed border-border/80 bg-muted/20">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Trophy className="size-4" aria-hidden="true" />
-          </EmptyMedia>
-          <EmptyTitle>No standings yet</EmptyTitle>
-          <EmptyDescription>{emptyLabel}</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <div className="leaderboard-empty leaderboard-wrap flex min-h-[16rem] flex-col items-start justify-center gap-1 px-1 py-10">
+        <span className="text-[13px] font-medium">No standings yet</span>
+        <span className="text-[12px] text-muted-foreground">{emptyLabel}</span>
+      </div>
     );
   }
 
@@ -76,16 +69,12 @@ export function LeaderboardTable({
     <div className={cn("leaderboard-wrap w-full", compact ? "is-compact" : "")}>
       <Table className={cn("leaderboard-table", compact ? "text-xs" : "text-sm")} data-testid="leaderboard">
         <TableHeader>
-          <TableRow className="border-border/70 bg-muted/30 hover:bg-muted/30">
-            <TableHead className={cn("lb-rank w-12 pl-4 text-[9px]", compact && "h-8 pl-3")}>#</TableHead>
-            <TableHead className={cn("text-[9px]", compact && "h-8")}>Team</TableHead>
-            <TableHead className={cn("lb-points w-24 pr-4 text-right text-[9px]", compact && "h-8 pr-3")}>
-              CTF
-            </TableHead>
+          <TableRow className="border-border/70 hover:bg-transparent">
+            <TableHead className={cn("lb-rank w-10 pl-1 text-[9px]", compact && "h-6 pl-1")}>#</TableHead>
+            <TableHead className={cn("text-[9px]", compact && "h-6")}>Team</TableHead>
+            <TableHead className={cn("lb-points w-16 pr-1 text-right text-[9px]", compact && "h-6")}>CTF</TableHead>
             {showDelta ? (
-              <TableHead className={cn("lb-delta w-20 pr-4 text-right text-[9px]", compact && "h-8 pr-3")}>
-                Round
-              </TableHead>
+              <TableHead className={cn("lb-delta w-14 pr-1 text-right text-[9px]", compact && "h-6")}>Round</TableHead>
             ) : null}
           </TableRow>
         </TableHeader>
@@ -101,36 +90,42 @@ export function LeaderboardTable({
                   else rowRefs.current.delete(row.team_id);
                 }}
                 className={cn(
-                  "leaderboard-row group/row border-border/60",
-                  isYou && "is-you bg-primary/[0.055] hover:bg-primary/[0.085]",
-                  top3 && !isYou && "is-top3 bg-gold/[0.035]",
+                  "leaderboard-row border-border/50",
+                  isYou && "is-you bg-primary/[0.045] hover:bg-primary/[0.075]",
+                  top3 && !isYou && "is-top3",
                 )}
                 data-team-id={row.team_id}
                 data-testid={`leaderboard-row-${row.team_id}`}
               >
                 <TableCell
                   className={cn(
-                    "lb-rank border-l-2 border-l-transparent pl-4 font-data tabular-nums",
-                    compact ? "py-2 pl-3" : "py-2.5",
+                    "lb-rank border-l-2 border-l-transparent pl-1 font-data tabular-nums",
+                    compact ? "py-1" : "py-2",
                     isYou && "border-l-primary",
                   )}
                 >
                   <span
                     className={cn(
-                      "rank-value inline-flex min-w-6 text-[11px] text-muted-foreground",
+                      "rank-value inline-flex min-w-5 text-[10px] text-muted-foreground",
                       top3 && "rank-gold font-medium text-gold-foreground",
                     )}
                   >
                     {String(row.rank).padStart(2, "0")}
                   </span>
                 </TableCell>
-                <TableCell className={cn("lb-team", compact ? "py-2" : "py-2.5")}>
-                  <span className="flex items-center gap-2">
-                    <span className={cn("lb-name truncate text-[13px]", compact && "text-xs", top3 && "font-semibold")}>
+                <TableCell className={cn("lb-team", compact ? "py-1" : "py-2")}>
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      className={cn(
+                        "lb-name truncate text-[12.5px] text-muted-foreground",
+                        isYou && "font-medium text-foreground",
+                        compact && "text-[11.5px]",
+                      )}
+                    >
                       {row.team}
                     </span>
                     {isYou ? (
-                      <span className="you-tag shrink-0 rounded bg-primary px-1 py-px font-data text-[8px] uppercase tracking-[0.08em] text-primary-foreground">
+                      <span className="you-tag shrink-0 font-data text-[8px] tracking-[0.06em] text-primary uppercase">
                         You
                       </span>
                     ) : null}
@@ -138,15 +133,15 @@ export function LeaderboardTable({
                 </TableCell>
                 <TableCell
                   className={cn(
-                    "lb-points pr-4 text-right font-data tabular-nums",
-                    compact ? "py-2 pr-3 text-xs" : "py-2.5 text-[13px]",
+                    "lb-points pr-1 text-right font-data tabular-nums",
+                    compact ? "py-1 text-[11.5px]" : "py-2 text-[12.5px]",
                     isYou && "font-medium text-primary",
                   )}
                 >
                   {formatPoints(row.ctf_points)}
                 </TableCell>
                 {showDelta ? (
-                  <TableCell className={cn("lb-delta pr-4 text-right", compact ? "py-2 pr-3" : "py-2.5")}>
+                  <TableCell className={cn("lb-delta pr-1 text-right", compact ? "py-1" : "py-2")}>
                     {row.last_round_delta != null && row.last_round_delta !== 0 ? (
                       <span
                         className={cn(
@@ -157,7 +152,7 @@ export function LeaderboardTable({
                         {formatSignedDelta(row.last_round_delta)}
                       </span>
                     ) : (
-                      <span className="delta-none font-data text-muted-foreground/50">—</span>
+                      <span className="delta-none font-data text-muted-foreground/40">—</span>
                     )}
                   </TableCell>
                 ) : null}

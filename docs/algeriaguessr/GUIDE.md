@@ -42,11 +42,10 @@ Do this once before the first session.
 7. Publish the session when the room is ready.
 8. Start the session from **Sessions** or **Director**.
 
-> [!WARNING]
-> The current cluster deployment uses `emptyDir` storage because the shared
-> deployer cannot manage PVCs. A UI image rollout recreates the pod; assume the
-> pool and points reset. Do not load the real competition pool until
-> infrastructure enables persistent storage.
+> [!NOTE]
+> Storage is persistent: PostgreSQL data and contributed media use the
+> `algeriaguessr-db-data` and `algeriaguessr-media` PVCs. UI redeploys keep the
+> photo pool, sessions and points.
 
 ---
 
@@ -320,12 +319,11 @@ returns `206`.
 
 ### Storage warning
 
-The live deployment currently uses `emptyDir` for PostgreSQL and media because
-the shared deployer cannot manage PVCs. A UI image rollout recreates the pod;
-do not deploy UI changes after loading real photos. Ask infrastructure to
-pre-create the `algeriaguessr-db` and `algeriaguessr-media` PVCs or grant the
-deployer PVC access. The private `kona.yaml` contains the database credential,
-organizer tokens, signing secrets and flag; keep it in the private repository.
+PostgreSQL data and contributed media are stored on the
+`algeriaguessr-db-data` and `algeriaguessr-media` PVCs, so UI image rollouts and
+pod recreation keep the pool, sessions and points. Back up the PVCs between
+sessions. The private `kona.yaml` contains the database credential, organizer
+tokens, signing secrets and flag; keep it in the private repository.
 
 ---
 

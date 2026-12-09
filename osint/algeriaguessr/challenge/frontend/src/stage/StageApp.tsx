@@ -80,9 +80,6 @@ export default function StageApp() {
                 <MonitorPlay className="size-3.5 text-primary" aria-hidden="true" />
                 Local Dev Quick-Login
               </strong>
-              <Badge variant="secondary" className="h-5 px-2 font-data text-[9px] uppercase tracking-[0.06em] text-muted-foreground">
-                No passwords
-              </Badge>
             </div>
             <Separator />
             <div className="grid gap-1.5 sm:grid-cols-2">
