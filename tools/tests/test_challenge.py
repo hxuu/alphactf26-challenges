@@ -136,6 +136,21 @@ class Tests(unittest.TestCase):
         p,c=self.make('attachments'); c.pop('attachments'); (p/'dist/handout.zip').write_bytes(b'archive fixture'); c['precompressed']=['dist/handout.zip']; self.write(p,c)
         self.assertEqual(compiler.compile_config(p)['challenges'][0]['attachments']['preCompressed'],c['precompressed'])
 
+    def test_konata_resolves_literal_attachment_names(self):
+        try:
+            from kona.core.provide import resolve_source_paths
+        except ImportError:
+            self.skipTest('Konata wheel unavailable; run in CI')
+        path, config = self.make('attachments')
+        literal = path / 'dist/lesson[1].txt'
+        literal.write_text('Intended handout')
+        (path / 'dist/lesson1.txt').write_text('Different file')
+        config['attachments'] = [literal.relative_to(path).as_posix()]
+        self.write(path, config)
+        generated = yaml.safe_load(compiler.render(path))
+        patterns = generated['challenges'][0]['attachments']['files']
+        self.assertEqual(resolve_source_paths(path, patterns), [literal])
+
     def test_repository_check_detects_infrastructure_drift(self):
         root = compiler.ROOT
         shutil.copy(MODULE_PATH, root / 'tools/challenge.py')

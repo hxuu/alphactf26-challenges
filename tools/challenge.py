@@ -2,6 +2,7 @@
 """Compile AlphaCTF author configs into native Konata v0.0.33 files."""
 import argparse, re, shutil, sys, subprocess, tempfile
 from datetime import datetime
+from glob import escape
 from pathlib import Path
 import yaml
 
@@ -118,7 +119,8 @@ def compile_config(p, *, local=False):
     if kind=='attachments': require(bool(attachments or precompressed),'Specify at least one handout')
     if attachments or precompressed:
         ch['attachments']={}
-        if attachments: ch['attachments'].update(files=attachments,stripComponents=1)
+        if attachments:
+            ch['attachments'].update(files=[escape(path) for path in attachments], stripComponents=1)
         if precompressed: ch['attachments']['preCompressed']=precompressed
     out={'challenges':[ch]}
     if kind in ('static','attachments'):
