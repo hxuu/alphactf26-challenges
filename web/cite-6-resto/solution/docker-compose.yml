@@ -1,0 +1,46 @@
+# Local reproduction of the single-pod topology. Every service shares the host
+# network namespace, matching the pod where all containers see 127.0.0.1.
+name: cite6-resto-local
+
+services:
+  app:
+    build: ../challenge
+    network_mode: host
+    environment:
+      PORT: "8000"
+      DB_PATH: /data/app.db
+      STAFF_PORTAL_URL: http://127.0.0.1:8002/
+      PROXY_HOST: 127.0.0.1
+      PROXY_PORT: "8081"
+      BOT_INTERVAL: "5"
+      BOT_AUTHORITY: resto.cite6.local
+      APP_BOOTSTRAP_URL: http://127.0.0.1:8000/internal/bootstrap
+    tmpfs:
+      - "/data:rw,size=64m,mode=1777"
+
+  nginx:
+    build: ../nginx
+    network_mode: host
+
+  edge:
+    build: ../edge
+    network_mode: host
+    environment:
+      LISTEN_HOST: 0.0.0.0
+      LISTEN_PORT: "8081"
+      UPSTREAM_HOST: 127.0.0.1
+      UPSTREAM_PORT: "8080"
+      FIX_DESYNC: "0"
+
+  staff:
+    build: ../staff
+    network_mode: host
+    environment:
+      PORT: "8002"
+      FLAG: Alphactf{local_test}
+      DB_PATH: /data/stage2.db
+      STAGE1_BOOTSTRAP_URL: http://127.0.0.1:8000/internal/bootstrap
+      ALLOWED_URL_SUFFIXES: 127.0.0.1
+      COOKIE_DOMAIN: ""
+    tmpfs:
+      - "/data:rw,size=32m,mode=1777"

@@ -1,0 +1,184 @@
+challenges:
+  - category: web
+    name: Hidden
+    author: fodhil
+    description: |
+      The Notes App gives you a place to keep your thoughts. The site keeps a secret of its own.
+
+      Start at the **Notes App** and find the flag.
+
+      > [!NOTE]
+      > The Notes App is a raw TLS stream that carries ordinary HTTP requests. Open it from the instance panel.
+    hidden: true
+
+    flags:
+      rctf: Alphactf{LFI_to_RFI_like_a_real_hacker!!!!!!!!!!}
+
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+
+    instancerConfig:
+      challengeIntegrationId: hidden
+      timeoutMilliseconds: 3600000
+
+      expose:
+        - kind: tcp-ssl
+          hostPrefix: hidden
+          containerName: notes-nginx-app
+          containerPort: 8080
+          title: Notes App
+          shouldDisplay: true
+
+      config:
+        pods:
+          - name: notes-nginx-app
+            ports:
+              - protocol: TCP
+                name: http
+                port: 8080
+
+            egress: false
+
+            spec:
+              restartPolicy: Always
+              terminationGracePeriodSeconds: 0
+              automountServiceAccountToken: false
+              enableServiceLinks: false
+              securityContext:
+                fsGroup: 10001
+
+              containers:
+                - name: app
+                  image: "{{ images['hidden'] }}"
+
+                  env:
+                    - name: PYTHONDONTWRITEBYTECODE
+                      value: "1"
+
+                  ports:
+                    - containerPort: 8080
+                      protocol: TCP
+
+                  resources:
+                    requests:
+                      cpu: 25m
+                      memory: 32Mi
+                    limits:
+                      cpu: 250m
+                      memory: 128Mi
+
+                  readinessProbe:
+                    tcpSocket:
+                      port: 8080
+                    initialDelaySeconds: 2
+                    periodSeconds: 3
+
+                  securityContext:
+                    runAsUser: 10001
+                    runAsGroup: 10001
+                    runAsNonRoot: true
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities:
+                      drop: ["ALL"]
+                    seccompProfile:
+                      type: RuntimeDefault
+
+                  volumeMounts:
+                    - name: notes
+                      mountPath: /app/notes
+                    - name: tmp
+                      mountPath: /tmp
+
+              volumes:
+                - name: notes
+                  emptyDir:
+                    sizeLimit: 64Mi
+                - name: tmp
+                  emptyDir:
+                    sizeLimit: 64Mi
+
+          - name: php-app
+            ports:
+              - protocol: TCP
+                name: http
+                port: 8081
+
+            egress: false
+
+            spec:
+              restartPolicy: Always
+              terminationGracePeriodSeconds: 0
+              automountServiceAccountToken: false
+              enableServiceLinks: false
+              securityContext:
+                fsGroup: 10001
+
+              containers:
+                - name: php
+                  image: "{{ images['hidden-php'] }}"
+
+                  env:
+                    # The rCTF operator writes the per-instance flag to this
+                    # pod annotation; the entrypoint materialises it at runtime.
+                    - name: FLAG
+                      valueFrom:
+                        fieldRef:
+                          fieldPath: metadata.annotations['rctf.osec.io/flag']
+
+                  ports:
+                    - containerPort: 8081
+                      protocol: TCP
+
+                  resources:
+                    requests:
+                      cpu: 25m
+                      memory: 32Mi
+                    limits:
+                      cpu: 250m
+                      memory: 128Mi
+
+                  readinessProbe:
+                    tcpSocket:
+                      port: 8081
+                    initialDelaySeconds: 2
+                    periodSeconds: 3
+
+                  securityContext:
+                    runAsUser: 10001
+                    runAsGroup: 10001
+                    runAsNonRoot: true
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities:
+                      drop: ["ALL"]
+                    seccompProfile:
+                      type: RuntimeDefault
+
+                  volumeMounts:
+                    - name: flag
+                      mountPath: /flag
+                    - name: tmp
+                      mountPath: /tmp
+
+              volumes:
+                - name: flag
+                  emptyDir:
+                    sizeLimit: 8Mi
+                - name: tmp
+                  emptyDir:
+                    sizeLimit: 32Mi
+
+deployment:
+  images:
+    - path: challenge
+      name: hidden
+      tag: latest
+      registryName: challenges
+      platform: linux/amd64
+    - path: sidecar
+      name: hidden-php
+      tag: latest
+      registryName: challenges
+      platform: linux/amd64

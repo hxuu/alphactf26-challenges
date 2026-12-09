@@ -1,0 +1,37 @@
+<div class="box">
+  <h1>Support console</h1>
+  <p>Token accepted.</p>
+  <table><tr><th>Scopes</th><td>{{ scopes|join(', ') }}</td></tr></table>
+</div>
+<div class="box">
+  <h2>Create ticket</h2>
+  <form method="post" action="/tickets">
+    <input type="hidden" name="token" value="{{ token }}">
+    <label>Title</label><input name="title" placeholder="Reservation issue">
+    <label>Details</label><textarea name="body" rows="4" placeholder="Describe the issue"></textarea>
+    <label>URL (optional)</label><input name="url" placeholder="/status/?msg=...">
+    <button type="submit">Create ticket</button>
+  </form>
+  <p class="small">Submitted tickets are reviewed by the staff browser bot after you submit the ticket ID to it.</p>
+</div>
+<div class="box">
+  <h2>Your tickets</h2>
+  <table><tr><th>ID</th><th>Title</th><th>Status</th><th>URL</th></tr>
+    {% for t in tickets %}
+    <tr>
+      <td>#{{ t.id }}</td><td>{{ t.title }}</td><td>{{ t.status }}</td><td><code>{{ (t.url or '')[:60] }}</code></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="small">No tickets yet.</td></tr>
+    {% endfor %}
+  </table>
+  <p class="small">Submit a ticket ID to the admin bot from the challenge page to have staff review it.</p>
+</div>
+<div class="box">
+  <h2>Ticket API</h2>
+  <p class="small">Use <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+  <table>
+    <tr><th>POST /tickets</th><td>Create ticket. JSON: <code>{"title":"...","body":"...","url":"..."}</code></td></tr>
+    <tr><th>GET /tickets</th><td>List submitted tickets</td></tr>
+  </table>
+</div>

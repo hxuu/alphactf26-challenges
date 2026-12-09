@@ -1,0 +1,22 @@
+name: hidden-local
+
+services:
+  notes-nginx-app:
+    build: ../challenge
+    hostname: notes-nginx-app
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      - php-app
+    tmpfs:
+      - "/app/notes:rw,size=64m,mode=1777"
+      - "/tmp:rw,size=64m,mode=1777"
+
+  php-app:
+    build: ../sidecar
+    hostname: php-app
+    environment:
+      FLAG: Alphactf{local_test}
+    tmpfs:
+      - "/flag:rw,size=8m,mode=1777"
+      - "/tmp:rw,size=32m,mode=1777"
