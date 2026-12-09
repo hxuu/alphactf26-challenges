@@ -45,14 +45,15 @@ deployment:
 
       documents:
         - apiVersion: apps/v1
-          kind: Deployment
+          kind: StatefulSet
           metadata:
             name: algeriaguessr-db
             namespace: shared-challenges
           spec:
+            serviceName: algeriaguessr-db
             replicas: 1
-            strategy:
-              type: Recreate
+            updateStrategy:
+              type: RollingUpdate
             selector:
               matchLabels:
                 app: algeriaguessr-db
@@ -113,15 +114,20 @@ deployment:
                       - name: tmp
                         mountPath: /tmp
                 volumes:
-                  - name: dbdata
-                    emptyDir:
-                      sizeLimit: 2Gi
                   - name: run
                     emptyDir:
                       sizeLimit: 16Mi
                   - name: tmp
                     emptyDir:
                       sizeLimit: 32Mi
+            volumeClaimTemplates:
+              - metadata:
+                  name: dbdata
+                spec:
+                  accessModes: ["ReadWriteOnce"]
+                  resources:
+                    requests:
+                      storage: 2Gi
 
         - apiVersion: v1
           kind: Service
@@ -137,14 +143,15 @@ deployment:
                 protocol: TCP
 
         - apiVersion: apps/v1
-          kind: Deployment
+          kind: StatefulSet
           metadata:
             name: algeriaguessr
             namespace: shared-challenges
           spec:
+            serviceName: algeriaguessr
             replicas: 1
-            strategy:
-              type: Recreate
+            updateStrategy:
+              type: RollingUpdate
             selector:
               matchLabels:
                 app: algeriaguessr
@@ -257,12 +264,17 @@ deployment:
                       - name: tmp
                         mountPath: /tmp
                 volumes:
-                  - name: media
-                    emptyDir:
-                      sizeLimit: 2Gi
                   - name: tmp
                     emptyDir:
                       sizeLimit: 128Mi
+            volumeClaimTemplates:
+              - metadata:
+                  name: media
+                spec:
+                  accessModes: ["ReadWriteOnce"]
+                  resources:
+                    requests:
+                      storage: 2Gi
 
         - apiVersion: v1
           kind: Service
