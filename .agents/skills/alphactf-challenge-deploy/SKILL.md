@@ -15,8 +15,10 @@ If the author asks to verify an approved deployment, go to [Verify an approved d
 
 ## Configuration
 
-- **Generated.** Reuse the existing `challenge.yaml`. For a new directory that fits a starter, run `python tools/challenge.py new TYPE CATEGORY/SLUG` and adapt the scaffold. Use HTTPS by default for Web. To validate, run `python tools/challenge.py render CATEGORY/SLUG --konata` and `python tools/challenge.py check --konata`.
-- **Native.** Preserve an existing native `kona.yaml`. For additional pods, multiple public endpoints, custom volumes, or custom flag providers, read [Native Konata](../../../docs/NATIVE.md) and use a single hand-maintained `kona.yaml`. Preserve image build contexts and internal ports. To validate the schema, run `python tools/challenge.py check CATEGORY/SLUG --konata`. Request infrastructure review for topology and runtime behavior.
+- **Generated.** `challenge.yaml` is the source of truth; `kona.yaml` is generated. After every `challenge.yaml` edit, run `python tools/challenge.py render CATEGORY/SLUG --konata` and commit the regenerated `kona.yaml`. Never hand-edit a generated `kona.yaml`. For a new directory that fits a starter, run `python tools/challenge.py new TYPE CATEGORY/SLUG` and adapt the scaffold. Use HTTPS by default for Web.
+- **Native.** `kona.yaml` is the source of truth; do not keep a `challenge.yaml`. Preserve an existing native `kona.yaml`. For additional pods, multiple public endpoints, custom volumes, or custom flag providers, read [Native Konata](../../../docs/NATIVE.md) and use a single hand-maintained `kona.yaml`. Preserve image build contexts and internal ports. Request infrastructure review for topology and runtime behavior.
+
+Before handoff, run `python tools/challenge.py check --konata` (repo-wide) or `python tools/challenge.py check CATEGORY/SLUG --konata` and confirm it passes; it fails on missing/stale generated `kona.yaml`.
 
 ## Verify an approved deployment
 
