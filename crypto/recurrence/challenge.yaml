@@ -4,7 +4,7 @@ author: AlphaCTF
 description: "9riti lel imti7an wla mazal ?"
 flag_file: flag.txt
 hidden: true
-points: {initial: 300, minimum: 100}
+points: {initial: 500, minimum: 100}
 tags: [medium]
 attachments:
 - dist/chall.py
