@@ -1,4 +1,4 @@
-# Recurrence - solve
+# messabihi's challenge - solve
 
 **Flag:** `Alphactf{whos_jacob_anyways}`
 **Difficulty:** Medium

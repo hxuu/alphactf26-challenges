@@ -1,10 +1,7 @@
 type: attachments
-name: Recurrence
+name: "messabihi's challenge"
 author: AlphaCTF
-description: |-
-  A state goes through the step below a number of times, and only the state far down the line is published.
-
-  The number of steps is the flag.
+description: "9riti lel imti7an wla mazal ?"
 flag_file: flag.txt
 hidden: true
 points: {initial: 300, minimum: 100}

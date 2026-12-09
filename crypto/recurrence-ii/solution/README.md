@@ -1,4 +1,4 @@
-# Recurrence II - solve
+# mekri's revenge - solve
 
 **Flag:** `Alphactf{lifting_cords_to_the_limit}`
 **Difficulty:** Medium

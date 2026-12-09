@@ -1,10 +1,7 @@
 type: attachments
-name: Recurrence II
+name: "mekri's revenge"
 author: AlphaCTF
-description: |-
-  Same step, one dimension less. This time only the ratio of the two moving parts is published.
-
-  Same question, how many steps ran?
+description: "9riti lel ratrapage wla mazal?"
 flag_file: flag.txt
 hidden: true
 points: {initial: 500, minimum: 100}
