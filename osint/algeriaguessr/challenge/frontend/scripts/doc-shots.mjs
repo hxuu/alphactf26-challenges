@@ -94,6 +94,32 @@ async function createSession(admin, imageId) {
   return id;
 }
 
+
+async function fillContribution(page, pendingFile) {
+  await page.getByTestId("contribute-file").setInputFiles({
+    name: "casbah-1962.jpg",
+    mimeType: "image/jpeg",
+    buffer: fs.readFileSync(pendingFile),
+  });
+  await page.getByAltText("Selected contribution preview").waitFor({ timeout: 15_000 });
+  await page.getByTestId("contribute-author").fill("Atlas Author");
+  await page.getByTestId("contribute-year").fill("1962");
+  await page.getByTestId("contribute-wilaya").selectOption("16");
+  await page.getByTestId("contribute-place").fill("Algiers, Casbah");
+  await page.getByTestId("contribute-evidence").fill(
+    "The minaret, street geometry and archive caption place this photo in the Casbah in 1962.",
+  );
+  const map = page.getByTestId("contribute-map");
+  await map.waitFor({ timeout: 20_000 });
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="contribute-map"]')?.getAttribute("data-loaded") === "true",
+    null,
+    { timeout: 20_000 },
+  );
+  await map.click({ position: { x: 190, y: 85 } });
+  await page.getByTestId("contribute-rights").check();
+}
+
 async function main() {
   if (!fs.existsSync(IMAGE)) throw new Error(`missing demo image: ${IMAGE}`);
 
@@ -123,31 +149,16 @@ async function main() {
   await author.getByRole("heading", { name: "Contribute a photo" }).waitFor({ timeout: 20_000 });
   const pendingFile = path.join(OUT, "pending-upload.jpg");
   fs.writeFileSync(pendingFile, Buffer.concat([fs.readFileSync(IMAGE), Buffer.from(`\ndoc-form-${Date.now()}`)]));
-  await author.getByTestId("contribute-file").setInputFiles({
-    name: "casbah-1962.jpg",
-    mimeType: "image/jpeg",
-    buffer: fs.readFileSync(pendingFile),
-  });
-  await author.getByAltText("Selected contribution preview").waitFor({ timeout: 15_000 });
-  await author.getByTestId("contribute-author").fill("Atlas Author");
-  await author.getByTestId("contribute-year").fill("1962");
-  await author.getByTestId("contribute-wilaya").selectOption("16");
-  await author.getByTestId("contribute-place").fill("Algiers, Casbah");
-  await author.getByTestId("contribute-evidence").fill(
-    "The minaret, street geometry and archive caption place this photo in the Casbah in 1962.",
-  );
-  const map = author.getByTestId("contribute-map");
-  await map.waitFor({ timeout: 20_000 });
-  await author.waitForFunction(
-    () => document.querySelector('[data-testid="contribute-map"]')?.getAttribute("data-loaded") === "true",
-    null,
-    { timeout: 20_000 },
-  );
-  await map.click({ position: { x: 190, y: 85 } });
-  await author.getByTestId("contribute-rights").check();
+  await fillContribution(author, pendingFile);
   await freezeHeader(author);
   await author.locator(".contribute-form").screenshot({ path: path.join(OUT, "04-author-contribute.png") });
   console.log("shot 04-author-contribute.png");
+
+  // The element screenshot can remount the lazy route; reload and refill before
+  // submitting so the acceptance path is exercised on a fresh form.
+  await author.reload();
+  await author.getByRole("heading", { name: "Contribute a photo" }).waitFor({ timeout: 20_000 });
+  await fillContribution(author, pendingFile);
   await author.getByTestId("contribute-submit").click();
   await author.getByText("Accepted · PENDING_REVIEW").waitFor({ timeout: 20_000 });
   await author.waitForTimeout(600);

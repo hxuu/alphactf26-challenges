@@ -46,7 +46,6 @@ func countImages(t *testing.T, pool *pgxpool.Pool) int {
 func TestUploadHardRejections(t *testing.T) {
 	svc, pool, _ := newService(t)
 	good := testsupport.EncodeJPEG(t, testsupport.PatternImage(1400, 1200, "hard"), 85)
-	small := testsupport.EncodeJPEG(t, testsupport.PatternImage(900, 800, "small"), 85)
 
 	cases := []struct {
 		name   string
@@ -66,7 +65,6 @@ func TestUploadHardRejections(t *testing.T) {
 		{"short evidence", func(in *UploadInput) { in.EvidenceNotes = "too short" }, "evidence_notes"},
 		{"rights false", func(in *UploadInput) { in.RightsConfirmed = false }, "rights_confirmed"},
 		{"bad difficulty", func(in *UploadInput) { in.Difficulty = "insane" }, "difficulty"},
-		{"tiny image", func(in *UploadInput) { in.Raw = small; in.FileName = "small.jpg" }, "file"},
 		{"corrupt image", func(in *UploadInput) { in.Raw = []byte("not an image") }, "file"},
 		{"unsupported extension", func(in *UploadInput) { in.FileName = "photo.gif" }, "file"},
 	}
@@ -88,6 +86,21 @@ func TestUploadHardRejections(t *testing.T) {
 	}
 	if n := countImages(t, pool); n != 0 {
 		t.Fatalf("hard rejects must save nothing, found %d rows", n)
+	}
+}
+
+func TestUploadAcceptsSmallResolution(t *testing.T) {
+	svc, pool, _ := newService(t)
+	raw := testsupport.EncodeJPEG(t, testsupport.PatternImage(640, 480, "small-archive"), 85)
+	got, verr := svc.ValidateAndStore(context.Background(), baseInput(t, raw, "small.jpg"))
+	if verr != nil {
+		t.Fatalf("small upload rejected: %+v", verr)
+	}
+	if got.Width != 640 || got.Height != 480 {
+		t.Fatalf("dimensions = %dx%d, want 640x480", got.Width, got.Height)
+	}
+	if n := countImages(t, pool); n != 1 {
+		t.Fatalf("small upload saved %d rows, want 1", n)
 	}
 }
 
