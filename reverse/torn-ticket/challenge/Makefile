@@ -20,11 +20,10 @@ $(ELF): src/ticket.c Makefile
 $(CORE): $(ELF) private/capture.py $(FLAG)
 	$(PYTHON) private/capture.py $(ELF) $(FLAG) $@
 
-$(PACK): $(ELF) $(CORE) player/PLAY.txt
+$(PACK): $(ELF) $(CORE)
 	mkdir -p $(ROOT)/dist
 	tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 -czf $@ \
-		-C $(abspath $(BUILD)) torn-ticket torn-ticket.core \
-		-C $(abspath player) PLAY.txt
+		-C $(abspath $(BUILD)) torn-ticket torn-ticket.core
 
 check: $(PACK) $(SOLVER)
 	$(PYTHON) tests/check_release.py $(PACK) $(FLAG) $(SOLVER)
