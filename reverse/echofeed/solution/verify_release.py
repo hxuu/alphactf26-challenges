@@ -28,14 +28,12 @@ REQUIRED_DEX = [
     "legacy_migration_records",
     "envelope_b64",
     "EMB1",
+    "AES-256-GCM",
 ]
 
 NATIVE_CLUES = [
-    b"EchoFeed/legacy-migration/v1",
-    b"recovery-envelope",
-    b"echofeed:legacy-envelope:v1",
-    b"echofeed-recovery-v1",
     b"EMB1",
+    b"AES-256-GCM",
 ]
 
 JNI_SYMBOLS = [

@@ -2,6 +2,7 @@ package legacycrypto
 
 import (
 	"encoding/hex"
+	"strings"
 	"testing"
 	"time"
 
@@ -19,43 +20,15 @@ func testRoot(t *testing.T) []byte {
 	return root
 }
 
-func TestHKDFVector(t *testing.T) {
-	got := hex.EncodeToString(DeriveEnvelopeKey(testRoot(t)))
-	want := "cdc7981a8670975510c8eb150ec49f84aa9691f4f91c834aa10231e4c28bd860"
-	if got != want {
-		t.Fatalf("K_env = %s, want %s", got, want)
-	}
-}
-
-func TestRecoveryProofVector(t *testing.T) {
-	seed := make([]byte, 32)
-	for i := range seed {
-		seed[i] = byte(i)
-	}
-	account := uuid.MustParse("12345678-1234-4234-8234-123456789abc")
-	day := "2026-12-10"
-	got := MakeRecoveryProof(seed, account, day)
-	want := "aDaKWVkhmXLFbjOwN6-KAHXaybw38Lf8XKpPnVyvIqk"
-	if got != want {
-		t.Fatalf("proof = %s, want %s", got, want)
-	}
-	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
-	if !VerifyRecoveryProof(seed, account, got, now) {
-		t.Fatal("current-day proof should verify")
-	}
-	if !VerifyRecoveryProof(seed, account, got, now.Add(24*time.Hour)) {
-		t.Fatal("previous-day proof should verify")
-	}
-	if VerifyRecoveryProof(seed, account, got, now.Add(48*time.Hour)) {
-		t.Fatal("expired proof should not verify")
-	}
-	if VerifyRecoveryProof(seed, uuid.New(), got, now) {
-		t.Fatal("proof for another account should not verify")
+func TestDeriveEnvelopeKeyIsRootSecret(t *testing.T) {
+	root := testRoot(t)
+	if got := hex.EncodeToString(DeriveEnvelopeKey(root)); got != testRootHex {
+		t.Fatalf("key = %s, want root secret", got)
 	}
 }
 
 func TestEnvelopeVector(t *testing.T) {
-	encoded := "RU1CMQABAgMEBQYHCAkKC1TEtgcKIpc1n-N7QhByBnBztSVGglV7wsIfkhMcR454mM42nV1kmePcmIgdjBAZXPNUjdthruJ_0BmuOx1oVn43QORGsIVDPY0"
+	encoded := "RU1CMQABAgMEBQYHCAkKC8P3-5Bjbi-f6tcgvDwHzokxoWp1su4Ecbu66b75AiGKA-d5xFMebww7TreN9l0BOaRojVTLHVh9xHi-uNVdDCtQ4saXKbUECSY"
 	envelope, err := OpenEnvelope(testRoot(t), encoded)
 	if err != nil {
 		t.Fatalf("open: %v", err)
@@ -88,5 +61,27 @@ func TestEnvelopeVector(t *testing.T) {
 	tampered[len(tampered)-2] ^= 1
 	if _, err := OpenEnvelope(testRoot(t), string(tampered)); err == nil {
 		t.Fatal("tampered envelope should fail")
+	}
+}
+
+func TestRecoveryProofIsSeedHex(t *testing.T) {
+	seed := make([]byte, 32)
+	for i := range seed {
+		seed[i] = byte(i)
+	}
+	account := uuid.MustParse("12345678-1234-4234-8234-123456789abc")
+	proof := MakeRecoveryProof(seed, account, "2026-12-10")
+	want := "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+	if proof != want {
+		t.Fatalf("proof = %s, want %s", proof, want)
+	}
+	if !VerifyRecoveryProof(seed, account, proof, time.Now()) {
+		t.Fatal("seed proof should verify")
+	}
+	if !VerifyRecoveryProof(seed, account, strings.ToUpper(want), time.Now()) {
+		t.Fatal("uppercase hex should verify")
+	}
+	if VerifyRecoveryProof(seed, account, "00", time.Now()) {
+		t.Fatal("wrong proof should not verify")
 	}
 }

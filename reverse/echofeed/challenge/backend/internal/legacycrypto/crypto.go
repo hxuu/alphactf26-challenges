@@ -3,50 +3,33 @@ package legacycrypto
 import (
 	"crypto/aes"
 	"crypto/cipher"
-	"crypto/hmac"
 	"crypto/rand"
-	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/base64"
 	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
 )
 
 const (
-	envelopeMagic = "EMB1"
-	envelopeAAD   = "echofeed:legacy-envelope:v1"
-	hkdfSalt      = "EchoFeed/legacy-migration/v1"
-	hkdfInfo      = "recovery-envelope"
-	proofPrefix   = "echofeed-recovery-v1"
-	proofDayFmt   = "2006-01-02"
+	EnvelopeMagic  = "EMB1"
+	EnvelopeCipher = "AES-256-GCM"
+	NonceSize      = 12
+	TagSize        = 16
 )
 
-func hkdfExtract(salt, ikm []byte) []byte {
-	mac := hmac.New(sha256.New, salt)
-	mac.Write(ikm)
-	return mac.Sum(nil)
-}
-
-func hkdfExpand(prk, info []byte, length int) []byte {
-	var out []byte
-	var previous []byte
-	for counter := 1; len(out) < length; counter++ {
-		mac := hmac.New(sha256.New, prk)
-		mac.Write(previous)
-		mac.Write(info)
-		mac.Write([]byte{byte(counter)})
-		previous = mac.Sum(nil)
-		out = append(out, previous...)
-	}
-	return out[:length]
-}
-
+// DeriveEnvelopeKey intentionally returns the embedded root secret directly.
+// The native library exposes the same value; no HKDF or extra key schedule is
+// required for the simplified challenge.
 func DeriveEnvelopeKey(rootSecret []byte) []byte {
-	prk := hkdfExtract([]byte(hkdfSalt), rootSecret)
-	return hkdfExpand(prk, []byte(hkdfInfo), 32)
+	key := make([]byte, len(rootSecret))
+	copy(key, rootSecret)
+	return key
 }
 
 func SealEnvelope(rootSecret []byte, accountUUID uuid.UUID, recoverySeed []byte, issuedAt int64) (string, error) {
@@ -56,8 +39,7 @@ func SealEnvelope(rootSecret []byte, accountUUID uuid.UUID, recoverySeed []byte,
 	if len(recoverySeed) != 32 {
 		return "", errors.New("recovery seed must be 32 bytes")
 	}
-	key := DeriveEnvelopeKey(rootSecret)
-	block, err := aes.NewCipher(key)
+	block, err := aes.NewCipher(rootSecret)
 	if err != nil {
 		return "", err
 	}
@@ -74,9 +56,9 @@ func SealEnvelope(rootSecret []byte, accountUUID uuid.UUID, recoverySeed []byte,
 	copy(plaintext[1:17], accountUUID[:])
 	copy(plaintext[17:49], recoverySeed)
 	binary.BigEndian.PutUint64(plaintext[49:57], uint64(issuedAt))
-	sealed := gcm.Seal(nil, nonce, plaintext, []byte(envelopeAAD))
+	sealed := gcm.Seal(nil, nonce, plaintext, nil)
 	raw := make([]byte, 0, 4+len(nonce)+len(sealed))
-	raw = append(raw, []byte(envelopeMagic)...)
+	raw = append(raw, []byte(EnvelopeMagic)...)
 	raw = append(raw, nonce...)
 	raw = append(raw, sealed...)
 	return base64.RawURLEncoding.EncodeToString(raw), nil
@@ -96,14 +78,13 @@ func OpenEnvelope(rootSecret []byte, encoded string) (Envelope, error) {
 	if err != nil {
 		return Envelope{}, fmt.Errorf("base64: %w", err)
 	}
-	if len(raw) != 4+12+57+16 {
+	if len(raw) != 4+NonceSize+57+TagSize {
 		return Envelope{}, errors.New("unexpected envelope length")
 	}
-	if string(raw[:4]) != envelopeMagic {
+	if string(raw[:4]) != EnvelopeMagic {
 		return Envelope{}, errors.New("bad envelope magic")
 	}
-	key := DeriveEnvelopeKey(rootSecret)
-	block, err := aes.NewCipher(key)
+	block, err := aes.NewCipher(rootSecret)
 	if err != nil {
 		return Envelope{}, err
 	}
@@ -113,7 +94,7 @@ func OpenEnvelope(rootSecret []byte, encoded string) (Envelope, error) {
 	}
 	nonce := raw[4:16]
 	sealed := raw[16:]
-	plaintext, err := gcm.Open(nil, nonce, sealed, []byte(envelopeAAD))
+	plaintext, err := gcm.Open(nil, nonce, sealed, nil)
 	if err != nil {
 		return Envelope{}, err
 	}
@@ -142,33 +123,17 @@ func CanonicalUUID(text string) (uuid.UUID, error) {
 	return id, nil
 }
 
-func ProofPayload(accountUUID uuid.UUID, utcDay string) []byte {
-	return []byte(proofPrefix + "\n" + accountUUID.String() + "\n" + utcDay)
+// MakeRecoveryProof intentionally returns the recovery seed as lowercase hex.
+// The recovery completion endpoint compares this value directly.
+func MakeRecoveryProof(recoverySeed []byte, _ uuid.UUID, _ string) string {
+	return hex.EncodeToString(recoverySeed)
 }
 
-func MakeRecoveryProof(recoverySeed []byte, accountUUID uuid.UUID, utcDay string) string {
-	mac := hmac.New(sha256.New, recoverySeed)
-	mac.Write(ProofPayload(accountUUID, utcDay))
-	return base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
-}
-
-func VerifyRecoveryProof(recoverySeed []byte, accountUUID uuid.UUID, proof string, now time.Time) bool {
-	provided, err := base64.RawURLEncoding.DecodeString(proof)
-	if err != nil {
+func VerifyRecoveryProof(recoverySeed []byte, _ uuid.UUID, proof string, _ time.Time) bool {
+	if len(recoverySeed) != 32 {
 		return false
 	}
-	current := now.UTC()
-	days := []string{
-		current.Format(proofDayFmt),
-		current.AddDate(0, 0, -1).Format(proofDayFmt),
-	}
-	for _, day := range days {
-		mac := hmac.New(sha256.New, recoverySeed)
-		mac.Write(ProofPayload(accountUUID, day))
-		expected := mac.Sum(nil)
-		if hmac.Equal(provided, expected) {
-			return true
-		}
-	}
-	return false
+	expected := hex.EncodeToString(recoverySeed)
+	provided := strings.ToLower(strings.TrimSpace(proof))
+	return subtle.ConstantTimeCompare([]byte(expected), []byte(provided)) == 1
 }
