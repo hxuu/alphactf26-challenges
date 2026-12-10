@@ -5,7 +5,7 @@ challenges:
   author: 4ym3nn
   description: The kiosk was run with `printf 'FLAG_BITS\n' | ./torn-ticket`, but the bits are gone. Recover what it would
     have printed.
-  hidden: false
+  hidden: true
   flags:
     rctf:
       file: flag.txt
