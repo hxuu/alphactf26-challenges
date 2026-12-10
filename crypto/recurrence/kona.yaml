@@ -9,7 +9,7 @@ challenges:
     rctf:
       file: flag.txt
   scoring:
-    initialValue: 300
+    initialValue: 500
     minimumValue: 100
   tags:
   - medium
@@ -17,4 +17,4 @@ challenges:
     files:
     - dist/chall.py
     - dist/output.txt
-    stripComponents: 1 
+    stripComponents: 1
