@@ -10,7 +10,7 @@ challenges:
     hidden: true
 
     flags:
-      rctf: ALPHA{kumbernetes_placeholder}
+      rctf: Alphactf{madirch_rohk_fahm_w_tktb_kuberernetes_plugins_whdk}
 
     scoring:
       initialValue: 1000
