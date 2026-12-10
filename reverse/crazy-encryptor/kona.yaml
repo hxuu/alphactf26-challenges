@@ -2,7 +2,7 @@
 challenges:
 - category: reverse
   name: Crazy Encryptor
-  author: redha
+  author: RedhaIWNL
   description: We found this encryptor on a suspect's machine, along with a single file it produced. Run it with a sample
     string. The constants inside should look familiar, so work out the algorithm and recover the flag.
   hidden: false
