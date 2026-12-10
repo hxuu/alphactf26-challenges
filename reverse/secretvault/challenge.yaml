@@ -1,11 +1,11 @@
 type: attachments
 name: Secretvault
-author: redha
+author: RedhaIWNL
 description: |-
   A secret in the vault, and there are 100 keys. What is the right one to open the vault? If you are a real La Casa de Papel member, you can find it.
 flag_file: flag.txt
 hidden: true
 points: {initial: 500, minimum: 100}
-tags: [medium, android, reversing, frida]
+tags: [reversing, android, medium]
 attachments:
   - dist/secretvault.apk
