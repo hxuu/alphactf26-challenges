@@ -2,17 +2,12 @@ package db
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/base64"
 	"fmt"
 	"time"
-
-	"echofeed/internal/legacycrypto"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"golang.org/x/crypto/bcrypt"
 )
 
 type seededUser struct {
@@ -21,9 +16,9 @@ type seededUser struct {
 	Bio      string
 }
 
-func seedTeam(ctx context.Context, pool *pgxpool.Pool, teamID string, rootSecret []byte, flag string) error {
+func seedTeam(ctx context.Context, pool *pgxpool.Pool, flag string) error {
 	var exists bool
-	if err := pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM team_flag WHERE id = 1)`).Scan(&exists); err != nil {
+	if err := pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM users WHERE username = 'alice')`).Scan(&exists); err != nil {
 		return err
 	}
 	if exists {
@@ -39,8 +34,8 @@ func seedTeam(ctx context.Context, pool *pgxpool.Pool, teamID string, rootSecret
 	now := time.Now().UTC()
 	alice := seededUser{
 		ID:       uuid.New(),
-		Username: "alice_dev",
-		Bio:      "Backend developer. Still migrating my old EchoFeed archive one post at a time.",
+		Username: "alice",
+		Bio:      "Backend developer. I still keep the old EchoFeed archive around.",
 	}
 	marcus := seededUser{
 		ID:       uuid.New(),
@@ -48,35 +43,10 @@ func seedTeam(ctx context.Context, pool *pgxpool.Pool, teamID string, rootSecret
 		Bio:      "Security engineer. I break things so you do not have to.",
 	}
 
-	aliceSeed := randomBytes(32)
-	alicePassword := randomPassword()
-	aliceHash, err := bcrypt.GenerateFromPassword([]byte(alicePassword), 10)
-	if err != nil {
+	if err := insertUser(ctx, tx, alice, now.Add(-400*24*time.Hour), true); err != nil {
 		return err
 	}
-	if err := insertUser(ctx, tx, alice, string(aliceHash), now.Add(-400*24*time.Hour), true); err != nil {
-		return err
-	}
-	if _, err := tx.Exec(ctx, `INSERT INTO account_recovery_secrets (account_id, recovery_seed, created_at) VALUES ($1, $2, $3)`,
-		alice.ID, aliceSeed, now); err != nil {
-		return err
-	}
-	envelope, err := legacycrypto.SealEnvelope(rootSecret, alice.ID, aliceSeed, now.Unix())
-	if err != nil {
-		return err
-	}
-	if _, err := tx.Exec(ctx, `INSERT INTO legacy_migration_records
-		(record_id, account_uuid, display_name, envelope_b64, created_at, format_version)
-		VALUES ($1, $2, $3, $4, $5, 1)`,
-		uuid.New(), alice.ID, alice.Username, envelope, now.Add(-30*24*time.Hour)); err != nil {
-		return err
-	}
-
-	marcusHash, err := bcrypt.GenerateFromPassword([]byte(randomPassword()), 10)
-	if err != nil {
-		return err
-	}
-	if err := insertUser(ctx, tx, marcus, string(marcusHash), now.Add(-390*24*time.Hour), true); err != nil {
+	if err := insertUser(ctx, tx, marcus, now.Add(-390*24*time.Hour), true); err != nil {
 		return err
 	}
 
@@ -98,16 +68,12 @@ func seedTeam(ctx context.Context, pool *pgxpool.Pool, teamID string, rootSecret
 	}
 	fillers := make([]seededUser, 0, len(fillerNames))
 	for index, name := range fillerNames {
-		hash, err := bcrypt.GenerateFromPassword([]byte(randomPassword()), 10)
-		if err != nil {
-			return err
-		}
 		user := seededUser{
 			ID:       uuid.New(),
 			Username: name,
 			Bio:      fillerBios[index],
 		}
-		if err := insertUser(ctx, tx, user, string(hash), now.Add(time.Duration(-(300-index*11))*24*time.Hour), true); err != nil {
+		if err := insertUser(ctx, tx, user, now.Add(time.Duration(-(300-index*11))*24*time.Hour), true); err != nil {
 			return err
 		}
 		fillers = append(fillers, user)
@@ -115,15 +81,15 @@ func seedTeam(ctx context.Context, pool *pgxpool.Pool, teamID string, rootSecret
 
 	postBodies := []string{
 		"Small release today. Nothing dramatic, and that is the point.",
-		"Reading old migration notes and remembering why we retired that importer.",
 		"The best debugging tool is still a second pair of eyes.",
 		"Finally cleaned up my bookmarks. It only took three years.",
 		"Reminder: rotate your tokens, then rotate them again.",
-		"The legacy archive format was a mistake, but it is our mistake.",
 		"Shipping a tiny UI fix and calling it a day.",
 		"Postgres is doing Postgres things again.",
 		"Security review tomorrow. Bring your worst assumptions.",
 		"Documentation is a love letter to your future self.",
+		"The old archive still has a few surprises.",
+		"Coffee first, then packets.",
 	}
 	allUsers := append([]seededUser{alice, marcus}, fillers...)
 	for userIndex, user := range allUsers {
@@ -137,7 +103,6 @@ func seedTeam(ctx context.Context, pool *pgxpool.Pool, teamID string, rootSecret
 		}
 	}
 
-	// Alice and Marcus follow each other; most filler users follow Alice.
 	for _, pair := range [][2]uuid.UUID{{alice.ID, marcus.ID}, {marcus.ID, alice.ID}} {
 		if _, err := tx.Exec(ctx, `INSERT INTO follows (follower_id, followed_id, created_at) VALUES ($1, $2, $3)`,
 			pair[0], pair[1], now.Add(-100*24*time.Hour)); err != nil {
@@ -168,7 +133,7 @@ func seedTeam(ctx context.Context, pool *pgxpool.Pool, teamID string, rootSecret
 		at     time.Time
 	}{
 		{marcus.ID, "Did the old archive import ever finish?", now.Add(-19 * 24 * time.Hour)},
-		{alice.ID, "Almost. The legacy directory still lists my old account.", now.Add(-18*24*time.Hour - 3*time.Hour)},
+		{alice.ID, "Almost. I still keep the private notes in the old conversation.", now.Add(-18*24*time.Hour - 3*time.Hour)},
 		{marcus.ID, "Keep the final flag message here so we do not lose it.", now.Add(-18 * 24 * time.Hour)},
 		{alice.ID, flag, now.Add(-18*24*time.Hour + time.Minute)},
 	}
@@ -179,7 +144,6 @@ func seedTeam(ctx context.Context, pool *pgxpool.Pool, teamID string, rootSecret
 		}
 	}
 
-	// A harmless conversation so the messages screen is not empty for the NPCs.
 	fillerConversation := uuid.New()
 	if _, err := tx.Exec(ctx, `INSERT INTO conversations (id, created_at) VALUES ($1, $2)`,
 		fillerConversation, now.Add(-40*24*time.Hour)); err != nil {
@@ -196,52 +160,16 @@ func seedTeam(ctx context.Context, pool *pgxpool.Pool, teamID string, rootSecret
 		return err
 	}
 
-	// Decoy migration rows. They are not valid envelopes for any target account.
-	for index := 0; index < 3; index++ {
-		user := fillers[index]
-		decoy := make([]byte, 89)
-		if _, err := rand.Read(decoy); err != nil {
-			return err
-		}
-		copy(decoy[:4], []byte("EMB1"))
-		if _, err := tx.Exec(ctx, `INSERT INTO legacy_migration_records
-			(record_id, account_uuid, display_name, envelope_b64, created_at, format_version)
-			VALUES ($1, $2, $3, $4, $5, 1)`,
-			uuid.New(), user.ID, user.Username, base64.RawURLEncoding.EncodeToString(decoy), now.Add(-60*24*time.Hour)); err != nil {
-			return err
-		}
-	}
-
-	if _, err := tx.Exec(ctx, `INSERT INTO team_flag (id, flag) VALUES (1, $1)`, flag); err != nil {
-		return err
-	}
-	if err := tx.Commit(ctx); err != nil {
-		return err
-	}
-	_ = teamID
-	return nil
+	return tx.Commit(ctx)
 }
 
-func insertUser(ctx context.Context, tx pgx.Tx, user seededUser, passwordHash string, createdAt time.Time, isNPC bool) error {
-	email := user.Username + "@echofeed.local"
+func insertUser(ctx context.Context, tx pgx.Tx, user seededUser, createdAt time.Time, isNPC bool) error {
 	_, err := tx.Exec(ctx, `INSERT INTO users
-		(id, username, email, password_hash, bio, avatar_url, created_at, is_npc)
-		VALUES ($1, $2, $3, $4, $5, NULL, $6, $7)`,
-		user.ID, user.Username, email, passwordHash, user.Bio, createdAt, isNPC)
+		(id, username, bio, avatar_url, created_at, is_npc)
+		VALUES ($1, $2, $3, NULL, $4, $5)`,
+		user.ID, user.Username, user.Bio, createdAt, isNPC)
 	if err != nil {
 		return fmt.Errorf("insert user %s: %w", user.Username, err)
 	}
 	return nil
-}
-
-func randomBytes(length int) []byte {
-	buffer := make([]byte, length)
-	if _, err := rand.Read(buffer); err != nil {
-		panic(err)
-	}
-	return buffer
-}
-
-func randomPassword() string {
-	return base64.RawURLEncoding.EncodeToString(randomBytes(24))
 }

@@ -1,7 +1,6 @@
 package config
 
 import (
-	"encoding/hex"
 	"fmt"
 	"os"
 	"strings"
@@ -13,7 +12,7 @@ type Config struct {
 	AdminDatabaseURL string
 	JWTSecret        string
 	RoleSecret       string
-	RootSecret       []byte
+	SessionSecret    string
 	Flag             string
 	RCTFBaseURL      string
 	RCTFVerifyPath   string
@@ -27,20 +26,12 @@ func Load() (Config, error) {
 		AdminDatabaseURL: os.Getenv("DATABASE_URL"),
 		JWTSecret:        os.Getenv("JWT_SECRET"),
 		RoleSecret:       os.Getenv("ROLE_SECRET"),
+		SessionSecret:    os.Getenv("SESSION_SECRET"),
 		Flag:             os.Getenv("FLAG"),
 		RCTFBaseURL:      os.Getenv("RCTF_BASE_URL"),
 		RCTFVerifyPath:   env("RCTF_VERIFY_PATH", "/api/v2/auth/verify"),
 		RCTFProfilePath:  env("RCTF_PROFILE_PATH", "/api/v2/users/me"),
 	}
-	rootHex := strings.TrimSpace(os.Getenv("LEGACY_ROOT_SECRET"))
-	if rootHex == "" {
-		return Config{}, fmt.Errorf("LEGACY_ROOT_SECRET is required")
-	}
-	root, err := hex.DecodeString(rootHex)
-	if err != nil || len(root) != 32 {
-		return Config{}, fmt.Errorf("LEGACY_ROOT_SECRET must be 32-byte hex")
-	}
-	cfg.RootSecret = root
 	if cfg.AdminDatabaseURL == "" {
 		return Config{}, fmt.Errorf("DATABASE_URL is required")
 	}
@@ -49,6 +40,9 @@ func Load() (Config, error) {
 	}
 	if cfg.RoleSecret == "" {
 		return Config{}, fmt.Errorf("ROLE_SECRET is required")
+	}
+	if cfg.SessionSecret == "" {
+		return Config{}, fmt.Errorf("SESSION_SECRET is required")
 	}
 	if cfg.Flag == "" {
 		return Config{}, fmt.Errorf("FLAG is required")

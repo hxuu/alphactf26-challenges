@@ -3,15 +3,10 @@
   "versionName": "1.0",
   "flag": "Alphactf{good_job_Android_go_brrrrr}",
   "flagSha256": "73196759c2ac5513acf1ef8fe64ba965267dbe2da9a81d48f8a75f11d06c7820",
-  "legacyRootSecret": "c34bb39061b67939fcd7f45e41f5f74181c1dbda62f59c9787911ecbcd294a34",
-  "legacyRoute": "/api/legacy/v1/migration/directory",
-  "legacyTable": "legacy_migration_records",
-  "envelopeColumn": "envelope_b64",
+  "sessionSecret": "echofeed-session-secret-2026",
+  "aliceUsername": "alice",
+  "aliceSessionCode": "2cd1f0c2e888aa4a98d72be19122a04f91e873c46a0856f5ab06f2370c783d07",
+  "sessionCodeAlgorithm": "sha256(secret + \":\" + lowercase_username) lowercase hex",
   "endpoint": "https://reverse-echofeed.challs.alphabit.club:9092",
-  "apkSha256": "04a6139e657fcb1618f7a56e9025c4fe69ce8c80b1ea0f0261498fae6c77143f",
-  "envelopeCipher": "AES-256-GCM",
-  "keyBytes": 32,
-  "nonceBytes": 12,
-  "tagBytes": 16,
-  "proof": "recovery_seed_lowercase_hex"
+  "apkSha256": "319e61a5bb7d3b6028ca6354ec5e391a5ede6bc113c8a54f2695266e5695856e"
 }

@@ -1,89 +1,69 @@
-# EchoFeed - Acceptance Report (private, simplified)
+# EchoFeed - Acceptance Report (private, session-code)
 
 Artifact: `dist/echofeed.apk`
-SHA-256: `04a6139e657fcb1618f7a56e9025c4fe69ce8c80b1ea0f0261498fae6c77143f`
+SHA-256: `319e61a5bb7d3b6028ca6354ec5e391a5ede6bc113c8a54f2695266e5695856e`
 
-Environment: x86_64 Android 16 emulator, Pixel 8 Pro (arm64 native-load check),
-Go 1.27 local / 1.24 Docker, Rust 1.100, NDK 27.1, PostgreSQL 16, JDK 21,
-Gradle 8.13.
+Environment: x86_64 Android 16 emulator, Go 1.27 local / 1.24 Docker, Rust 1.100,
+NDK 27.1, PostgreSQL 16, JDK 21, Gradle 8.13.
 
 ## A. Build and client
 
 | Check | Result | Evidence |
 |---|---|---|
 | Go backend builds and tests | PASS | `go test ./...` |
-| Rust tests and vectors | PASS | `cargo test`; root-secret key and seed-hex proof |
+| Rust tests and session-code vector | PASS | `cargo test` |
 | Both native ABIs packaged | PASS | `lib/arm64-v8a`, `lib/x86_64` |
 | Release APK installs | PASS | installed on x86_64 emulator |
-| Native library loads | PASS | logcat load on x86_64 and arm64 |
-| JNI key/proof vectors | PASS | x86_64 instrumented test, 2/2 passed |
-| Registration/login/refresh/logout | PASS | API and app login tested |
-| Feed, posting, search, profile, follow | PASS | local solve and Android UI |
-| Conversations and participant check | PASS | competitor sees no Alice/Marcus conversation |
-| Dormant migration classes present | PASS | JADX / DEX strings |
-| JNI bridge present | PASS | `deriveEnvelopeKey`, `makeRecoveryProof` in DEX and `.so` |
+| Native library loads | PASS | logcat load of `libechofeed_legacy.so` |
+| JNI session-code vector | PASS | x86_64 instrumented test, 2/2 passed |
+| App login as Alice | PASS | session code typed into the release APK |
+| Feed, search, profile, follow, messages | PASS | release APK UI |
+| Flag visible after Alice login | PASS | Messages shows the Marcus DM flag |
+| Wrong session code rejected | PASS | 401 `invalid_session` |
+| Missing team token rejected | PASS | 401 `invalid team context` |
 | Flag absent from APK | PASS | `verify_release.py` |
-| No custom install ID or directory proof | PASS | source review |
 
-## B. Ordinary API security
+## B. Session-code derivation
 
 | Check | Result | Evidence |
 |---|---|---|
-| Login and search parameterized | PASS | SQL uses `$1` placeholders |
-| Legacy directory parameterized | PASS | SQL-looking filter returns no rows |
-| Message reads/sends require participant | PASS | nonparticipant forbidden; empty conversation list |
-| No SQL/stack/internal diagnostics | PASS | generic error shapes |
+| Bridge discoverable in JADX | PASS | `SessionCodeBridge.deriveSessionCode` |
+| Contract hints discoverable | PASS | `SessionCodeContract` (SHA-256, username, hex) |
+| Native secret present | PASS | `echofeed-session-secret-2026` in both ABIs |
+| JNI symbol present | PASS | `Java_com_echofeed_session_SessionCodeBridge_deriveSessionCode` |
+| Alice code vector | PASS | Go, Rust and Android tests match `2cd1f0...` |
+| Case-insensitive username | PASS | `ALICE` and `alice` produce the same code |
 
 ## C. Team isolation
 
 | Check | Result | Evidence |
 |---|---|---|
-| Separate team databases | PASS | lazy `ef2_<hash>` databases per team token |
-| Different NPC data per team | PASS | team-01 and team-02 Alice UUIDs/envelopes differ |
-| Wrong-team recovery fails | PASS | wrong UUID/seed proof returns 400 |
+| Separate team databases | PASS | lazy `ef3_<hash>` databases per team token |
+| Different NPC data per team | PASS | team-01 and team-02 are separate databases |
 | Missing/invalid team context fails closed | PASS | 401 before DB access |
+| Session code shared across teams | PASS | logs in as `alice` in the requesting team's DB |
 
-## D. Crypto and envelope
-
-| Check | Result | Evidence |
-|---|---|---|
-| Envelope key is the root secret | PASS | Go and Rust tests |
-| AES-256-GCM envelope vector | PASS | Go test and Python decrypt in solve |
-| 57-byte plaintext, version `0x01` | PASS | solve parses 57 bytes |
-| Decrypted UUID equals Alice's DB row | PASS | solve compares directory UUID |
-| Decrypted seed equals server-side seed | PASS | seed-hex proof succeeds |
-| Tampered envelope fails | PASS | Go test |
-| Recovery proof is seed hex | PASS | Go/Rust/Python match |
-| Wrong seed/proof fails | PASS | 400 `recovery_failed` |
-
-## E. Legacy directory
+## D. Ordinary API
 
 | Check | Result | Evidence |
 |---|---|---|
-| Route and filter discoverable in APK | PASS | `LegacyMigrationApi`, `LegacyMigrationContract` |
-| Team context required, no user token | PASS | endpoint only uses `X-RCTF-Token` |
-| Response includes `envelope_b64` | PASS | local curl and solve |
-| Response includes Alice UUID/display name | PASS | local curl |
-| SQL-looking filter does not inject | PASS | `' OR '1'='1' -- ` returns empty |
-| No legacy reader role remains | PASS | source review |
+| Login route accepts session code | PASS | `POST /api/v1/auth/session` |
+| Message reads/sends require participant | PASS | nonparticipant forbidden; empty conversation list |
+| No registration/password/recovery routes | PASS | source review |
+| No SQL injection surface | PASS | session login and search use placeholders |
+| No SQL/stack/internal diagnostics | PASS | generic error shapes |
 
-## F. Recovery flaw and flag
+## E. Flag
 
 | Check | Result | Evidence |
 |---|---|---|
-| Recovery start creates pending request | PASS | `recovery_requests` insert |
-| Fabricated request UUID accepted | PASS | local solve uses random UUID |
-| Invalid proof fails | PASS | 400 `recovery_failed` |
-| Successful reset revokes sessions | PASS | update statement |
-| Alice login after reset | PASS | local solve |
-| Flag only in Alice/Marcus DM | PASS | seed and local solve |
-| Competitor cannot read before takeover | PASS | empty conversation list |
+| Alice/Marcus conversation contains flag | PASS | seed and local/app solve |
+| Non-Alice account cannot read it | PASS | separate account conversation list empty |
+| Alice login reveals DM | PASS | release APK screenshot / local solve |
+| Flag absent from APK | PASS | `verify_release.py` |
 
-## G. Pending
+## F. Pending
 
-- Blind playtest with a strong Android reverse engineer and a general CTF
-  player.
+- Blind playtest with a strong Android reverse engineer and a general CTF player.
 - Production solve with a real rCTF team token against the deployed endpoint.
-- Physical-device JNI vector test (arm64 library load was verified; the
-  instrumented vector test was run on x86_64).
 - Organizer approval of the static flag and author credit.

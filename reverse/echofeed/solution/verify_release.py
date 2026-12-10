@@ -17,28 +17,20 @@ APK = ROOT / "dist" / "echofeed.apk"
 ANSWER = ROOT / "solution" / "answer.json"
 
 REQUIRED_DEX = [
-    "LegacyMigrationApi",
-    "LegacyMigrationRecordDto",
-    "LegacyMigrationBridge",
-    "LegacyMigrationRepository",
-    "LegacyMigrationContract",
-    "deriveEnvelopeKey",
-    "makeRecoveryProof",
-    "/api/legacy/v1/migration/directory",
-    "legacy_migration_records",
-    "envelope_b64",
-    "EMB1",
-    "AES-256-GCM",
+    "SessionCodeBridge",
+    "deriveSessionCode",
+    "SessionCodeContract",
+    "SHA-256",
+    "lowercase hex",
 ]
 
 NATIVE_CLUES = [
-    b"EMB1",
-    b"AES-256-GCM",
+    b"echofeed-session-secret-2026",
+    b"session-code-v1",
 ]
 
 JNI_SYMBOLS = [
-    b"Java_com_echofeed_legacy_migration_LegacyMigrationBridge_deriveEnvelopeKey",
-    b"Java_com_echofeed_legacy_migration_LegacyMigrationBridge_makeRecoveryProof",
+    b"Java_com_echofeed_session_SessionCodeBridge_deriveSessionCode",
 ]
 
 
@@ -60,7 +52,7 @@ def main() -> None:
         fail("APK hash does not match solution/answer.json")
 
     flag = answer["flag"].encode()
-    root = bytes.fromhex(answer["legacyRootSecret"])
+    session_secret = answer["sessionSecret"].encode()
 
     with zipfile.ZipFile(APK) as archive:
         names = archive.namelist()
@@ -85,8 +77,8 @@ def main() -> None:
             if library_name not in names:
                 fail(f"missing native library {library_name}")
             library = archive.read(library_name)
-            if root not in library:
-                fail(f"root secret missing from {library_name}")
+            if session_secret not in library:
+                fail(f"session secret missing from {library_name}")
             for clue in NATIVE_CLUES:
                 if clue not in library:
                     fail(f"native clue {clue!r} missing from {library_name}")
@@ -94,7 +86,7 @@ def main() -> None:
                 if symbol not in library:
                     fail(f"JNI symbol {symbol!r} missing from {library_name}")
 
-    print("PASS: dormant DEX clues, native root secret/JNI symbols, absent plaintext flag")
+    print("PASS: session-code DEX clues, native secret/JNI symbol, absent plaintext flag")
 
     sdk = os.environ.get("ANDROID_HOME", str(Path.home() / "Android" / "Sdk"))
     apksigner = Path(sdk) / "build-tools" / "35.0.0" / "apksigner"

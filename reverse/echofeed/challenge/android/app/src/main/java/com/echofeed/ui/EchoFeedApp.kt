@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +17,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,15 +29,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echofeed.BuildConfig
 import com.echofeed.data.Api
-import com.echofeed.data.LoginRequest
-import com.echofeed.data.RegisterRequest
 import com.echofeed.data.Session
+import com.echofeed.data.SessionLoginRequest
 import kotlinx.coroutines.launch
 
 @Composable
@@ -51,12 +47,12 @@ fun EchoFeedApp() {
             loggedIn = false
         })
     } else {
-        AuthScreen(onLoggedIn = { loggedIn = true })
+        LoginScreen(onLoggedIn = { loggedIn = true })
     }
 }
 
 @Composable
-private fun AuthScreen(onLoggedIn: () -> Unit) {
+private fun LoginScreen(onLoggedIn: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("echofeed", 0) }
     var baseUrl by remember {
@@ -64,9 +60,7 @@ private fun AuthScreen(onLoggedIn: () -> Unit) {
     }
     var teamToken by remember { mutableStateOf(prefs.getString("team_token", "") ?: "") }
     var username by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var registerMode by remember { mutableStateOf(false) }
+    var sessionCode by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -124,25 +118,13 @@ private fun AuthScreen(onLoggedIn: () -> Unit) {
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            if (registerMode) {
-                Spacer(Modifier.height(10.dp))
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
-                    label = { Text("Email") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
-                label = { Text("Password") },
+                value = sessionCode,
+                onValueChange = { sessionCode = it },
+                label = { Text("Session code") },
                 singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -150,8 +132,8 @@ private fun AuthScreen(onLoggedIn: () -> Unit) {
             Button(
                 onClick = {
                     if (busy) return@Button
-                    if (baseUrl.isBlank() || teamToken.isBlank() || username.isBlank() || password.isBlank()) {
-                        error = "Fill in the server, team token, username, and password."
+                    if (baseUrl.isBlank() || teamToken.isBlank() || username.isBlank() || sessionCode.isBlank()) {
+                        error = "Fill in the server, team token, username, and session code."
                         return@Button
                     }
                     busy = true
@@ -159,18 +141,13 @@ private fun AuthScreen(onLoggedIn: () -> Unit) {
                     scope.launch {
                         try {
                             Api.configure(baseUrl, teamToken)
-                            val auth = if (registerMode) {
-                                Api.service.register(
-                                    RegisterRequest(
-                                        username = username.trim().lowercase(),
-                                        email = email.trim().lowercase(),
-                                        password = password,
-                                    ),
-                                )
-                            } else {
-                                Api.service.login(LoginRequest(username.trim().lowercase(), password))
-                            }
-                            Session.apply(auth)
+                            val response = Api.service.sessionLogin(
+                                SessionLoginRequest(
+                                    username = username.trim().lowercase(),
+                                    sessionCode = sessionCode.trim(),
+                                ),
+                            )
+                            Session.apply(response)
                             prefs.edit()
                                 .putString("base_url", baseUrl.trim())
                                 .putString("team_token", teamToken.trim())
@@ -192,17 +169,11 @@ private fun AuthScreen(onLoggedIn: () -> Unit) {
                 ),
             ) {
                 Text(
-                    text = if (busy) "WORKING..." else if (registerMode) "CREATE ACCOUNT" else "LOG IN",
+                    text = if (busy) "WORKING..." else "LOG IN",
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 2.sp,
                 )
-            }
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { registerMode = !registerMode; error = "" }) {
-                    Text(if (registerMode) "I already have an account" else "Create an account")
-                }
             }
             if (error.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))

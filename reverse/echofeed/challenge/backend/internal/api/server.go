@@ -2,12 +2,7 @@ package api
 
 import (
 	"context"
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/hex"
 	"fmt"
-	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -21,26 +16,13 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-const accessTokenTTL = 30 * time.Minute
-const refreshTokenTTL = 30 * 24 * time.Hour
+const accessTokenTTL = 12 * time.Hour
 
 type Server struct {
 	cfg      config.Config
 	resolver team.Resolver
 	db       *db.Manager
 	jwtKey   []byte
-	mailer   Mailer
-}
-
-type Mailer interface {
-	SendRecovery(ctx context.Context, email, requestID, proof string) error
-}
-
-type logMailer struct{}
-
-func (logMailer) SendRecovery(_ context.Context, email, requestID, _ string) error {
-	log.Printf("recovery mail queued email=%s request=%s", email, requestID)
-	return nil
 }
 
 type accessClaims struct {
@@ -54,7 +36,6 @@ func NewServer(cfg config.Config, resolver team.Resolver, manager *db.Manager) h
 		resolver: resolver,
 		db:       manager,
 		jwtKey:   []byte(cfg.JWTSecret),
-		mailer:   logMailer{},
 	}
 
 	router := chi.NewRouter()
@@ -70,20 +51,12 @@ func NewServer(cfg config.Config, resolver team.Resolver, manager *db.Manager) h
 	router.Route("/api", func(router chi.Router) {
 		router.Use(s.teamMiddleware)
 
-		router.Get("/legacy/v1/migration/directory", s.handleLegacyDirectory)
-
 		router.Route("/v1", func(router chi.Router) {
-			router.Post("/auth/register", s.handleRegister)
-			router.Post("/auth/login", s.handleLogin)
-			router.Post("/auth/refresh", s.handleRefresh)
-			router.Post("/auth/logout", s.handleLogout)
-			router.Post("/auth/recovery/start", s.handleRecoveryStart)
-			router.Post("/auth/recovery/complete", s.handleRecoveryComplete)
+			router.Post("/auth/session", s.handleSessionLogin)
 
 			router.Group(func(router chi.Router) {
 				router.Use(s.authMiddleware)
 				router.Get("/me", s.handleMe)
-				router.Post("/auth/change-password", s.handleChangePassword)
 				router.Get("/feed", s.handleFeed)
 				router.Post("/posts", s.handleCreatePost)
 				router.Get("/users/{handle}", s.handleUserProfile)
@@ -182,15 +155,3 @@ func (s *Server) parseAccess(raw string) (*accessClaims, error) {
 	return claims, nil
 }
 
-func randomToken() string {
-	buffer := make([]byte, 32)
-	if _, err := rand.Read(buffer); err != nil {
-		panic(err)
-	}
-	return base64.RawURLEncoding.EncodeToString(buffer)
-}
-
-func tokenHash(token string) string {
-	sum := sha256.Sum256([]byte(token))
-	return hex.EncodeToString(sum[:])
-}
