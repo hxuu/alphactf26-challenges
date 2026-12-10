@@ -1,0 +1,14 @@
+type: shared-web
+name: Whispers in the air
+author: Ch1Hub
+description: |-
+  People keep telling me things, so I built a site that spells out the whispers and rumours it hears about anyone.
+
+  I like gossiping too much to shut it down. Make the whisper give you the flag instead.
+
+  Flag format: `Alphactf{...}`
+flag: Alphactf{J0hn50n_Huang_W1sp3r_W1th_C1rcl3d_D1g1ts}
+hidden: true
+points: {initial: 500, minimum: 100}
+tags: [web, medium]
+port: 8080
