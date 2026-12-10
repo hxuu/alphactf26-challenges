@@ -1,0 +1,149 @@
+challenges:
+  - category: machine
+    name: Mirror
+    author: kanyo & 4ym3n
+    description: |-
+      AlphaCorp runs an internal package mirror next to its build agent. Operations swears the box is locked down. Get root and read `/root/flag.txt`.
+
+      The box listens on three ports, each published through TLS in your instance panel:
+
+      - **Web** is port 80.
+      - **Gateway** is port 8080.
+      - **SNMP** is port 161, served over TCP.
+
+      Plain TCP tools need a local forward, for example:
+
+      ```sh
+      socat TCP-LISTEN:1161,fork,reuseaddr OPENSSL:<snmp-host>:<port>,verify=0
+      snmpwalk -v2c -c <community> tcp:127.0.0.1:1161
+      ```
+
+      The box has no outbound network access, so reverse shells will not connect back. Jenkins takes about a minute to start.
+
+    hidden: true
+    flags:
+      rctf: Alphactf{f1rst_m4tch_v3r1f13s_l4st_wr1t3_w1ns_c527eb89ad7b}
+
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+
+    tags:
+      - medium-hard
+      - linux
+
+    instancerConfig:
+      challengeIntegrationId: mirror
+      timeoutMilliseconds: 3600000
+      extendable: true
+
+      expose:
+        - kind: tcp-ssl
+          hostPrefix: mirror-web
+          containerName: mirror
+          containerPort: 80
+          title: Web (port 80)
+          shouldDisplay: true
+        - kind: tcp-ssl
+          hostPrefix: mirror-gateway
+          containerName: mirror
+          containerPort: 8080
+          title: Gateway (port 8080)
+          shouldDisplay: true
+        - kind: tcp-ssl
+          hostPrefix: mirror-snmp
+          containerName: mirror
+          containerPort: 161
+          title: SNMP (port 161, TCP)
+          shouldDisplay: true
+
+      config:
+        pods:
+          - name: mirror
+            ports:
+              - protocol: TCP
+                name: web
+                port: 80
+              - protocol: TCP
+                name: gateway
+                port: 8080
+              - protocol: TCP
+                name: snmp
+                port: 161
+
+            # The box is a full machine: no route back to players or anywhere else.
+            egress: false
+
+            spec:
+              restartPolicy: Always
+              terminationGracePeriodSeconds: 0
+              automountServiceAccountToken: false
+              enableServiceLinks: false
+              hostname: mirror
+              securityContext:
+                # nginx runs as nobody and binds 80/8080; Docker sets this by
+                # default, Kubernetes does not.
+                sysctls:
+                  - name: net.ipv4.ip_unprivileged_port_start
+                    value: "0"
+
+              containers:
+                - name: mirror
+                  image: "{{ images['mirror'] }}"
+
+                  env:
+                    # The entrypoint writes it to /root/flag.txt (0400) and
+                    # unsets it before starting any service.
+                    - name: FLAG
+                      valueFrom:
+                        fieldRef:
+                          fieldPath: metadata.annotations['rctf.osec.io/flag']
+
+                  ports:
+                    - containerPort: 80
+                      protocol: TCP
+                    - containerPort: 8080
+                      protocol: TCP
+                    - containerPort: 161
+                      protocol: TCP
+
+                  resources:
+                    requests:
+                      cpu: 100m
+                      memory: 450Mi
+                    limits:
+                      cpu: 1000m
+                      memory: 640Mi
+
+                  readinessProbe:
+                    tcpSocket:
+                      port: 8080
+                    initialDelaySeconds: 3
+                    periodSeconds: 3
+
+                  # Root in the container is the goal of the challenge, so the
+                  # entrypoint runs as root with the author's capability set.
+                  # sudo is setuid, so privilege escalation must stay allowed.
+                  securityContext:
+                    runAsUser: 0
+                    allowPrivilegeEscalation: true
+                    capabilities:
+                      drop: ["ALL"]
+                      add:
+                        - SETUID
+                        - SETGID
+                        - SYS_CHROOT
+                        - CHOWN
+                        - DAC_OVERRIDE
+                        - FOWNER
+                        - KILL
+                    seccompProfile:
+                      type: RuntimeDefault
+
+deployment:
+  images:
+    - path: challenge
+      name: mirror
+      tag: latest
+      registryName: challenges
+      platform: linux/amd64

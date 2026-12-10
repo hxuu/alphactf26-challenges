@@ -1,0 +1,4 @@
+pkgname = alpha-motd
+pkgver = 1.2.0
+pkgdesc = AlphaCorp login banner
+packager = AlphaCorp Release Engineering <releng@alphacorp.internal>
