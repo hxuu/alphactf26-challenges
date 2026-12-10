@@ -1,0 +1,19 @@
+challenges:
+  - category: forensics
+    name: Unsaved Masterpiece
+    author: graychi
+    description: |
+      Here is a memory dump, figure out what informations u can grab :)
+
+      Download (2 GB Windows memory dump):
+      https://mega.nz/file/JYlyEIAI#vUaBdGpXUHofr-8Dntzauil2Gx3Hacxiw_yF6CLUk_g
+
+      Flag format: Alphactf{...}
+    hidden: true
+
+    flags:
+      rctf: "Alphactf{brr_whoosh_badum}"
+
+    scoring:
+      initialValue: 500
+      minimumValue: 100
