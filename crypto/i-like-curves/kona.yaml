@@ -2,7 +2,7 @@
 challenges:
 - category: crypto
   name: I like curves
-  author: AlphaCTF
+  author: derrm
   description: lets see how much
   hidden: true
   flags:
