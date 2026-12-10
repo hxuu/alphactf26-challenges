@@ -1,0 +1,12 @@
+type: attachments
+name: Torn Ticket
+author: 4ym3nn
+description: |-
+  The Port Meridian ferry kiosk lost power before it printed its final ticket. The punched roll is gone, but the technician recovered the kiosk executable and a core dump captured when the reader reached the end of the roll.
+
+  Recover what the kiosk would have printed. Extract the Linux x86-64 download and inspect the saved process with GDB.
+flag_file: flag.txt
+hidden: true
+tags: [easy]
+precompressed:
+  - dist/torn-ticket.tar.gz

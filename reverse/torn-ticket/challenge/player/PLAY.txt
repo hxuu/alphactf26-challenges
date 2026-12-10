@@ -1,0 +1,14 @@
+TORN TICKET
+
+The ferry kiosk lost power before it printed the last ticket. The punched
+roll is gone. The technician saved the kiosk executable and a core dump
+from the moment the reader reached the end of that roll.
+
+What would the kiosk have printed? Submit the full Alphactf{...} ticket.
+
+Files: torn-ticket (Linux x86-64) and torn-ticket.core.
+To try the reader with a training roll:
+
+    printf '10000010\n' | ./torn-ticket
+
+That roll prints the single letter A.
