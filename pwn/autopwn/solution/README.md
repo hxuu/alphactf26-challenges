@@ -9,7 +9,7 @@ Requires `ncat` and `pwntools` on the solver machine.
 
 ## How it works
 
-The server plays 0x100 rounds. Each round it generates a fresh binary
+The server plays 100 rounds. Each round it generates a fresh binary
 from `chall.s` with a randomized buffer size, canary, and NOP padding
 before `win`, sends it base64-encoded between `ELFSTART`/`ELFEND`
 marker lines, reads back a base64 payload,
@@ -30,7 +30,7 @@ b"A" * buffer_size + p64(canary) + b"B" * 8 + p64(win)
 
 i.e. fill the buffer, replay the canary so the stack check passes,
 overwrite saved RIP with `win`, which prints `correct`. After round
-0x100 the server sends the flag, which the script prints.
+100 the server sends the flag, which the script prints.
 
 Failure modes: a `WRONG!` round ends the session immediately — check the
 three recovered values against `objdump -d`/`nm` of that round's binary

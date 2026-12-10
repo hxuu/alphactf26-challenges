@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 
 TEMPLATE = Path(__file__).parent / "chall.s"
-ROUNDS = 0x100
+ROUNDS = 100
 FLAG = os.environ.get("FLAG", "flag{test_flag}")
 
 
