@@ -1,4 +1,4 @@
-# Parallel Worlds (Familiar Strangers) — solution
+# Familiar Strangers solution
 
 **Estimated difficulty** Medium. **Estimated time** 15–30 minutes. The [search audit](sources.md#search-audit) records the observed results. A timed blind playtest is pending.
 
