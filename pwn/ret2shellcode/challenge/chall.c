@@ -47,8 +47,7 @@ int main(void) {
 
     printf("shellcode: ");
     read_exact(0, page, len);
-
-    printf("overflow: ");
+    printf("data: ");
     vuln();
     return 0;
 }

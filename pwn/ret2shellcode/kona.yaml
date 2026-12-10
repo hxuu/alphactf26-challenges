@@ -13,6 +13,7 @@ challenges:
   attachments:
     files:
     - dist/chall
+    - dist/chall.c
     stripComponents: 1
   instancerConfig:
     challengeIntegrationId: pwn-ret2shellcode

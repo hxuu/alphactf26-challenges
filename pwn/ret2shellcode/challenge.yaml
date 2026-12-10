@@ -7,3 +7,4 @@ hidden: true
 port: 1337
 attachments:
   - dist/chall
+  - dist/chall.c
