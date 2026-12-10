@@ -1,6 +1,6 @@
 # Secretvault - Solution
 
-**Flag:** `Alphactf{v4ult_cr4ck3d_w1th_fr1d4}`
+**Flag:** `Alphactf{farid_farida_frida_frident_lmohim_bsahtek_yhbb}`
 
 ## Idea
 
@@ -56,10 +56,12 @@ Expected output:
 ```text
 [*] envelope bytes: 177
 [+] candidate d067 returned VLT1
-[+] record: 564c5431010022566c7431... 
-[+] flag: Alphactf{v4ult_cr4ck3d_w1th_fr1d4}
+[+] record: 564c5431010038416c7068616374667b66617269645f6661726964615f66726964615f66726964656e745f6c6d6f68696d5f6273616874656b5f796862627dbdd97b4b36196426984d4a22d0abae59a2cfbaa55854c6179f2d97556941ec3700
+[+] flag: Alphactf{farid_farida_frida_frident_lmohim_bsahtek_yhbb}
 [*] exactly one candidate matched
 ```
+
+The flag is 56 bytes, so the 96-byte record has one zero padding byte.
 
 The 96-byte record layout is:
 

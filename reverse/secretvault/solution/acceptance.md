@@ -1,9 +1,10 @@
 # Secretvault - Acceptance Report (private)
 
 Artifact under test: `dist/secretvault.apk`
-SHA-256: `8268290fa3e713ffc1269d4f81c82368702f7ab315696202f0d0d7086c49ba61`
+SHA-256: `3903364a8cd22e82f044baf4a51fab8313f154272c8fdedb12cfd198db41f006`
 Package: `club.alphactf.vault` 1.0 (versionCode 1)
-Envelope SHA-256: `d69be6f9788534f97922e9b6bd0c25f0dc1353eb179d7ceb3fd3d14c467f63f8`
+Envelope SHA-256: `02db5093784d1c741190727eab99595430f1317148637297cedd498f493579f6`
+Flag length: 56 bytes (one zero padding byte in the 96-byte record)
 Correct candidate: `d067`; normal UI wrong candidate: `d031`.
 
 Environment: x86_64 Android 16 (API 36) Google Play emulator, JDK 21,
@@ -57,7 +58,7 @@ Gradle 8.13, Android Gradle Plugin 8.7.3, build-tools 35.0.0, Frida 17.31.1.
 | Calls all 100 methods in-process | PASS | Loop `d001`..`d100` |
 | Handles signed bytes | PASS | `byte & 0xff` conversion |
 | Identifies exactly one `VLT1` | PASS | Output: `candidate d067 returned VLT1` |
-| Recovers flag | PASS | `Alphactf{v4ult_cr4ck3d_w1th_fr1d4}` |
+| Recovers flag | PASS | `Alphactf{farid_farida_frida_frident_lmohim_bsahtek_yhbb}` |
 | R8 release DEX tested live | PASS | Gadget repackage of the release APK, same DEX |
 | Rooted emulator with frida-server | NOT TESTED | Available image is a Play Store production build; `frida-server` cannot run as root |
 | Physical device | NOT TESTED | No device available |

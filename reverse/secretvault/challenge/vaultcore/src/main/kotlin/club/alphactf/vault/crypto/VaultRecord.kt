@@ -8,7 +8,7 @@ import java.security.MessageDigest
 /** Fixed-size VLT1 record used inside the encrypted envelope. */
 object VaultRecord {
     const val SIZE: Int = 96
-    const val MAX_FLAG_LENGTH: Int = 55
+    const val MAX_FLAG_LENGTH: Int = 56
 
     private const val MAGIC_TEXT = "VLT1"
     private const val FLAG_PREFIX = "Alphactf{"

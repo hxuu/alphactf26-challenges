@@ -76,6 +76,15 @@ class VaultCryptoTests {
     }
 
     @Test
+    fun recordSupportsTheOrganizerFlagLength() {
+        val maxFlag = "Alphactf{" + "a".repeat(46) + "}"
+        assertEquals(56, maxFlag.toByteArray(Charsets.UTF_8).size)
+        val record = VaultRecord.build(maxFlag)
+        assertEquals(maxFlag, VaultRecord.parse(record)?.flag)
+        assertEquals(0.toByte(), record[95])
+    }
+
+    @Test
     fun recipesAreDeterministicAndUnique() {
         val runtime = VaultRuntime.requireContext()
         val values = (1..100).map { CandidateRecipes.ikm(it, runtime) }

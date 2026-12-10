@@ -11,11 +11,12 @@
 | Normal UI wrong candidate | `d031` |
 | Runtime format ID | `VLT-RT-1` |
 | Build tag | `sv-2026.1` |
-| Envelope SHA-256 | `d69be6f9788534f97922e9b6bd0c25f0dc1353eb179d7ceb3fd3d14c467f63f8` |
-| Record SHA-256 | `3508c86aa9a0a2807b64980fa1baac2dd971e35b0b0635af2b5bb0c2f570048e` |
-| Flag SHA-256 | `283d45122f0aa1384a07993d5d5c1e7aa00555666b44087a05d0fbe4edcf256f` |
+| Flag length | 56 bytes |
+| Envelope SHA-256 | `02db5093784d1c741190727eab99595430f1317148637297cedd498f493579f6` |
+| Record SHA-256 | `e5dd0cc5219bab6a6a81ab2e79ef571843bd67ab7f031969e3b0bc907cfdd1d6` |
+| Flag SHA-256 | `bdd97b4b36196426984d4a22d0abae59a2cfbaa55854c6179f2d97556941ec37` |
 | Envelope size | 177 bytes |
-| Release APK SHA-256 | `8268290fa3e713ffc1269d4f81c82368702f7ab315696202f0d0d7086c49ba61` |
+| Release APK SHA-256 | `3903364a8cd22e82f044baf4a51fab8313f154272c8fdedb12cfd198db41f006` |
 
 The flag is stored only in `flag.txt` at the challenge root. The APK contains
 only the opaque `assets/vault.dat` envelope and the parser prefix
@@ -99,6 +100,9 @@ static. The full flag is absent from `classes.dex`; only the required
 
 - Flag wrapper is `Alphactf{...}` to match the AlphaCTF 2026 repository
   validator (the document used `AlphaCTF{...}`).
+- The record parser allows a 56-byte flag instead of the document's 55-byte
+  limit because the organizer's requested flag is 56 bytes. The 96-byte record
+  still has one zero padding byte.
 - The deterministic runtime context uses package name, format ID and build tag.
   It deliberately omits the payload SHA-256 because the payload digest would be
   circular: the payload is generated from key material that depends on the

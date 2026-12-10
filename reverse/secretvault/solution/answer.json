@@ -4,11 +4,11 @@
   "buildTag": "sv-2026.1",
   "correctIndex": 67,
   "normalWrongIndex": 31,
-  "flagLength": 34,
-  "flagSha256": "283d45122f0aa1384a07993d5d5c1e7aa00555666b44087a05d0fbe4edcf256f",
-  "recordSha256": "3508c86aa9a0a2807b64980fa1baac2dd971e35b0b0635af2b5bb0c2f570048e",
-  "envelopeSha256": "d69be6f9788534f97922e9b6bd0c25f0dc1353eb179d7ceb3fd3d14c467f63f8",
+  "flagLength": 56,
+  "flagSha256": "bdd97b4b36196426984d4a22d0abae59a2cfbaa55854c6179f2d97556941ec37",
+  "recordSha256": "e5dd0cc5219bab6a6a81ab2e79ef571843bd67ab7f031969e3b0bc907cfdd1d6",
+  "envelopeSha256": "02db5093784d1c741190727eab99595430f1317148637297cedd498f493579f6",
   "envelopeBytes": 177,
-  "saltHex": "cd8381559225313be11e8987ccefe01a",
-  "ivHex": "45c1bcee234be1e5a309bf77e511fd63"
+  "saltHex": "60014d9c43afba652425db3cc72b6977",
+  "ivHex": "6ef26294b705cf9e08a98e1b3830a928"
 }
