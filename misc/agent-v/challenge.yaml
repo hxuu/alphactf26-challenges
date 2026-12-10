@@ -1,5 +1,5 @@
 type: shared-web
-name: Agent V
+name: agent-fares
 author: F0DH1L
 description: |
   A top-tier AI company uses an internal AI agent to screen collaboration requests and decide which ones are worth pursuing.
@@ -14,3 +14,4 @@ hidden: true
 profile: large
 port: 1337
 egress: true
+read_only_root_filesystem: false
