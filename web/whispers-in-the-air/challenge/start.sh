@@ -8,14 +8,29 @@ set -e
 
 PORT="${PORT:-8080}"
 
-# The PHP built-in server is single threaded by default; a couple of worker
-# processes keep one slow preview from blocking the rest. The count stays small
-# because every worker is a resident PHP process inside the memory limit.
+serve_vault() {
+	PHP_CLI_SERVER_WORKERS=2 php -S "127.0.0.1:$1" -t /srv /srv/flagd.php >&2 || true
+}
+
+# The intended target is port 80, so the payload needs no explicit port. A node
+# whose kernel refuses unprivileged low ports would leave the challenge
+# unsolvable, so 8081 stays up next to it and the solution accepts either.
+if php -r 'exit(@stream_socket_server("tcp://127.0.0.1:80") ? 0 : 1);'; then
+	(
+		while :; do
+			serve_vault 80
+			echo 'vault on :80 exited, restarting' >&2
+			sleep 0.2
+		done
+	) &
+else
+	echo 'port 80 not bindable here, serving the vault on :8081 only' >&2
+fi
+
 (
-	# Only the flag vault can satisfy the intended solution, so supervise it.
 	while :; do
-		PHP_CLI_SERVER_WORKERS=2 php -S 127.0.0.1:8081 -t /srv /srv/flagd.php >&2 || true
-		echo 'vault exited, restarting' >&2
+		serve_vault 8081
+		echo 'vault on :8081 exited, restarting' >&2
 		sleep 0.2
 	done
 ) &
