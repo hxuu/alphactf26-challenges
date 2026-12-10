@@ -3,7 +3,7 @@ challenges:
     name: Overcast
     author: kanyo
     description: Found some trendy shit.
-    hidden: true
+    hidden: false
     flags:
       rctf: Alphactf{d1d_j00_3nj0y_th3_r1d3}
 

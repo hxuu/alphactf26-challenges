@@ -4,7 +4,7 @@ challenges:
     author: RedhaIWNL
     description: |
       Where the group talks, everyone sees, but you always want to see more than you are allowed to. Good luck.
-    hidden: true
+    hidden: false
 
     flags:
       rctf: Alphactf{good_job_Android_go_brrrrr}

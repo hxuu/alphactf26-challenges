@@ -22,7 +22,7 @@ challenges:
     Cordially,
 
     Toyor Al Jannah'
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt
