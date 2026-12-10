@@ -3,7 +3,13 @@ challenges:
 - category: misc
   name: chouf w ma touchich
   author: N0V4
-  description: 'Always remember: chouf w ma touchich'
+  description: 'Always remember: chouf w ma touchich
+
+
+    > [!NOTE]
+
+    > Start an instance, then connect with the `ncat --ssl` command shown in the instance panel. Plain `nc` won''t work: the
+    connection uses TLS.'
   hidden: true
   flags:
     rctf:

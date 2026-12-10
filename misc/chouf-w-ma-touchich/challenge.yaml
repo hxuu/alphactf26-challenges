@@ -3,6 +3,9 @@ name: chouf w ma touchich
 author: N0V4
 description: |-
   Always remember: chouf w ma touchich
+
+  > [!NOTE]
+  > Start an instance, then connect with the `ncat --ssl` command shown in the instance panel. Plain `nc` won't work: the connection uses TLS.
 flag_file: flag.txt
 hidden: true
 points: {initial: 500, minimum: 100}
