@@ -201,8 +201,21 @@ function fetchLinkPreview(string $url): array {
 	$pins = pinResolvedHost(trim($host, '[]'), $port);
 
 	$ch = curl_init($url);
+
+	// The pod runs with a 256Mi limit, so a large response is read up to the cap
+	// and then dropped instead of being buffered whole.
+	$body = '';
+	$capped = false;
 	$options = [
-		CURLOPT_RETURNTRANSFER => true,
+		CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use (&$body, &$capped): int {
+			$body .= $chunk;
+			if (strlen($body) > 65536) {
+				$body = substr($body, 0, 65536);
+				$capped = true;
+				return 0;
+			}
+			return strlen($chunk);
+		},
 		CURLOPT_FOLLOWLOCATION => false,
 		CURLOPT_CONNECTTIMEOUT => 3,
 		CURLOPT_TIMEOUT => 5,
@@ -219,13 +232,15 @@ function fetchLinkPreview(string $url): array {
 	}
 	curl_setopt_array($ch, $options);
 
-	$body = curl_exec($ch);
+	curl_exec($ch);
 	$errno = curl_errno($ch);
 	$error = curl_error($ch);
 	$status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
 	curl_close($ch);
 
-	if ($errno !== 0 || !is_string($body)) {
+	// Aborting the transfer at the cap surfaces as CURLE_WRITE_ERROR; the bytes
+	// already collected are still a valid preview.
+	if ($errno !== 0 && !($capped && $errno === CURLE_WRITE_ERROR)) {
 		throw new FetchException($error !== '' ? $error : 'Request failed');
 	}
 
