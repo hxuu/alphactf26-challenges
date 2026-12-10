@@ -2,7 +2,7 @@ type: attachments
 name: Torn Ticket
 author: 4ym3nn
 description: |-
-  The Port Meridian kiosk failed with one ticket still in progress. Recover what it was preparing to print.
+  The kiosk was run with `printf 'FLAG_BITS\n' | ./torn-ticket`, but the bits are gone. Recover what it would have printed.
 flag_file: flag.txt
 hidden: true
 tags: [easy]
