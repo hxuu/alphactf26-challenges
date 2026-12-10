@@ -174,8 +174,17 @@ with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1",0),H
     try:
         with ZipFile(root/"dist/ghostline-terminal-linux.zip") as bundle:
             assert bundle.testzip() is None
+            expected = {
+                "ghostline", "ghostline.pck", "libmeridian.so",
+                "licenses/Godot.txt", "licenses/Godot-third-party.txt", "licenses/godot-cpp.txt",
+                "licenses/BARLOW-LICENSE.txt", "licenses/FONT-LICENSE.txt", "licenses/SCENE-CREDITS.txt",
+            }
+            assert sorted(bundle.namelist()) == sorted("ghostline-terminal-linux/"+name for name in expected)
             for entry in bundle.namelist():
-                assert flag.encode() not in bundle.read(entry)
+                data = bundle.read(entry)
+                assert flag.encode() not in data
+                assert b"34.155.151.210" not in data
+                assert b"Find route_book.gd inside" not in data
             bundle.extractall(tmp)
         game=Path(tmp)/"ghostline-terminal-linux/ghostline"
         player_library = game.with_name("libmeridian.so")

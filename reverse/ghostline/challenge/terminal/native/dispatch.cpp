@@ -2,7 +2,7 @@
 #include "event_ca.hpp"
 #include "routes.h"
 #include "terminal.h"
-#include <godot_cpp/classes/file_access.hpp>
+#include <arpa/inet.h>
 #include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/tls_options.hpp>
 #include <godot_cpp/classes/x509_certificate.hpp>
@@ -10,7 +10,11 @@
 using namespace godot;
 
 namespace {
-constexpr char event_host[] = "34.155.151.210";
+String event_host() {
+    constexpr uint8_t octets[] = {34, 155, 151, 210};
+    char address[INET_ADDRSTRLEN];
+    return String(inet_ntop(AF_INET, octets, address, sizeof(address)));
+}
 constexpr char event_name[] = "dispatch.ghostline.internal";
 constexpr char alphabet[] = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -42,12 +46,8 @@ void HarbourDispatch::_bind_methods() {
 }
 
 void HarbourDispatch::_ready() {
-    address = String("https://") + event_host;
-    OS *os = OS::get_singleton();
-    String config = os->get_executable_path().get_base_dir().path_join("server-url.txt");
-    if (FileAccess::file_exists(config))
-        address = FileAccess::get_file_as_string(config).strip_edges();
-    PackedStringArray args = os->get_cmdline_user_args();
+    address = String("https://") + event_host();
+    PackedStringArray args = OS::get_singleton()->get_cmdline_user_args();
     int option = args.find("--server");
     if (option >= 0 && option + 1 < args.size()) address = args[option + 1];
     address = address.trim_suffix("/");
@@ -83,7 +83,7 @@ void HarbourDispatch::begin() {
         fail("Use an HTTPS event address or a local practice server.", true);
         return;
     }
-    if (host == event_host) {
+    if (host == event_host()) {
         Ref<X509Certificate> ca;
         ca.instantiate();
         if (ca->load_from_string(event_ca_pem) != OK) {

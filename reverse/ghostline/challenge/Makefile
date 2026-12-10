@@ -38,7 +38,7 @@ terminal-server: build/libterminal.so
 	$(PYTHON) server/dispatch.py --terminal
 
 terminal-release: dist/ghostline-terminal-linux.zip
-dist/ghostline-terminal-linux.zip: build/godot-tools/linux_release.x86_64 terminal/game/bin/libmeridian.so $(TERMINAL_FILES) terminal/PLAY.txt $(wildcard terminal/licenses/*) terminal/server-url.txt private/package_terminal.py | build
+dist/ghostline-terminal-linux.zip: build/godot-tools/linux_release.x86_64 terminal/game/bin/libmeridian.so $(TERMINAL_FILES) $(wildcard terminal/licenses/*) private/package_terminal.py | build
 	mkdir -p $(TERMINAL) build/terminal-export
 	$(GODOT) --headless --path terminal/game --editor --import
 	$(GODOT) --headless --path terminal/game --export-release Linux "$(abspath build/terminal-export/ghostline)"
