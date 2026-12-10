@@ -15,5 +15,5 @@ challenges:
       rctf: "Alphactf{1_h0P3_y0u_4R3_4_KZ_Pl4y3r_0r_M4yB3_Bh0P!?!?!?_Pl4yer!}"
 
     scoring:
-      initialValue: 750
+      initialValue: 1000
       minimumValue: 100
