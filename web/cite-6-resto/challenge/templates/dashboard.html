@@ -13,7 +13,7 @@
   <h2>Staff tools</h2>
   <p>Internal services available for staff accounts.</p>
   <table><tr><th>Service</th><th>Description</th><th>Link</th></tr>
-    <tr><td>Staff administration portal</td><td>Manage support tickets and staff access.</td><td><a href="{{ staff_portal_url }}">Open portal</a></td></tr>
+    <tr><td>Staff administration portal</td><td>Manage support tickets and staff access.</td><td>{% if staff_portal_url %}<a href="{{ staff_portal_url }}">Open portal</a>{% else %}<span class="small">Available on the staff portal service.</span>{% endif %}</td></tr>
   </table>
 </div>
 {% endif %}
