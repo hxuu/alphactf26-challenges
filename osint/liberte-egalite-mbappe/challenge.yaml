@@ -8,18 +8,16 @@ description: |-
 
   **Abderrahmane Ben Hamou**
 
-  A soldier who served in the **54th R.A.D. (Régiment d'Artillerie Divisionnaire)**.
+  A soldier who served in the **54th R.A.D.**
 
   The photograph provided stands as evidence of the recognition and respect afforded to his service and sacrifice by France.
 
   ## Your Mission
 
-  Conduct an investigation to uncover the historical records associated with Abderrahmane Ben Hamou. Your objectives are to:
+  Your objectives are to:
 
-  1. Identify the **memorial or grave registration ID** associated with his burial.
-  2. Determine his **exact date and time of death**, if documented in the available historical records.
-
-  Uncover the details of his final resting place and preserve the memory of his service.
+  1. Identify the **memorial or grave ID** associated with his burial.
+  2. Determine his **exact date and time of death**.
 
   Flag format: `Alphactf{memorial-id_DD/MM/YYYY}`
 flag_file: flag.txt
