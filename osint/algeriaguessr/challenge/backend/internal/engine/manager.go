@@ -478,6 +478,7 @@ type imageRow struct {
 	Width      int
 	Height     int
 	ServedPath string
+	ThumbPath  string
 	Status     string
 }
 
@@ -512,7 +513,7 @@ func loadSessionConfig(ctx context.Context, db *pgxpool.Pool, sessionID string) 
 		SELECT sr.round_num, sr.image_id::text, sr.duration_s, sr.multiplier, sr.k_mult, sr.voided,
 		       COALESCE(sr.void_reason, ''),
 		       i.author, i.place_name, i.true_lat, i.true_lng, i.true_year, i.wilaya, i.region, i.difficulty,
-		       i.width, i.height, COALESCE(i.served_path, ''), i.status
+		       i.width, i.height, COALESCE(i.served_path, ''), COALESCE(i.thumb_path, ''), i.status
 		FROM session_rounds sr
 		JOIN images i ON i.id = sr.image_id
 		WHERE sr.session_id = $1::uuid
@@ -525,7 +526,7 @@ func loadSessionConfig(ctx context.Context, db *pgxpool.Pool, sessionID string) 
 		var img imageRow
 		if err := rows.Scan(&rc.Round, &rc.ImageID, &rc.DurationS, &rc.Multiplier, &rc.K, &rc.Voided,
 			&rc.VoidReason, &img.Author, &img.PlaceName, &img.Lat, &img.Lng, &img.Year, &img.Wilaya, &img.Region,
-			&img.Difficulty, &img.Width, &img.Height, &img.ServedPath, &img.Status); err != nil {
+			&img.Difficulty, &img.Width, &img.Height, &img.ServedPath, &img.ThumbPath, &img.Status); err != nil {
 			rows.Close()
 			return nil, err
 		}

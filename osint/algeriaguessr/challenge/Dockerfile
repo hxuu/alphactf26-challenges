@@ -7,7 +7,7 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
-FROM golang:1.24-alpine AS gobuild
+FROM golang:1.26-alpine AS gobuild
 RUN apk add --no-cache git
 WORKDIR /src
 COPY backend/go.mod backend/go.sum ./

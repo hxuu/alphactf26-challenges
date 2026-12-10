@@ -25,6 +25,12 @@ type Config struct {
 	TilesPath     string
 	GlyphsDir     string
 	DBMaxConns    int32
+
+	// Media storage. "local" keeps the DATA_DIR layout; "gcs" uses a bucket.
+	MediaBackend       string
+	GCSBucket          string
+	GCSCredentialsFile string
+	GCSPublicBase      string
 }
 
 func LoadConfig() (Config, error) {
@@ -90,6 +96,18 @@ func LoadConfig() (Config, error) {
 		TilesPath:     env("TILES_PATH", filepath.Join(dataDir, "tiles", "algeria.pmtiles")),
 		GlyphsDir:     env("GLYPHS_DIR", filepath.Join(dataDir, "glyphs")),
 		DBMaxConns:    int32(maxConns),
+
+		MediaBackend:       env("MEDIA_BACKEND", "local"),
+		GCSBucket:          env("GCS_BUCKET", ""),
+		GCSCredentialsFile: env("GCS_CREDENTIALS_FILE", ""),
+		GCSPublicBase:      env("GCS_PUBLIC_BASE", ""),
+	}
+
+	if cfg.MediaBackend != "local" && cfg.MediaBackend != "gcs" {
+		return Config{}, fmt.Errorf("MEDIA_BACKEND must be local or gcs, got %q", cfg.MediaBackend)
+	}
+	if cfg.MediaBackend == "gcs" && cfg.GCSBucket == "" {
+		return Config{}, fmt.Errorf("GCS_BUCKET is required when MEDIA_BACKEND=gcs")
 	}
 
 	if mode == "local" {

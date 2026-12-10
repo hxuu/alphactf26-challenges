@@ -400,11 +400,17 @@ func (a *actor) broadcastSessionComplete(ctx context.Context) {
 		roundsCopy := make([]protocol.SessionSummaryRound, len(baseRounds))
 		copy(roundsCopy, baseRounds)
 		for i := range roundsCopy {
-			imgID := a.images[roundsCopy[i].Round].ID
-			if imgID == "" {
+			img := a.images[roundsCopy[i].Round]
+			if img.ThumbPath != "" {
+				if public := a.mgr.deps.Store.PublicURL(img.ThumbPath); public != "" {
+					roundsCopy[i].SummaryImageURL = public
+					continue
+				}
+			}
+			if img.ID == "" {
 				continue
 			}
-			url, _ := a.mgr.deps.Signer.SummaryURL(string(sock.Scope), sock.ClientID, sock.TeamID, a.id, imgID)
+			url, _ := a.mgr.deps.Signer.SummaryURL(string(sock.Scope), sock.ClientID, sock.TeamID, a.id, img.ID)
 			roundsCopy[i].SummaryImageURL = url
 		}
 		a.aud.Send(sock.ID, "session_complete", protocol.SessionCompleteData{
