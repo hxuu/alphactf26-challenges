@@ -2,7 +2,7 @@ challenges:
 - category: pwn
   name: ret2what???
   author: nothoudaifa
-  description: 'solve this chall, make no mistakes
+  description: 'solve this chall, make no mistakes. The target binary is `/app/chall`.
 
 
     Download the `key` attachment and set its permissions with `chmod 600 key`. Launch your instance and replace `<instance-host>`

@@ -1,0 +1,10 @@
+type: instanced-pwn
+name: TODO
+author: nothoudaifa
+description: TODO
+flag: Alphactf{replace_with_the_real_flag}
+hidden: true
+port: 1337
+attachments:
+  - dist/chall
+  - dist/chall.c
