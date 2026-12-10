@@ -6,7 +6,7 @@
 
 Connect with `ncat --ssl misc-chouf-w-ma-touchich.challs.alphabit.club 9305` (locally: `nc 127.0.0.1 1337`). Paste a payload at the `>>>` prompt and finish with a line containing only `EOF`. Each connection has 10 s of wall time, so paste rather than type.
 
-`flag.txt` is in the working directory of each connection (a private copy per connection, created by `run.sh`). No source handout is given to players.
+`flag.txt` is in the working directory of each connection (a private copy per connection, created by `run.sh`). Players get `dist/server.py` (the served jail without its comments).
 
 The server rewrites every **call** into `stub_call()` and every **import** into
 `stub_import()`, then `exec`s your code with `__builtins__` emptied. So no call
