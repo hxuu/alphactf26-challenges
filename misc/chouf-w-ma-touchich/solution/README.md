@@ -4,7 +4,7 @@
 **Difficulty:** Hard
 **Category:** Misc (pyjail)
 
-Connect with `ncat --ssl misc-chouf-w-ma-touchich.challs.alphabit.club 9305` (locally: `nc 127.0.0.1 1337`). Paste a payload at the `>>>` prompt and finish with a line containing only `EOF`. Each connection has 10 s of wall time, so paste rather than type.
+Start an instance from the challenge page and connect with the `ncat --ssl` command shown in the instance panel (locally: `nc 127.0.0.1 1337`). Paste a payload at the `>>>` prompt and finish with a line containing only `EOF`. Each connection has 10 s of wall time, so paste rather than type.
 
 `flag.txt` is in the working directory of each connection (a private copy per connection, created by `run.sh`). No source handout is given to players.
 

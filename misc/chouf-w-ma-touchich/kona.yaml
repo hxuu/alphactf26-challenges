@@ -13,10 +13,68 @@ challenges:
     minimumValue: 100
   tags:
   - hard
-  endpoints:
-  - type: ncat-ssl
-    endpoint: misc-chouf-w-ma-touchich.challs.alphabit.club
-    port: 9305
+  instancerConfig:
+    challengeIntegrationId: misc-chouf-w-ma-touchich
+    timeoutMilliseconds: 1800000
+    expose:
+    - kind: tcp-ssl
+      hostPrefix: misc-chouf-w-ma-touchich
+      containerName: app
+      containerPort: 1337
+    config:
+      pods:
+      - name: app
+        egress: false
+        ports:
+        - protocol: TCP
+          port: 1337
+        spec:
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          containers:
+          - name: app
+            image: '{{ images[''misc-chouf-w-ma-touchich''] }}'
+            imagePullPolicy: Always
+            ports:
+            - containerPort: 1337
+              protocol: TCP
+            env:
+            - name: FLAG
+              value: Alphactf{your_own_ast_betrayed_you}
+            - name: PORT
+              value: '1337'
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
+            securityContext:
+              runAsUser: 10001
+              runAsGroup: 10001
+              runAsNonRoot: true
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                - ALL
+              seccompProfile:
+                type: RuntimeDefault
+            volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            readinessProbe:
+              tcpSocket:
+                port: 1337
+              initialDelaySeconds: 2
+              periodSeconds: 3
+          volumes:
+          - name: tmp
+            emptyDir:
+              sizeLimit: 64Mi
+          restartPolicy: Always
+          terminationGracePeriodSeconds: 0
 deployment:
   images:
   - path: challenge
@@ -24,95 +82,3 @@ deployment:
     tag: latest
     registryName: challenges
     platform: linux/amd64
-  kubernetesInlineManifests:
-  - clusterName: main
-    rolloutRestart:
-      image: true
-    documents:
-    - apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: misc-chouf-w-ma-touchich
-        namespace: shared-challenges
-      spec:
-        replicas: 1
-        selector:
-          matchLabels:
-            app: misc-chouf-w-ma-touchich
-        template:
-          metadata:
-            labels:
-              app: misc-chouf-w-ma-touchich
-          spec:
-            automountServiceAccountToken: false
-            enableServiceLinks: false
-            containers:
-            - name: app
-              image: '{{ images[''misc-chouf-w-ma-touchich''] }}'
-              imagePullPolicy: Always
-              ports:
-              - containerPort: 1337
-                protocol: TCP
-              env:
-              - name: FLAG
-                value: Alphactf{your_own_ast_betrayed_you}
-              - name: PORT
-                value: '1337'
-              resources:
-                requests:
-                  cpu: 50m
-                  memory: 64Mi
-                limits:
-                  cpu: 500m
-                  memory: 256Mi
-              securityContext:
-                runAsUser: 10001
-                runAsGroup: 10001
-                runAsNonRoot: true
-                allowPrivilegeEscalation: false
-                readOnlyRootFilesystem: true
-                capabilities:
-                  drop:
-                  - ALL
-                seccompProfile:
-                  type: RuntimeDefault
-              volumeMounts:
-              - name: tmp
-                mountPath: /tmp
-              readinessProbe:
-                tcpSocket:
-                  port: 1337
-                initialDelaySeconds: 2
-                periodSeconds: 3
-            volumes:
-            - name: tmp
-              emptyDir:
-                sizeLimit: 64Mi
-    - apiVersion: v1
-      kind: Service
-      metadata:
-        name: misc-chouf-w-ma-touchich
-        namespace: shared-challenges
-      spec:
-        type: ClusterIP
-        selector:
-          app: misc-chouf-w-ma-touchich
-        ports:
-        - port: 1337
-          targetPort: 1337
-          protocol: TCP
-    - apiVersion: traefik.io/v1alpha1
-      kind: IngressRouteTCP
-      metadata:
-        name: misc-chouf-w-ma-touchich
-        namespace: shared-challenges
-      spec:
-        entryPoints:
-        - tcp
-        routes:
-        - match: HostSNI(`misc-chouf-w-ma-touchich.challs.alphabit.club`)
-          services:
-          - name: misc-chouf-w-ma-touchich
-            port: 1337
-        tls:
-          passthrough: false
