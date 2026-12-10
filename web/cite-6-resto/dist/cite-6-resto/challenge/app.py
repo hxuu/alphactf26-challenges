@@ -264,8 +264,6 @@ def register_post():
 @app.get("/status/")
 @app.get("/status")
 def status_page():
-    # Legacy operator status page, on the participant-facing origin so the
-    # reflected notice and the bot login call share one origin.
     msg = request.args.get("msg", "All systems operational.")
     return render_template("status.html", msg=msg)
 
@@ -310,7 +308,6 @@ def login_token():
 
 @app.get("/internal/bootstrap")
 def internal_bootstrap():
-    # internal docker-network endpoint (nginx blocks /internal/* on public edge)
     return jsonify(bot_token=BOT_TOKEN, admin_session=BOT_SESSION)
 
 
@@ -344,7 +341,6 @@ def admin_reservations():
     )
 
 
-# Localized API routes (e.g. /fr/api/*) share the same handlers as /api/*.
 for _prefix in ("", "/fr"):
     for _name, _view in (("me", me), ("admin/reservations", admin_reservations)):
         endpoint = _name.replace("/", "_")

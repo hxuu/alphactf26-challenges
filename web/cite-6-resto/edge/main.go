@@ -28,7 +28,6 @@ type upstream struct {
 	br    *bufio.Reader
 	host  string
 	port  string
-	fix   bool
 }
 
 func env(k, def string) string {
@@ -172,13 +171,7 @@ func (u *upstream) roundTrip(method, path string, headers [][2]string, body []by
 		case "host", "connection", "keep-alive", "proxy-connection", "transfer-encoding", "upgrade", "te", "trailer":
 			continue
 		}
-		if u.fix && k == "content-length" {
-			continue
-		}
 		fmt.Fprintf(&b, "%s: %s\r\n", kv[0], v)
-	}
-	if u.fix {
-		fmt.Fprintf(&b, "Content-Length: %d\r\n", len(body))
 	}
 	fmt.Fprintf(&b, "Connection: keep-alive\r\n\r\n")
 	b.Write(body)
@@ -313,10 +306,10 @@ func respond(fr *http2.Framer, wmu *sync.Mutex, up *upstream, streamID uint32, s
 }
 
 func main() {
-	up := &upstream{host: env("UPSTREAM_HOST", "nginx"), port: env("UPSTREAM_PORT", "8080"), fix: env("FIX_DESYNC", "0") == "1"}
+	up := &upstream{host: env("UPSTREAM_HOST", "nginx"), port: env("UPSTREAM_PORT", "8080")}
 	ln, err := net.Listen("tcp", env("LISTEN_HOST", "0.0.0.0")+":"+env("LISTEN_PORT", "8080"))
 	if err != nil { log.Fatal(err) }
-	log.Printf("[edge] listening on %s, upstream %s:%s, fix_desync=%v", ln.Addr(), up.host, up.port, up.fix)
+	log.Printf("[edge] listening on %s, upstream %s:%s", ln.Addr(), up.host, up.port)
 	for {
 		c, err := ln.Accept()
 		if err != nil { log.Printf("[edge] accept: %v", err); continue }

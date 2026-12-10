@@ -32,7 +32,6 @@ services:
       LISTEN_PORT: "8081"
       UPSTREAM_HOST: "nginx"
       UPSTREAM_PORT: "8080"
-      FIX_DESYNC: "0"
     depends_on:
       - nginx
     networks: [ctf]

@@ -20,7 +20,6 @@ STATUS_PAGE_URL = os.environ.get("STATUS_PAGE_URL", "")
 ALLOWED_URL_SUFFIXES = [s.strip().lower() for s in os.environ.get("ALLOWED_URL_SUFFIXES", "127.0.0.1").split(",") if s.strip()]
 COOKIE_DOMAIN = os.environ.get("COOKIE_DOMAIN", "")
 ADMIN_USER = "admin"
-# Disable session-id rotation on login: session fixation remains possible.
 ROTATE_SID = False
 
 LOCK = threading.Lock()
@@ -294,8 +293,6 @@ def vault():
 
 @app.post("/bot/login")
 def bot_login():
-    # Browser bot calls this on the reservation origin (proxied to staff) after the
-    # status-page XSS has set the attacker's sid cookie. It upgrades that session.
     data = request.get_json(silent=True) or {}
     token = str(data.get("token") or request.form.get("token") or "")
     if not token or not hmac.compare_digest(token, FLAG):
@@ -423,7 +420,6 @@ def reviews_submit():
         if is_form:
             return page("Support console", "message.html", get_session(), message="Missing ticket id.", back_url="/portal"), 400
         return jsonify({"error": "missing id"}), 400
-    # allow crafted refs for internal review workflow (path traversal is intentional)
     conn = db()
     with LOCK:
         cur = conn.execute(
@@ -468,7 +464,6 @@ def internal_reviewed_review(rid):
 
 @app.get("/tickets/<path:ticket_ref>")
 def ticket_open(ticket_ref):
-    # Staff shortcut: open ticket by id; used by review bot.
     ticket_ref = (ticket_ref or "").strip()
     if not _is_valid_ticket_ref(ticket_ref):
         return make_response("Not found", 404)

@@ -39,7 +39,6 @@ def mark_reviewed_review(review_id, admin_api_token):
 
 
 def try_bot_login(page):
-    # If we're on the reservation origin (status page), upgrade the current sid session.
     try:
         url = page.url
         if "/status" not in url:
@@ -69,7 +68,6 @@ def handle_review(page, review, cfg):
     if not ref:
         mark_reviewed_review(rid, cfg["admin_api_token"])
         return
-    # Staff review shortcut: open ticket review page by id/ref (path traversal is intentional).
     url = f"{APP_URL}/tickets/{ref}"
     log(f"[adminbot] visiting review {rid}: {url}")
     try:
@@ -77,12 +75,9 @@ def handle_review(page, review, cfg):
         page.wait_for_timeout(1000)
         for i in range(8):
             log(f"[adminbot] step {i} url={page.url}")
-            # If we landed on reservation status page, let XSS run then do bot login.
             if "/status" in page.url:
                 page.wait_for_timeout(1000)
                 try_bot_login(page)
-                # after login attempt, go to staff login to complete password-login chain if needed
-                # but don't break; keep looping
             if "/login" in page.url:
                 log(f"[adminbot] login page detected at {page.url}")
                 try:
@@ -94,13 +89,11 @@ def handle_review(page, review, cfg):
                 except Exception as e:
                     log(f"[adminbot] login step error: {e!r}")
                 continue
-            # allow JS redirects (XSS) to settle
             try:
                 page.wait_for_url("**/login*", timeout=2000)
                 continue
             except Exception:
                 pass
-            # if on reservation status page, try bot login once more then return to login
             if "/status" in page.url:
                 try_bot_login(page)
                 try:
@@ -109,7 +102,6 @@ def handle_review(page, review, cfg):
                 except Exception:
                     pass
                 continue
-            # if still not on login, go to login
             if "/login" not in page.url:
                 try:
                     page.goto(f"{APP_URL}/login", wait_until="domcontentloaded", timeout=10000)
@@ -119,7 +111,6 @@ def handle_review(page, review, cfg):
     except Exception as e:
         log(f"[adminbot] review {rid} error: {e!r}")
     finally:
-        # final attempt: if on status page, do bot login
         try:
             if "/status" in page.url:
                 try_bot_login(page)

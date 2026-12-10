@@ -71,7 +71,6 @@ while True:
         h = header_map(headers)
         location = h.get("location", "")
         ctype = h.get("content-type", "")
-        # Do not log the body: a desynced response can contain the bot token.
         log(
             f"[bot] dashboard check status={status} bytes={len(body)} "
             f"location={location!r} content-type={ctype!r}"
