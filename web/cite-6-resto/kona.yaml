@@ -157,8 +157,6 @@ challenges:
                       value: "127.0.0.1"
                     - name: UPSTREAM_PORT
                       value: "8080"
-                    - name: FIX_DESYNC
-                      value: "0"
 
                   ports:
                     - containerPort: 8081
