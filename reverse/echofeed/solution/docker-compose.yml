@@ -23,6 +23,6 @@ services:
       FLAG: ${FLAG}
       JWT_SECRET: ${JWT_SECRET}
       ROLE_SECRET: ${ROLE_SECRET}
-      LEGACY_ROOT_SECRET: ${LEGACY_ROOT_SECRET}
+      SESSION_SECRET: ${SESSION_SECRET}
     ports:
       - "127.0.0.1:18080:8080"

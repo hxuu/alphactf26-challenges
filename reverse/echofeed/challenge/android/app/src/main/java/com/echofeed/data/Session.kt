@@ -3,13 +3,10 @@ package com.echofeed.data
 object Session {
     var user: UserDto? = null
         private set
-    var refreshToken: String = ""
-        private set
 
-    fun apply(auth: AuthResponse) {
-        user = auth.user
-        refreshToken = auth.refreshToken
-        Api.accessToken = auth.accessToken
+    fun apply(response: SessionResponse) {
+        user = response.user
+        Api.accessToken = response.accessToken
     }
 
     fun updateUser(value: UserDto) {
@@ -18,7 +15,6 @@ object Session {
 
     fun clear() {
         user = null
-        refreshToken = ""
         Api.accessToken = ""
     }
 

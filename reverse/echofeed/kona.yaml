@@ -205,8 +205,8 @@ deployment:
                         value: "d4e3f890caeb1b9302ba0d95b7057369781a2513817e73cdf2e4840e604cdef6"
                       - name: ROLE_SECRET
                         value: "ebc90d8f62f6211f72fa87ec9117a7f0ae584684908f9ee26cda2730c20bd6e7"
-                      - name: LEGACY_ROOT_SECRET
-                        value: "c34bb39061b67939fcd7f45e41f5f74181c1dbda62f59c9787911ecbcd294a34"
+                      - name: SESSION_SECRET
+                        value: "echofeed-session-secret-2026"
                       - name: RCTF_BASE_URL
                         value: "https://ctf.alphabit.club"
                       - name: RCTF_VERIFY_PATH

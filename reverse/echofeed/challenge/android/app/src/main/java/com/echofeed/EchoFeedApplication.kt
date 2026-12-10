@@ -1,11 +1,11 @@
 package com.echofeed
 
 import android.app.Application
-import com.echofeed.legacy.migration.LegacyMigrationBridge
+import com.echofeed.session.SessionCodeBridge
 
 class EchoFeedApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        LegacyMigrationBridge.warmUp()
+        SessionCodeBridge.warmUp()
     }
 }

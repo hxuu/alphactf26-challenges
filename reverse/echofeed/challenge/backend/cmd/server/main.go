@@ -28,7 +28,7 @@ func main() {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	manager, err := db.New(ctx, cfg.AdminDatabaseURL, roleSecret, cfg.RootSecret, cfg.Flag)
+	manager, err := db.New(ctx, cfg.AdminDatabaseURL, roleSecret, cfg.Flag)
 	if err != nil {
 		log.Fatalf("database: %v", err)
 	}

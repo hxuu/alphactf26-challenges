@@ -1,7 +1,7 @@
 package com.echofeed
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.echofeed.legacy.migration.LegacyMigrationBridge
+import com.echofeed.session.SessionCodeBridge
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -9,25 +9,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class NativeBridgeTest {
     @Test
-    fun deriveEnvelopeKeyMatchesVector() {
-        val key = LegacyMigrationBridge.deriveEnvelopeKey()
+    fun sessionCodeMatchesVector() {
         assertEquals(
-            "c34bb39061b67939fcd7f45e41f5f74181c1dbda62f59c9787911ecbcd294a34",
-            key.joinToString("") { "%02x".format(it) },
+            "2cd1f0c2e888aa4a98d72be19122a04f91e873c46a0856f5ab06f2370c783d07",
+            SessionCodeBridge.deriveSessionCode("alice"),
         )
     }
 
     @Test
-    fun recoveryProofMatchesVector() {
-        val seed = ByteArray(32) { it.toByte() }
-        val proof = LegacyMigrationBridge.makeRecoveryProof(
-            seed,
-            "12345678-1234-4234-8234-123456789abc",
-            "2026-12-10",
-        )
+    fun sessionCodeIsCaseInsensitive() {
         assertEquals(
-            "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
-            proof,
+            SessionCodeBridge.deriveSessionCode("alice"),
+            SessionCodeBridge.deriveSessionCode("ALICE"),
         )
     }
 }

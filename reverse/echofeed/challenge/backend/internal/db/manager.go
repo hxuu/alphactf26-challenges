@@ -23,7 +23,6 @@ type Manager struct {
 	adminDSN   string
 	admin      *pgxpool.Pool
 	roleSecret []byte
-	rootSecret []byte
 	flag       string
 
 	mu    sync.Mutex
@@ -37,7 +36,7 @@ type Team struct {
 	App    *pgxpool.Pool
 }
 
-func New(ctx context.Context, adminDSN string, roleSecret, rootSecret []byte, flag string) (*Manager, error) {
+func New(ctx context.Context, adminDSN string, roleSecret []byte, flag string) (*Manager, error) {
 	pool, err := pgxpool.New(ctx, adminDSN)
 	if err != nil {
 		return nil, fmt.Errorf("admin pool: %w", err)
@@ -52,7 +51,6 @@ func New(ctx context.Context, adminDSN string, roleSecret, rootSecret []byte, fl
 				adminDSN:   adminDSN,
 				admin:      pool,
 				roleSecret: roleSecret,
-				rootSecret: rootSecret,
 				flag:       flag,
 				teams:      make(map[string]*Team),
 			}, nil
@@ -93,8 +91,8 @@ func (m *Manager) Team(ctx context.Context, teamID, teamName string) (*Team, err
 
 func (m *Manager) provision(ctx context.Context, teamID, teamName string) (*Team, error) {
 	token := teamToken(teamID)
-	dbName := "ef2_" + token
-	appRole := "ef2_app_" + token
+	dbName := "ef3_" + token
+	appRole := "ef3_app_" + token
 	appPassword := m.derivedPassword("app:" + teamID)
 
 	if err := m.ensureDatabase(ctx, dbName); err != nil {
@@ -117,7 +115,7 @@ func (m *Manager) provision(ctx context.Context, teamID, teamName string) (*Team
 	if err := applyGrants(ctx, teamAdmin, dbName, appRole); err != nil {
 		return nil, fmt.Errorf("grants: %w", err)
 	}
-	if err := seedTeam(ctx, teamAdmin, teamID, m.rootSecret, m.flag); err != nil {
+	if err := seedTeam(ctx, teamAdmin, m.flag); err != nil {
 		return nil, fmt.Errorf("seed: %w", err)
 	}
 

@@ -7,33 +7,22 @@ import kotlinx.serialization.Serializable
 data class UserDto(
     val id: String,
     val username: String,
-    val email: String? = null,
     val bio: String = "",
     @SerialName("avatar_url") val avatarUrl: String? = null,
     @SerialName("created_at") val createdAt: String = "",
 )
 
 @Serializable
-data class AuthResponse(
-    @SerialName("access_token") val accessToken: String,
-    @SerialName("refresh_token") val refreshToken: String,
-    @SerialName("expires_in") val expiresIn: Int,
-    val user: UserDto,
+data class SessionLoginRequest(
+    val username: String,
+    @SerialName("session_code") val sessionCode: String,
 )
 
 @Serializable
-data class RegisterRequest(val username: String, val email: String, val password: String)
-
-@Serializable
-data class LoginRequest(val username: String, val password: String)
-
-@Serializable
-data class RefreshRequest(@SerialName("refresh_token") val refreshToken: String)
-
-@Serializable
-data class ChangePasswordRequest(
-    @SerialName("current_password") val currentPassword: String,
-    @SerialName("new_password") val newPassword: String,
+data class SessionResponse(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("expires_in") val expiresIn: Int,
+    val user: UserDto,
 )
 
 @Serializable
@@ -97,9 +86,3 @@ data class SendMessageRequest(val body: String)
 
 @Serializable
 data class SendMessageResponse(val message: MessageDto)
-
-@Serializable
-data class MeResponse(val user: UserDto)
-
-@Serializable
-data class StatusResponse(val status: String)

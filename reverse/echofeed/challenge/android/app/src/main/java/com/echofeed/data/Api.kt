@@ -1,7 +1,6 @@
 package com.echofeed.data
 
 import com.echofeed.BuildConfig
-import com.echofeed.legacy.migration.LegacyMigrationApi
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -16,23 +15,8 @@ import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
 
 interface EchoApi {
-    @POST("/api/v1/auth/register")
-    suspend fun register(@Body body: RegisterRequest): AuthResponse
-
-    @POST("/api/v1/auth/login")
-    suspend fun login(@Body body: LoginRequest): AuthResponse
-
-    @POST("/api/v1/auth/refresh")
-    suspend fun refresh(@Body body: RefreshRequest): AuthResponse
-
-    @POST("/api/v1/auth/logout")
-    suspend fun logout(@Body body: RefreshRequest)
-
-    @GET("/api/v1/me")
-    suspend fun me(): MeResponse
-
-    @POST("/api/v1/auth/change-password")
-    suspend fun changePassword(@Body body: ChangePasswordRequest)
+    @POST("/api/v1/auth/session")
+    suspend fun sessionLogin(@Body body: SessionLoginRequest): SessionResponse
 
     @GET("/api/v1/feed")
     suspend fun feed(): FeedResponse
@@ -73,12 +57,6 @@ object Api {
         get() {
             ensureRetrofit()
             return retrofit!!.create(EchoApi::class.java)
-        }
-
-    val legacyService: LegacyMigrationApi
-        get() {
-            ensureRetrofit()
-            return retrofit!!.create(LegacyMigrationApi::class.java)
         }
 
     fun configure(baseUrl: String, teamToken: String, accessToken: String = "") {
