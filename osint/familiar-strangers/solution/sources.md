@@ -1,4 +1,4 @@
-# Parallel Worlds (Familiar Strangers) — sources and deployment notes
+# Familiar Strangers source and deployment notes
 
 Footage and provenance checked December 9, 2026. The two-image solve path was checked December 10, 2026. This file contains solution spoilers.
 
