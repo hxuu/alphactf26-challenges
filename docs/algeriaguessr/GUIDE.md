@@ -215,7 +215,7 @@ This is the part to send to authors.
 | Field | Required | Notes |
 |---|---|---|
 | Author handle | yes | 2–40 characters. Use the name the organizers know. |
-| Photograph | yes | JPG, PNG or WebP, maximum 25 MB, at least 1200 px on the long edge. |
+| Photograph | yes | JPG, PNG or WebP, maximum 25 MB, any resolution. |
 | Camera position | yes | Click the exact spot where the camera stood. Drag the pin to fine-tune. It must be inside Algeria. |
 | Exact year | yes | Four digits, 1830–2026. No approximations. |
 | Wilaya | yes | 01–58. The app derives the region. |
@@ -258,7 +258,7 @@ This is the part to send to authors.
 >
 > For each photo, we need:
 >
-> - the photo file (JPG, PNG or WebP, max 25 MB, at least 1200 px long edge);
+> - the photo file (JPG, PNG or WebP, max 25 MB, any resolution);
 > - the exact camera position, marked on the map (the camera spot, not the
 >   subject);
 > - the exact year, not "circa";

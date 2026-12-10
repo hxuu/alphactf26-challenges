@@ -19,7 +19,7 @@ Enter your contributor name on the page. No account or token is needed.
 
 For each photo, please provide:
 
-- the photo file: JPG, PNG or WebP, max 25 MB, at least 1200 px on the long edge;
+- the photo file: JPG, PNG or WebP, max 25 MB, any resolution;
 - the exact camera position: click the spot where the camera stood, not the subject;
 - the exact year: four digits, no "circa";
 - the wilaya and a short place name;
