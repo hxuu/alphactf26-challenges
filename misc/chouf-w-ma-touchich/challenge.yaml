@@ -8,3 +8,5 @@ hidden: false
 points: {initial: 500, minimum: 100}
 tags: [hard]
 port: 1337
+attachments:
+- dist/server.py

@@ -13,6 +13,10 @@ challenges:
     minimumValue: 100
   tags:
   - hard
+  attachments:
+    files:
+    - dist/server.py
+    stripComponents: 1
   endpoints:
   - type: ncat-ssl
     endpoint: misc-chouf-w-ma-touchich.challs.alphabit.club
