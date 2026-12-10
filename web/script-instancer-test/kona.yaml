@@ -14,7 +14,7 @@ challenges:
 
     instancerConfig:
       instancer: script
-      challengeIntegrationId: demo-script-challenge
+      challengeIntegrationId: dead-resolver-k8s
       timeoutMilliseconds: 600000
       extendable: true
       config: {}
