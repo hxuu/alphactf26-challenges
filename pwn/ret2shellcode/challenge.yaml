@@ -1,8 +1,8 @@
 type: instanced-pwn
-name: TODO
+name: bofmystery
 author: nothoudaifa
-description: TODO
-flag: Alphactf{replace_with_the_real_flag}
+description: pwn sanity check
+flag: Alphactf{ggs_you_did_well_onto_the_next_one_klh231j2k34h}
 hidden: true
 port: 1337
 attachments:
