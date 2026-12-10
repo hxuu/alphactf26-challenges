@@ -9,7 +9,7 @@ from pathlib import Path
 def check(archive, flag_file, solver):
     flag = flag_file.read_bytes().removesuffix(b"\n")
     with tempfile.TemporaryDirectory() as directory, tarfile.open(archive) as release:
-        if sorted(release.getnames()) != ["PLAY.txt", "torn-ticket", "torn-ticket.core"]:
+        if sorted(release.getnames()) != ["torn-ticket", "torn-ticket.core"]:
             raise ValueError("unexpected release contents")
         release.extractall(directory, filter="data")
         binary = Path(directory, "torn-ticket")
