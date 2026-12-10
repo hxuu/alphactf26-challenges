@@ -3,34 +3,22 @@ challenges:
 - category: osint
   name: Liberté, Égalité, Mbappé
   author: Denzeno
-  description: 'France has long honoured the soldiers who fought and sacrificed their lives in its wars, ensuring that their
-    service and memory are never forgotten.
+  description: 'France remembers those who served beneath its flag. Yet some stories remain hidden in the archives of history.
 
 
-    Today, we turn our attention to one such individual:
+    Abderrahmane Ben Hamou
 
 
-    **Abderrahmane Ben Hamou**
+    A soldier of the 54ème R.A.D.
 
 
-    A soldier who served in the **54th R.A.D.**
+    The photograph is your first clue.
 
 
-    The photograph provided stands as evidence of the recognition and respect afforded to his service and sacrifice by France.
+    Your Mission: Uncover the ID associated with his final resting place and determine the exact date of his death.
 
 
-    ## Your Mission
-
-
-    Your objectives are to:
-
-
-    1. Identify the **memorial or grave ID** associated with his burial.
-
-    2. Determine his **exact date and time of death**.
-
-
-    Flag format: `Alphactf{memorial-id_DD/MM/YYYY}`'
+    Flag Format: `Alphactf{memorial-id_DD/MM/YYYY}`'
   hidden: false
   flags:
     rctf:
