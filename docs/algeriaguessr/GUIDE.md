@@ -42,10 +42,13 @@ Do this once before the first session.
 7. Publish the session when the room is ready.
 8. Start the session from **Sessions** or **Director**.
 
-> [!NOTE]
-> Storage is persistent: PostgreSQL data and contributed media use the
-> `algeriaguessr-db-data` and `algeriaguessr-media` PVCs. UI redeploys keep the
-> photo pool, sessions and points.
+> [!WARNING]
+> The shared deployer cannot manage PVCs or StatefulSets (Kubernetes returns
+> 403). The current native config uses bounded `emptyDir` volumes, so a pod
+> recreation resets the pool, sessions and points. The PVC variant is ready in
+> git history (PR #41); enable it only after infrastructure grants
+> `get/create/patch` on `persistentvolumeclaims` in `shared-challenges`, or the
+> apply will fail before the app is updated.
 
 ---
 
@@ -238,6 +241,8 @@ This is the part to send to authors.
 
 ![Author form](screenshots/04-author-contribute.png)
 
+![Contribution details](screenshots/04b-author-details.png)
+
 ![Author submissions table](screenshots/05-author-submissions.png)
 
 ### What to tell authors (copy-paste)
@@ -319,11 +324,15 @@ returns `206`.
 
 ### Storage warning
 
-PostgreSQL data and contributed media are stored on the
-`algeriaguessr-db-data` and `algeriaguessr-media` PVCs, so UI image rollouts and
-pod recreation keep the pool, sessions and points. Back up the PVCs between
-sessions. The private `kona.yaml` contains the database credential, organizer
-tokens, signing secrets and flag; keep it in the private repository.
+The shared deployer service account is currently forbidden from reading or
+creating PVCs and StatefulSets, so `kona.yaml` keeps PostgreSQL data and
+contributed media on bounded `emptyDir` volumes. A pod recreation resets the
+photo pool, sessions and points; do not load the real competition pool until
+infrastructure enables persistent storage. To enable it, grant the
+`konata-deployer` service account `get`, `create` and `patch` on
+`persistentvolumeclaims` in `shared-challenges`, then re-apply the PVC variant
+from PR #41. The private `kona.yaml` contains the database credential,
+organizer tokens, signing secrets and flag; keep it in the private repository.
 
 ---
 
