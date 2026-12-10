@@ -1,0 +1,10 @@
+type: attachments
+name: "cinema"
+author: b4k1r0u
+description: "dkhol chof reel 3alami li darou president bniiibn raouf"
+flag_file: flag.txt
+hidden: true
+points: { initial: 500, minimum: 100 }
+tags: [easy]
+attachments:
+  - dist/cinema.zip
