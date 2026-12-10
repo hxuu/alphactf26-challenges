@@ -1,0 +1,11 @@
+type: attachments
+name: "talit"
+author: b4k1r0u
+description: "Behind one door lies the flag, Behind the other three , only noise. You hold every key needed to open them so all you have to do is find the right one"
+flag_file: flag.txt
+hidden: true
+points: { initial: 500, minimum: 100 }
+tags: [easy]
+attachments:
+  - dist/chall.py
+  - dist/output.txt
