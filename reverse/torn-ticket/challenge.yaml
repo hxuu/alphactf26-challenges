@@ -1,0 +1,10 @@
+type: attachments
+name: Torn Ticket
+author: 4ym3nn
+description: |-
+  The kiosk was run with `printf 'FLAG_BITS\n' | ./torn-ticket`, but the bits are gone. Recover what it would have printed.
+flag_file: flag.txt
+hidden: true
+tags: [easy]
+precompressed:
+  - dist/torn-ticket.tar.gz
