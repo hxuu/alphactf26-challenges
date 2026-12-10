@@ -181,10 +181,6 @@ func (s *Service) ValidateAndStore(ctx context.Context, in *UploadInput) (*Uploa
 		verr.add("file", "is corrupt or an unsupported image format")
 		return nil, verr
 	}
-	if err := media.ValidateRawDimensions(decoded); err != nil {
-		verr.add("file", fmt.Sprintf("long edge must be at least %d px (got %d)", config.ImageMinRawEdgePx, decoded.LongEdge()))
-		return nil, verr
-	}
 
 	sum := sha256.Sum256(in.Raw)
 	sha := hex.EncodeToString(sum[:])

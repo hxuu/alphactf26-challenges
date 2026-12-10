@@ -191,6 +191,9 @@ export function LoginScreen({
             className="auth-foot flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5 font-data text-[9px] tracking-[0.14em] uppercase [&_a]:text-muted-foreground [&_a]:transition-colors [&_a:hover]:text-foreground"
           >
             {foot}
+            <span className="ml-auto text-[8px] tracking-[0.08em] normal-case text-muted-foreground/70">
+              Photo: Poudou99 · CC BY 3.0
+            </span>
           </nav>
         ) : null}
       </main>
@@ -200,7 +203,7 @@ export function LoginScreen({
           <img
             src="/images/makam-echahid.jpg"
             alt=""
-            className="absolute inset-0 h-full w-full object-cover object-[50%_35%] [filter:saturate(0.9)_contrast(1.02)_sepia(0.04)]"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_0%] [filter:saturate(0.9)_contrast(1.02)_sepia(0.04)]"
           />
           <div
             className="absolute inset-0 opacity-[0.22] mix-blend-multiply"

@@ -8,14 +8,11 @@ import {
   ImagePlus,
   RefreshCw,
   Trash2,
-  TriangleAlert,
   Upload,
 } from "lucide-react";
 import { apiForm, ApiError, errorMessage } from "../net/api";
 import {
   IMAGE_MAX_UPLOAD_MB,
-  IMAGE_MIN_RAW_EDGE_PX,
-  IMAGE_WARN_RAW_EDGE_PX,
   EVIDENCE_MIN_CHARS,
   YEAR_MAX,
   YEAR_MIN,
@@ -24,13 +21,11 @@ import { WILAYAS, regionForWilaya, type Region } from "../contracts/wilayas";
 import { PinPickerMap } from "../map/PinPickerMap";
 import { readImageMeta, type ImageMeta } from "./exif";
 import {
-  flagText,
   type SourceType,
   type UploadResponse,
   type UploadedImage,
 } from "./types";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -86,7 +81,6 @@ function validate(
   values: FormValues,
   author: string,
   file: File | null,
-  meta: ImageMeta | null,
   pin: { lat: number; lng: number } | null,
 ) {
   const errors: Record<string, string> = {};
@@ -98,9 +92,6 @@ function validate(
   }
   if (file && file.size > IMAGE_MAX_UPLOAD_MB * 1024 * 1024) {
     errors.file = `Photo must be ${IMAGE_MAX_UPLOAD_MB} MB or smaller.`;
-  }
-  if (meta && meta.longEdge < IMAGE_MIN_RAW_EDGE_PX) {
-    errors.file = `Photo long edge is ${meta.longEdge} px — at least ${IMAGE_MIN_RAW_EDGE_PX} px is required.`;
   }
   if (!/^\d{4}$/.test(values.true_year.trim())) {
     errors.true_year = `Enter the exact 4-digit year (${YEAR_MIN}–${YEAR_MAX}).`;
@@ -262,7 +253,7 @@ export function UploadForm({ author, onAuthorChange, onUploaded }: UploadFormPro
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (submitting) return;
-    const clientErrors = validate(values, author, file, meta, pin);
+    const clientErrors = validate(values, author, file, pin);
     setErrors(clientErrors);
     setServerFields({});
     setBanner(null);
@@ -348,14 +339,14 @@ export function UploadForm({ author, onAuthorChange, onUploaded }: UploadFormPro
               />
 
               {previewUrl ? (
-                <figure className="overflow-hidden rounded-lg border border-border bg-card">
-                  <AspectRatio ratio={16 / 10} className="relative grid place-items-center bg-muted/40">
+                <figure className="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-muted/30">
+                  <div className="grid min-h-[420px] flex-1 place-items-center p-4">
                     <img
                       src={previewUrl}
                       alt="Selected contribution preview"
-                      className="absolute inset-0 h-full w-full object-cover"
+                      className="max-h-full max-w-full object-contain"
                     />
-                  </AspectRatio>
+                  </div>
                   <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-2">
                     <span className="truncate font-data text-[10px] text-muted-foreground">
                       {file?.name ?? "photograph"}
@@ -404,7 +395,7 @@ export function UploadForm({ author, onAuthorChange, onUploaded }: UploadFormPro
                     Drop a photo, or browse
                   </strong>
                   <span className="font-data text-[10px] tracking-[0.1em] text-muted-foreground uppercase">
-                    JPG · PNG · WebP / {IMAGE_MAX_UPLOAD_MB} MB max
+                    JPG, PNG or WebP · up to {IMAGE_MAX_UPLOAD_MB} MB
                   </span>
                 </button>
               )}
@@ -421,18 +412,6 @@ export function UploadForm({ author, onAuthorChange, onUploaded }: UploadFormPro
                   <Spinner className="size-3.5" />
                   Reading photo…
                 </div>
-              ) : null}
-
-              {meta && meta.longEdge < IMAGE_WARN_RAW_EDGE_PX && meta.longEdge >= IMAGE_MIN_RAW_EDGE_PX ? (
-                <Alert className="mt-3 border-gold/35 bg-gold-soft/60 text-gold-foreground">
-                  <TriangleAlert aria-hidden="true" />
-                  <AlertTitle className="font-data text-[10px] tracking-[0.08em] uppercase">
-                    Low resolution
-                  </AlertTitle>
-                  <AlertDescription className="text-gold-foreground/80">
-                    Under {IMAGE_WARN_RAW_EDGE_PX} px long edge. Accepted, with a reviewer flag.
-                  </AlertDescription>
-                </Alert>
               ) : null}
 
               {meta ? (
@@ -736,9 +715,6 @@ export function AcceptedCard({ image, onDismiss }: { image: UploadedImage; onDis
           </strong>
           <p className="mt-0.5 font-data text-[10px] text-muted-foreground tabular-nums">
             {image.width} × {image.height}
-            {image.auto_flags.length > 0
-              ? ` · ${image.auto_flags.map((flag) => flagText(flag)).join(" · ")}`
-              : null}
           </p>
         </div>
         <Button type="button" variant="ghost" size="sm" className="self-start sm:self-center" onClick={onDismiss}>

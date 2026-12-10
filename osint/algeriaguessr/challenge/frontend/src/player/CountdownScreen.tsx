@@ -68,9 +68,6 @@ export function CountdownScreen({ game }: { game: LiveGame }) {
             )}
             aria-label="Countdown"
           />
-          <div className="mt-2 flex items-center justify-between font-data text-[10px] tabular-nums text-muted-foreground">
-            <span>{seconds > 0 ? `Unlock in ${seconds}s` : "Unlocking"}</span>
-          </div>
         </div>
 
         {game.imageError || game.imagePreparing ? (

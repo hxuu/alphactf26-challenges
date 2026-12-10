@@ -211,11 +211,11 @@ export function RoundScreen({ game, shortcutsBlocked = false }: { game: LiveGame
         {locked ? (
           <Badge
             variant="outline"
-            className="round-note is-locked h-6 gap-1 border-primary/25 bg-primary/10 px-2 font-data text-[9px] tracking-[0.04em] text-primary uppercase"
+            className="round-note is-locked size-6 justify-center border-primary/25 bg-primary/10 p-0 text-primary"
             data-testid="submitted-lock"
+            aria-label="Submitted"
           >
             <Lock className="size-3" aria-hidden="true" />
-            Locked
           </Badge>
         ) : null}
 

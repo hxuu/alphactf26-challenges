@@ -55,7 +55,7 @@ export function LobbyScreen({ game, teamId, points, rank, busy, onHandOff, onTak
 
   return (
     <main
-      className="player-body lobby-body mx-auto w-full max-w-[1440px] px-5 py-6 lg:px-8 lg:py-8"
+      className="player-body lobby-body mx-auto w-full max-w-[1440px] px-5 py-6 lg:flex lg:h-[calc(100svh-3.5rem)] lg:flex-col lg:overflow-hidden lg:px-8 lg:py-8"
       data-testid="lobby-screen"
     >
       {game.phase === "voided" ? (
@@ -73,7 +73,6 @@ export function LobbyScreen({ game, teamId, points, rank, busy, onHandOff, onTak
           <Badge variant="outline" className="border-warning/35 bg-card font-data text-[10px] text-warning">
             {game.status === "offline" ? "Offline" : "Reconnecting"}
           </Badge>
-          <span className="text-muted-foreground">The lobby reconnects automatically.</span>
           <Button variant="outline" size="xs" className="ml-auto gap-1.5" onClick={game.reconnect}>
             <RefreshCw className="size-3" aria-hidden="true" />
             Retry now
@@ -81,9 +80,14 @@ export function LobbyScreen({ game, teamId, points, rank, busy, onHandOff, onTak
         </div>
       ) : null}
 
-      <div className={cn("grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(360px,1fr)] lg:gap-10", banner && "mt-1")}>
-        <section className="flex min-w-0 flex-col">
-          <header className="lobby-head animate-enter">
+      <div
+        className={cn(
+          "grid gap-8 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(360px,1fr)] lg:gap-10",
+          banner && "mt-1",
+        )}
+      >
+        <section className="flex min-h-0 min-w-0 flex-col">
+          <header className="lobby-head flex flex-1 flex-col justify-center pb-10 animate-enter">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="inline-flex items-center gap-2">
                 <span
@@ -114,11 +118,13 @@ export function LobbyScreen({ game, teamId, points, rank, busy, onHandOff, onTak
             </h1>
           </header>
 
-          <section className="mt-8 flex min-h-0 flex-1 flex-col animate-enter stagger-1">
+          <section className="flex max-h-[42vh] min-h-0 flex-none flex-col animate-enter stagger-1">
             <div className="flex flex-none items-baseline justify-between border-b border-border pb-2">
               <h2 className="font-display text-xl leading-none">Schedule</h2>
               <span className="font-data text-[10px] tracking-[0.02em] text-muted-foreground">
-                {sessions.length > 0 ? `${sessions.length} sessions` : "Pending"}
+                {sessions.length > 0
+                  ? `${sessions.length} ${sessions.length === 1 ? "session" : "sessions"}`
+                  : "Pending"}
               </span>
             </div>
             <SessionSchedule sessions={sessions} activeSessionId={scheduleActiveId} />
@@ -137,7 +143,7 @@ export function LobbyScreen({ game, teamId, points, rank, busy, onHandOff, onTak
           </div>
         </section>
 
-        <aside className="flex min-w-0 flex-col gap-7 lg:border-l lg:border-border/70 lg:pl-8">
+        <aside className="flex min-h-0 min-w-0 flex-col gap-7 lg:overflow-hidden lg:border-l lg:border-border/70 lg:pl-8">
           <section className="lobby-score session-score-card animate-enter border-t-2 border-primary pt-4">
             <div className="flex items-end justify-between gap-4">
               <div>
@@ -173,11 +179,11 @@ export function LobbyScreen({ game, teamId, points, rank, busy, onHandOff, onTak
                 {typeof yourRank === "number" ? `You / #${yourRank}` : "16 teams"}
               </span>
             </div>
-            <div className="min-h-0 flex-1">
+            <div className="min-h-0 flex-1 overflow-y-auto">
               <LeaderboardTable
                 rows={leaderboard}
                 yourTeamId={teamId}
-                emptyLabel="The first session sets the standings."
+                emptyLabel="No scores yet"
               />
             </div>
           </section>
