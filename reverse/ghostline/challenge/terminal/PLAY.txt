@@ -1,0 +1,41 @@
+GHOSTLINE  /  PORT MERIDIAN
+
+Open ./ghostline on Linux x86-64. A mouse or keyboard operates the port
+atlas. All 16 terminals are available to inspect from the start. Select
+a number to read its eight exit names. Click a road name or press 1–8
+to mark it on the driving map. Select it again to clear it. Enter starts
+the current level. Each junction view shows the streets you can drive.
+Lantern Square opens the course. Later junctions include a rail switchback,
+a crescent around a kiln and split-level ferry ramps. Approach a painted
+gold diamond and hold E to read the local directions to all eight exits.
+The WIN marker identifies the final terminal, level 16. Choose Restart
+game in the atlas to clear your progress and marks and drive level 01 again.
+
+Find route_book.gd inside ghostline.pck. The tide marks are indexed from
+terminal 01. Decode the road name and follow its signs as you drive.
+
+W or Up accelerates. A/D or Left/Right turns the wheels. Release the
+steering key to straighten the wheels. S or Down brakes, then reverses.
+Space brakes to a stop. Follow the signs and drive out through your chosen
+road. As you leave the junction, the recorder measures the angle from
+your heading to the amber roadside signal. The signal positions change with
+each new session. Continue to the next junction to earn the road's stamp.
+Before arrival you can return to the junction and choose another exit.
+Hold S or Down to reverse past the dashed line, then steer to the new road.
+At each junction the atlas labels your incoming road Entry. The itinerary
+always continues through another exit. Follow road names if you arrive from
+a different direction. A marked road keeps its name when its number changes.
+The dashboard map follows the bends and counts down the distance to the next
+junction. Look for the roadside chevrons before corners. At arrival you
+get a driving split. Stay off both shoulders to earn a clean-drive mark.
+The timing office scores the itinerary and signal records. F1 toggles controls.
+M or Esc opens the atlas and pauses the drive.
+
+Every road earns a two-character stamp. Dispatch checks four roads
+together. If a group fails, repeat those four roads to replace its records.
+After the fourth accepted checkpoint the game automatically submits your
+16 crossing records. Dispatch verifies them and prints the event flag on
+the finish pennant. Press C or choose Copy flag.
+The local practice server awards a separate practice flag.
+
+Dispatch keeps your session for 30 minutes after the last driving input.

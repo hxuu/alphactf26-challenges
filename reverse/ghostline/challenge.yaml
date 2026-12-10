@@ -1,0 +1,15 @@
+type: attachments
+name: Ghostline
+author: 4ym3nn
+description: |-
+  Port Meridian has sixteen terminals and eight exits at every junction. Recover the road names from the route book, then drive the itinerary. Dispatch checks your crossings in groups of four.
+
+  Extract the Linux x86-64 download and run the game from the extracted directory. It connects to dispatch automatically.
+
+  > [!CONNECTION]
+  > `./ghostline`
+flag_file: flag.txt
+hidden: true
+tags: [easy]
+precompressed:
+  - dist/ghostline-terminal-linux.zip
