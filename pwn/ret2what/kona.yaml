@@ -98,3 +98,4 @@ deployment:
     tag: latest
     registryName: challenges
     platform: linux/amd64
+ 

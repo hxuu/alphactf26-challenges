@@ -76,8 +76,8 @@ def main():
 
             binary = Path(output).read_bytes()
 
-            # Send executable
-            send(base64.b64encode(binary) + b"\n")
+            # Send executable, framed by ELFSTART/ELFEND markers
+            send(b"ELFSTART\n" + base64.b64encode(binary) + b"\nELFEND\n")
 
             # Receive payload
             payload = read_input()
