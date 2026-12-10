@@ -9,7 +9,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 app = Flask(__name__)
 DB_PATH = os.environ.get("DB_PATH", "/tmp/app.db")
 BOT_USER = "resto-bot"
-STAFF_PORTAL_URL = os.environ.get("STAFF_PORTAL_URL", "http://localhost:8081/")
+STAFF_PORTAL_URL = os.environ.get("STAFF_PORTAL_URL", "")
 
 RESERVATIONS = []
 

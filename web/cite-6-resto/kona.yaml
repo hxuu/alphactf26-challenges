@@ -1,96 +1,18 @@
 challenges:
   - category: web
     name: Cite 6 Resto
-    author: fodhil
+    author: F0DH1L
     description: |
-      Dinner service is about to start at Cité 6 Resto. The restaurant just opened its online booking desk.
+      Cite 6 Resto is serving flags today can you get them ?
 
-      Start at the **Reservation Portal** and find the flag.
-
-      > [!NOTE]
-      > The **Reservation Portal** speaks HTTP/2 over TLS on port 9305. The **Staff Portal** is a separate HTTPS service on port 9092. Both are in the instance panel.
-
-      After you reach the support console, create a ticket and submit its ID to the admin bot from this challenge page.
     hidden: true
 
     flags:
-      rctf: Alphactf{h2cl_cookie_toss_works}
+      rctf: Alphactf{i_thought_cite_6_resto_is_unhackable_but_apparently_you_are_a_rael_hacker}
 
     scoring:
       initialValue: 500
       minimumValue: 100
-
-    adminBot:
-      code: |
-        import { Challenge, type ChallengeContext } from '../src/types'
-
-        export const challenge = new Challenge({
-          timeoutMilliseconds: 60_000,
-
-          inputs: {
-            ticket: { pattern: '^[0-9]{1,9}$' },
-          },
-
-          browser: 'chrome',
-          requireInstancerInstancesRunning: true,
-
-          handler: async (ctx: ChallengeContext): Promise<void> => {
-            const staff = ctx.job.instancerInstances.find(
-              (instance) => (instance.title ?? '').toLowerCase() === 'staff portal'
-            )
-            if (!staff) {
-              ctx.output.fatal('challenge', 'staff endpoint is not available')
-              return
-            }
-
-            const origin = `https://${staff.host}:${staff.port}`
-            const flag = ctx.job.flags?.[0]?.flag ?? ctx.job.flag
-            const page = await ctx.browserContext.newPage()
-
-            try {
-              await page.goto(`${origin}/tickets/${ctx.input.ticket}`, {
-                waitUntil: 'networkidle2',
-                timeout: 15_000,
-              })
-              await new Promise((resolve) => setTimeout(resolve, 1_000))
-
-              const status = await page.evaluate(async (token: string) => {
-                const response = await fetch('/bot/login', {
-                  method: 'POST',
-                  headers: { 'content-type': 'application/json' },
-                  body: JSON.stringify({ token }),
-                })
-                return response.status
-              }, flag)
-
-              ctx.output.info('challenge', 'reviewed ticket', {
-                ticket: ctx.input.ticket,
-                status,
-              })
-            } catch (error) {
-              ctx.output.fatal('challenge', String(error))
-            } finally {
-              await page.close()
-            }
-          },
-
-          hooksConfig: {
-            showConsoleLogs: true,
-            showBrowserErrors: true,
-            showNavigation: true,
-            limitTabsNumber: 2,
-          },
-
-          restrictDomains: {
-            host: {
-              allowRegex: [
-                { pattern: '^[a-z0-9-]+\\.challs\\.alphabit\\.club$' },
-              ],
-              disallowRegex: [{ pattern: '.*' }],
-            },
-          },
-        })
-
     instancerConfig:
       challengeIntegrationId: cite-6-resto
       timeoutMilliseconds: 3600000
@@ -107,7 +29,7 @@ challenges:
           containerName: cite-6-resto
           containerPort: 8002
           title: Staff Portal
-          shouldDisplay: true
+          shouldDisplay: false
 
       config:
         pods:
@@ -120,7 +42,7 @@ challenges:
                 name: staff
                 port: 8002
 
-            egress: false
+            egress: true
 
             spec:
               restartPolicy: Always
@@ -139,8 +61,6 @@ challenges:
                       value: "8000"
                     - name: DB_PATH
                       value: "/data/app.db"
-                    - name: STAFF_PORTAL_URL
-                      value: "http://127.0.0.1:8002/"
                     - name: PROXY_HOST
                       value: "127.0.0.1"
                     - name: PROXY_PORT
@@ -334,6 +254,55 @@ challenges:
                     - name: tmp
                       mountPath: /tmp
 
+                - name: bot
+                  image: "{{ images['cite-6-resto-bot'] }}"
+
+                  env:
+                    - name: APP_URL
+                      value: "http://127.0.0.1:8002"
+                    - name: BOOTSTRAP_FILE
+                      value: "/data/bootstrap.json"
+                    - name: POLL_INTERVAL
+                      value: "5"
+                    - name: FLAG
+                      valueFrom:
+                        fieldRef:
+                          fieldPath: metadata.annotations['rctf.osec.io/flag']
+                    - name: HOME
+                      value: "/tmp"
+                    - name: PYTHONDONTWRITEBYTECODE
+                      value: "1"
+
+                  resources:
+                    requests:
+                      cpu: 50m
+                      memory: 128Mi
+                    limits:
+                      cpu: 1000m
+                      memory: 768Mi
+
+                  securityContext:
+                    runAsUser: 10001
+                    runAsGroup: 10001
+                    runAsNonRoot: true
+                    allowPrivilegeEscalation: false
+                    # Playwright/chromium needs writable paths in the image layers at runtime in some setups;
+                    # keep rootfs read-only false not allowed by policy? keep true and rely on mounted tmp.
+                    readOnlyRootFilesystem: true
+                    capabilities:
+                      drop: ["ALL"]
+                    seccompProfile:
+                      type: RuntimeDefault
+
+                  volumeMounts:
+                    - name: staffdata
+                      mountPath: /data
+                      readOnly: true
+                    - name: tmp
+                      mountPath: /tmp
+                    - name: shm
+                      mountPath: /dev/shm
+
               volumes:
                 - name: appdata
                   emptyDir:
@@ -343,6 +312,10 @@ challenges:
                     sizeLimit: 32Mi
                 - name: tmp
                   emptyDir:
+                    sizeLimit: 256Mi
+                - name: shm
+                  emptyDir:
+                    medium: Memory
                     sizeLimit: 256Mi
 
 deployment:
@@ -364,6 +337,11 @@ deployment:
       platform: linux/amd64
     - path: staff
       name: cite-6-resto-staff
+      tag: latest
+      registryName: challenges
+      platform: linux/amd64
+    - path: bot
+      name: cite-6-resto-bot
       tag: latest
       registryName: challenges
       platform: linux/amd64
