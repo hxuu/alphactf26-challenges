@@ -13,8 +13,7 @@ challenges:
       Answer the questions:  nc 5.182.33.151 7777
 
       Flag format: Alphactf{...}
-    hidden: true
-
+    hidden: false
     flags:
       rctf: "Alphactf{Gr8_J0b_YoU_S0lV3d_The_C4s3_<:)}"
 

@@ -12,7 +12,7 @@ challenges:
     > [!CONNECTION]
 
     > connect 213.199.50.44:27015'
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt

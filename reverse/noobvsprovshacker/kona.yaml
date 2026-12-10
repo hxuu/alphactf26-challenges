@@ -9,7 +9,7 @@ challenges:
     > [!NOTE]
 
     > This challenge runs on Minecraft 26.3.'
-  hidden: true
+  hidden: false
   flags:
     rctf: Alphactf{0010100110011101}
   scoring:

@@ -4,7 +4,7 @@ author: N0V4
 description: |-
   alla hassiba bassita
 flag_file: flag.txt
-hidden: true
+hidden: false
 points: {initial: 500, minimum: 100}
 tags: [easy]
 port: 1337

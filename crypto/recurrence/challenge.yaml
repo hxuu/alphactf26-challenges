@@ -3,7 +3,7 @@ name: "messabihi's dillema"
 author: derrm
 description: "9riti lel imti7an wla mazal ?"
 flag_file: flag.txt
-hidden: true
+hidden: false
 points: {initial: 500, minimum: 100}
 tags: [medium]
 attachments:

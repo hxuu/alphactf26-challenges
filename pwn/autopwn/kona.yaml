@@ -3,7 +3,7 @@ challenges:
   name: pwnpwnpwnpwnpwnpwnpwnpwn
   author: nothoudaifa
   description: lotta pwn
-  hidden: true
+  hidden: false
   flags:
     rctf: Alphactf{al_tasaro3_al_kawni_kasjdhadfkjhdfaskjfdjhdaflkjh}
   scoring:

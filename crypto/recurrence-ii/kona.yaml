@@ -4,7 +4,7 @@ challenges:
   name: mekri's revenge
   author: derrm
   description: 9riti lel ratrapage wla mazal?
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt

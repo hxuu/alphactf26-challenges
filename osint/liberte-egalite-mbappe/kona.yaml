@@ -19,7 +19,7 @@ challenges:
 
 
     Flag Format: `Alphactf{memorial-id_DD/MM/YYYY}`'
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt

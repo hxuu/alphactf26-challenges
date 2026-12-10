@@ -14,8 +14,7 @@ challenges:
       https://mega.nz/file/xRF13KxC#_sqvXhqukAaC1zI7QxqsGvXDnEhpONSdjiusmIBI_X8
 
       Flag format: Alphactf{...}
-    hidden: true
-
+    hidden: false
     flags:
       rctf: "Alphactf{Hehe_d1d_Y0u_r3AllY_tH1nK_W3_wiLL_g1v3_u_A_F1L3}"
 

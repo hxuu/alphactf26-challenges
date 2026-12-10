@@ -5,7 +5,7 @@ challenges:
   author: b4k1r0u
   description: Behind one door lies the flag, Behind the other three , only noise. You hold every key needed to open them
     so all you have to do is find the right one
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt

@@ -9,7 +9,7 @@ challenges:
     > [!CONNECTION]
 
     > `./ghostline`'
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt

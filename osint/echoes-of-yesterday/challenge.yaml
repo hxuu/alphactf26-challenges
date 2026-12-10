@@ -12,6 +12,6 @@ description: |-
 
   Use the location code in uppercase, the date as `YYYYMMDD`, and the replacement title in lowercase with underscores instead of spaces.
 flag_file: flag.txt
-hidden: true
+hidden: false
 attachments:
   - dist/echo_017.wav

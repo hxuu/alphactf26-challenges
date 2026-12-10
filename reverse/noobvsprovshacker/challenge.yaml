@@ -7,6 +7,6 @@ description: |-
   > [!NOTE]
   > This challenge runs on Minecraft 26.3.
 flag: Alphactf{0010100110011101}
-hidden: true
+hidden: false
 precompressed:
   - dist/The-Challenge.zip

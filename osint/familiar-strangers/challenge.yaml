@@ -12,7 +12,7 @@ description: |-
 
   For `YYYYMMDD`, use the publication date shown on the creator’s original video showcase.
 flag_file: flag.txt
-hidden: true
+hidden: false
 attachments:
   - dist/capture_01.png
   - dist/capture_02.png

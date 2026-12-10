@@ -4,7 +4,7 @@ challenges:
   name: chouf w ma touchich
   author: N0V4
   description: 'Always remember: chouf w ma touchich'
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt

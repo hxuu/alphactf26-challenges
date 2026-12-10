@@ -14,7 +14,7 @@ description: |-
 
   Flag Format: `Alphactf{memorial-id_DD/MM/YYYY}`
 flag_file: flag.txt
-hidden: true
+hidden: false
 points: {initial: 500, minimum: 100}
 tags: [osint, easy]
 attachments:
