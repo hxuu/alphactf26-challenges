@@ -1,0 +1,327 @@
+challenges:
+  - category: reverse
+    name: EchoFeed
+    author: RedhaIWNL
+    description: |
+      Where the group talks, everyone sees, but you always want to see more than you are allowed to. Good luck.
+    hidden: true
+
+    flags:
+      rctf: Alphactf{good_job_Android_go_brrrrr}
+
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+
+    tags:
+      - hard
+      - rev
+      - android
+
+    attachments:
+      files:
+        - dist/echofeed.apk
+      stripComponents: 1
+
+    endpoints:
+      - type: https
+        endpoint: reverse-echofeed.challs.alphabit.club
+        port: 9092
+
+deployment:
+  images:
+    - path: challenge
+      name: echofeed
+      tag: latest
+      registryName: challenges
+      platform: linux/amd64
+    - path: db
+      name: echofeed-db
+      tag: latest
+      registryName: challenges
+      platform: linux/amd64
+
+  kubernetesInlineManifests:
+    - clusterName: main
+      rolloutRestart:
+        image: true
+
+      documents:
+        - apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: echofeed-db
+            namespace: shared-challenges
+          spec:
+            replicas: 1
+            strategy:
+              type: Recreate
+            selector:
+              matchLabels:
+                app: echofeed-db
+            template:
+              metadata:
+                labels:
+                  app: echofeed-db
+              spec:
+                automountServiceAccountToken: false
+                enableServiceLinks: false
+                securityContext:
+                  runAsNonRoot: true
+                  runAsUser: 10001
+                  runAsGroup: 10001
+                  fsGroup: 10001
+                  seccompProfile:
+                    type: RuntimeDefault
+                containers:
+                  - name: db
+                    image: "{{ images['echofeed-db'] }}"
+                    imagePullPolicy: Always
+                    env:
+                      - name: POSTGRES_DB
+                        value: postgres
+                      - name: POSTGRES_USER
+                        value: echofeed
+                      - name: POSTGRES_PASSWORD
+                        value: "10c0ea7e4fda4e8ec3a4b4f213a80a53"
+                      - name: PGDATA
+                        value: /var/lib/postgresql/data/pgdata
+                    ports:
+                      - containerPort: 5432
+                        protocol: TCP
+                    resources:
+                      requests:
+                        cpu: 50m
+                        memory: 64Mi
+                      limits:
+                        cpu: 500m
+                        memory: 256Mi
+                    readinessProbe:
+                      exec:
+                        command: ["pg_isready", "-U", "echofeed", "-d", "postgres", "-h", "127.0.0.1"]
+                      initialDelaySeconds: 5
+                      periodSeconds: 5
+                      timeoutSeconds: 3
+                    securityContext:
+                      runAsNonRoot: true
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                        drop: ["ALL"]
+                    volumeMounts:
+                      - name: dbdata
+                        mountPath: /var/lib/postgresql/data
+                      - name: run
+                        mountPath: /var/run/postgresql
+                      - name: tmp
+                        mountPath: /tmp
+                volumes:
+                  - name: dbdata
+                    emptyDir:
+                      sizeLimit: 2Gi
+                  - name: run
+                    emptyDir:
+                      sizeLimit: 16Mi
+                  - name: tmp
+                    emptyDir:
+                      sizeLimit: 32Mi
+
+        - apiVersion: v1
+          kind: Service
+          metadata:
+            name: echofeed-db
+            namespace: shared-challenges
+          spec:
+            selector:
+              app: echofeed-db
+            ports:
+              - port: 5432
+                targetPort: 5432
+                protocol: TCP
+
+        - apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: echofeed
+            namespace: shared-challenges
+          spec:
+            replicas: 1
+            strategy:
+              type: Recreate
+            selector:
+              matchLabels:
+                app: echofeed
+            template:
+              metadata:
+                labels:
+                  app: echofeed
+              spec:
+                automountServiceAccountToken: false
+                enableServiceLinks: false
+                securityContext:
+                  runAsNonRoot: true
+                  runAsUser: 10001
+                  runAsGroup: 10001
+                  fsGroup: 10001
+                  seccompProfile:
+                    type: RuntimeDefault
+                initContainers:
+                  - name: wait-for-db
+                    image: "{{ images['echofeed-db'] }}"
+                    imagePullPolicy: Always
+                    command:
+                      - sh
+                      - -c
+                      - until pg_isready -h echofeed-db -p 5432 -U echofeed -d postgres; do sleep 2; done
+                    resources:
+                      requests:
+                        cpu: 10m
+                        memory: 16Mi
+                      limits:
+                        cpu: 100m
+                        memory: 64Mi
+                    securityContext:
+                      runAsNonRoot: true
+                      runAsUser: 10001
+                      runAsGroup: 10001
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                        drop: ["ALL"]
+                containers:
+                  - name: app
+                    image: "{{ images['echofeed'] }}"
+                    imagePullPolicy: Always
+                    env:
+                      - name: PLATFORM_MODE
+                        value: rctf2
+                      - name: PORT
+                        value: "8080"
+                      - name: DATABASE_URL
+                        value: "postgres://echofeed:10c0ea7e4fda4e8ec3a4b4f213a80a53@echofeed-db:5432/postgres?sslmode=disable"
+                      - name: FLAG
+                        value: "Alphactf{good_job_Android_go_brrrrr}"
+                      - name: JWT_SECRET
+                        value: "d4e3f890caeb1b9302ba0d95b7057369781a2513817e73cdf2e4840e604cdef6"
+                      - name: ROLE_SECRET
+                        value: "ebc90d8f62f6211f72fa87ec9117a7f0ae584684908f9ee26cda2730c20bd6e7"
+                      - name: LEGACY_ROOT_SECRET
+                        value: "c34bb39061b67939fcd7f45e41f5f74181c1dbda62f59c9787911ecbcd294a34"
+                      - name: RCTF_BASE_URL
+                        value: "https://ctf.alphabit.club"
+                      - name: RCTF_VERIFY_PATH
+                        value: /api/v2/auth/verify
+                      - name: RCTF_PROFILE_PATH
+                        value: /api/v2/users/me
+                    ports:
+                      - containerPort: 8080
+                        protocol: TCP
+                    resources:
+                      requests:
+                        cpu: 100m
+                        memory: 128Mi
+                      limits:
+                        cpu: "1"
+                        memory: 512Mi
+                    readinessProbe:
+                      httpGet:
+                        path: /healthz
+                        port: 8080
+                      initialDelaySeconds: 3
+                      periodSeconds: 5
+                      timeoutSeconds: 3
+                    securityContext:
+                      runAsNonRoot: true
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                        drop: ["ALL"]
+                    volumeMounts:
+                      - name: tmp
+                        mountPath: /tmp
+                volumes:
+                  - name: tmp
+                    emptyDir:
+                      sizeLimit: 128Mi
+
+        - apiVersion: v1
+          kind: Service
+          metadata:
+            name: echofeed
+            namespace: shared-challenges
+          spec:
+            selector:
+              app: echofeed
+            ports:
+              - port: 8080
+                targetPort: 8080
+                protocol: TCP
+
+        - apiVersion: traefik.io/v1alpha1
+          kind: IngressRoute
+          metadata:
+            name: echofeed
+            namespace: shared-challenges
+          spec:
+            entryPoints:
+              - websecure
+            routes:
+              - match: "Host(`reverse-echofeed.challs.alphabit.club`)"
+                kind: Rule
+                services:
+                  - name: echofeed
+                    port: 8080
+            tls: {}
+
+        - apiVersion: networking.k8s.io/v1
+          kind: NetworkPolicy
+          metadata:
+            name: echofeed-db-ingress
+            namespace: shared-challenges
+          spec:
+            podSelector:
+              matchLabels:
+                app: echofeed-db
+            policyTypes: ["Ingress"]
+            ingress:
+              - from:
+                  - podSelector:
+                      matchLabels:
+                        app: echofeed
+                ports:
+                  - protocol: TCP
+                    port: 5432
+
+        - apiVersion: networking.k8s.io/v1
+          kind: NetworkPolicy
+          metadata:
+            name: echofeed-egress
+            namespace: shared-challenges
+          spec:
+            podSelector:
+              matchLabels:
+                app: echofeed
+            policyTypes: ["Egress"]
+            egress:
+              - to:
+                  - namespaceSelector:
+                      matchLabels:
+                        kubernetes.io/metadata.name: kube-system
+                ports:
+                  - protocol: UDP
+                    port: 53
+                  - protocol: TCP
+                    port: 53
+              - to:
+                  - podSelector:
+                      matchLabels:
+                        app: echofeed-db
+                ports:
+                  - protocol: TCP
+                    port: 5432
+              - to:
+                  - ipBlock:
+                      cidr: 0.0.0.0/0
+                ports:
+                  - protocol: TCP
+                    port: 443
