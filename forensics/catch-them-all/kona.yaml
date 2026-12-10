@@ -3,13 +3,9 @@ challenges:
     name: Catch Them All
     author: graychi
     description: |-
-      A water treatment plant reported its chlorine dosing going wild for no reason.
-      The operators swear they didn't touch anything. We pulled a capture from the
-      control network switch.
+      Ot security bla bla, my favourite pokemon is Mewtwo!
 
-      Find out what happened, and what the intruder left behind in the PLC.
-
-      Download (plc_capture.pcap):
+      Download ():
       https://mega.nz/file/cQsiCAxK#YyVblg1Vx-eLF8qp2ShbXLDTb9RTjYCKFPQb0yc0Fvs
 
       Flag format: Alphactf{...}
