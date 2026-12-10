@@ -9,5 +9,5 @@ description: |-
   > [!CONNECTION]
   > connect 213.199.50.44:27015
 flag_file: flag.txt
-hidden: true
+hidden: false
 tags: [medium]

@@ -4,7 +4,7 @@ challenges:
   name: I like curves
   author: derrm
   description: lets see how much
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt

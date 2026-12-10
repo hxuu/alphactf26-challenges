@@ -12,7 +12,7 @@ challenges:
     > The instance panel gives the host and port. The endpoint speaks TLS, so
     > connect with a TLS client such as `ncat --ssl HOST PORT`. The local replica
     > is plain TCP.
-  hidden: true
+  hidden: false
   flags:
     rctf: Alphactf{so_thats_why_windows_loves_tpm_so_much}
   scoring:

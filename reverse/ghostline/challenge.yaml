@@ -7,7 +7,7 @@ description: |-
   > [!CONNECTION]
   > `./ghostline`
 flag_file: flag.txt
-hidden: true
+hidden: false
 tags: [easy]
 precompressed:
   - dist/ghostline-terminal-linux.zip

@@ -8,7 +8,7 @@ description: |-
 
   Flag format: `Alphactf{...}`
 flag: Alphactf{J0hn50n_Huang_W1sp3r_W1th_C1rcl3d_D1g1ts}
-hidden: true
+hidden: false
 egress: true
 points: {initial: 500, minimum: 100}
 tags: [web, medium]

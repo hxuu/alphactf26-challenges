@@ -4,7 +4,7 @@ challenges:
   name: La Casa de Cifrado
   author: b4k1r0u
   description: the professor 9ari danya mchi la fac , solve all missions to get the flag -_-
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt

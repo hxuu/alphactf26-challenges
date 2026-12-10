@@ -4,7 +4,7 @@ challenges:
   name: alla hassiba
   author: N0V4
   description: alla hassiba bassita
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt

@@ -5,8 +5,7 @@ challenges:
     description: |
       Cite 6 Resto is serving flags today can you get them ?
 
-    hidden: true
-
+    hidden: false
     flags:
       rctf: Alphactf{i_thought_cite_6_resto_is_unhackable_but_apparently_you_are_a_rael_hacker}
 

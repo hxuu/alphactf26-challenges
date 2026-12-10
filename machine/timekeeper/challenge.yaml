@@ -11,6 +11,6 @@ description: |-
 
   The box resets itself periodically. If you hit an infrastructure problem (not the challenge), open a ticket.
 flag_file: flag.txt
-hidden: true
+hidden: false
 points: {initial: 750, minimum: 200}
 tags: [hard, Active-Directory]

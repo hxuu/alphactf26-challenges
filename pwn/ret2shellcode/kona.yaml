@@ -4,7 +4,7 @@ challenges:
   name: bofmystery
   author: nothoudaifa
   description: pwn sanity check
-  hidden: true
+  hidden: false
   flags:
     rctf: Alphactf{ggs_you_did_well_onto_the_next_one_klh231j2k34h}
   scoring:

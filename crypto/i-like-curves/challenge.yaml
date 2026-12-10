@@ -3,7 +3,7 @@ name: I like curves
 author: derrm
 description: lets see how much
 flag_file: flag.txt
-hidden: true
+hidden: false
 points: {initial: 500, minimum: 100}
 tags: [medium]
 attachments:
