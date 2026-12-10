@@ -1,9 +1,8 @@
 #!/bin/sh
 # Per-connection wrapper.
-# Each team gets its own instance (instanced-pwn), so a payload can only
-# affect its own team. The root filesystem is read-only and only /tmp is
-# writable, so each connection gets a private copy of the flag in its own
-# directory.
+# The root filesystem is read-only and only /tmp is writable, so each
+# connection gets a private copy of the flag in its own directory: a player
+# with code execution can't delete or edit the flag for other teams.
 ulimit -t 5           # 5s CPU time  -> kills 9**9**9**9 style DoS
 ulimit -v 262144      # 256 MB address space (pod memory limit is 256Mi)
 D="$(mktemp -d /tmp/chouf.XXXXXX)" || exit 1
