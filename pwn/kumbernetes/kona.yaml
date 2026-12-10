@@ -5,8 +5,12 @@ challenges:
     description: |-
       i always spell it wrong
 
-      > [!NOTE]
-      > Download your kubeconfig from the instancer connection info after creating an instance.
+      Download your kubeconfig from the instancer connection info, then:
+
+      ```sh
+      export KUBECONFIG=/path/to/connection.yaml
+      kubectl auth whoami
+      ```
     hidden: true
 
     flags:
