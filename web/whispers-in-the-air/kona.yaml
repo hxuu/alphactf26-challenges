@@ -10,7 +10,7 @@ challenges:
 
 
     Flag format: `Alphactf{...}`'
-  hidden: true
+  hidden: false
   flags:
     rctf: Alphactf{J0hn50n_Huang_W1sp3r_W1th_C1rcl3d_D1g1ts}
   scoring:

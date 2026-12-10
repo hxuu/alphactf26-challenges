@@ -10,7 +10,7 @@ challenges:
 
 
     Flag format: `Alphactf{...}`'
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt

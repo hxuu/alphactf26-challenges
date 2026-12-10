@@ -11,7 +11,7 @@ challenges:
     > [!CONNECTION]
 
     > nc app.alpha.openscaler.net 9384'
-  hidden: true
+  hidden: false
   flags:
     rctf: Alphactf{karim_wel_jma3a_y3rfoch_difference_between_node_w_leaf_kkkkkkk}
   scoring:

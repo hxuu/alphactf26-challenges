@@ -17,7 +17,7 @@ challenges:
 
 
     The box resets itself periodically. If you hit an infrastructure problem (not the challenge), open a ticket.'
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt

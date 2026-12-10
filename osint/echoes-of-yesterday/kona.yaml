@@ -18,7 +18,7 @@ challenges:
 
     Use the location code in uppercase, the date as `YYYYMMDD`, and the replacement title in lowercase with underscores instead
     of spaces.'
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt

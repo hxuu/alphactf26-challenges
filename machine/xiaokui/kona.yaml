@@ -3,7 +3,7 @@ challenges:
   name: Xiaokui
   author: kanyo
   description: Do you know where this is running?
-  hidden: true
+  hidden: false
   flags:
     rctf: Alphactf{you_h4ve_become_7he_4s7ron4u7e}
   scoring:

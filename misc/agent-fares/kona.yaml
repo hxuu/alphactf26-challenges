@@ -20,7 +20,7 @@ challenges:
     Your goal? Get the flag, which is Fares''s password.
 
     '
-  hidden: true
+  hidden: false
   flags:
     rctf: Alphactf{fares_should_do_the_work_instead_of_giving_it_to_agents}
   scoring:

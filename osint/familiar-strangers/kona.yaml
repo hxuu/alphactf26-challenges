@@ -17,7 +17,7 @@ challenges:
 
 
     For `YYYYMMDD`, use the publication date shown on the creator’s original video showcase.'
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt

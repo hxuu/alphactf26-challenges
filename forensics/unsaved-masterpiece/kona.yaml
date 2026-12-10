@@ -9,8 +9,7 @@ challenges:
       https://mega.nz/file/JYlyEIAI#vUaBdGpXUHofr-8Dntzauil2Gx3Hacxiw_yF6CLUk_g
 
       Flag format: Alphactf{...}
-    hidden: true
-
+    hidden: false
     flags:
       rctf: "Alphactf{brr_whoosh_badum}"
 

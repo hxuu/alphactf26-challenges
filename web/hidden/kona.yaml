@@ -9,8 +9,7 @@ challenges:
 
       > [!NOTE]
       > The Notes App is a raw TLS stream that carries ordinary HTTP requests. Open `https://<instance host>:9305/` in a browser, or use the host from the instance panel with port 9305. Keep the port in the URL.
-    hidden: true
-
+    hidden: false
     flags:
       rctf: Alphactf{LFI_to_RFI_like_a_real_hacker!!!!!!!!!!}
 

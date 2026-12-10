@@ -7,7 +7,7 @@ description: |-
   > [!CONNECTION]
   > nc app.alpha.openscaler.net 9384
 flag: "Alphactf{karim_wel_jma3a_y3rfoch_difference_between_node_w_leaf_kkkkkkk}"
-hidden: true
+hidden: false
 tags:
   - blockchain
   - crypto

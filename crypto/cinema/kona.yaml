@@ -4,7 +4,7 @@ challenges:
   name: cinema
   author: b4k1r0u
   description: dkhol chof reel 3alami li darou president bniiibn raouf
-  hidden: true
+  hidden: false
   flags:
     rctf:
       file: flag.txt
