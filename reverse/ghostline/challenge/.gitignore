@@ -1,0 +1,5 @@
+/build/
+/dist/
+/terminal/game/.godot/
+/terminal/game/bin/libmeridian.so
+__pycache__/

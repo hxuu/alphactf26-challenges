@@ -1,0 +1,13 @@
+type: attachments
+name: Ghostline
+author: 4ym3nn
+description: |-
+  Drive from Lantern Square to the ferry terminal at Port Meridian.
+
+  > [!CONNECTION]
+  > `./ghostline`
+flag_file: flag.txt
+hidden: true
+tags: [easy]
+precompressed:
+  - dist/ghostline-terminal-linux.zip
