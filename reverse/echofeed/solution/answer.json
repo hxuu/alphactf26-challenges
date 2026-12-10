@@ -8,5 +8,10 @@
   "legacyTable": "legacy_migration_records",
   "envelopeColumn": "envelope_b64",
   "endpoint": "https://reverse-echofeed.challs.alphabit.club:9092",
-  "apkSha256": "045057ef6c9dca05ae5354841970734335a23427a96b637e27b47c044ff96602"
+  "apkSha256": "04a6139e657fcb1618f7a56e9025c4fe69ce8c80b1ea0f0261498fae6c77143f",
+  "envelopeCipher": "AES-256-GCM",
+  "keyBytes": 32,
+  "nonceBytes": 12,
+  "tagBytes": 16,
+  "proof": "recovery_seed_lowercase_hex"
 }

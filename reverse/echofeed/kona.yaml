@@ -14,7 +14,7 @@ challenges:
       minimumValue: 100
 
     tags:
-      - hard
+      - medium
       - rev
       - android
 

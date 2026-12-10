@@ -1,13 +1,3 @@
-use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use base64::Engine;
-use hmac::{Hmac, Mac};
-use sha2::Sha256;
-
-type HmacSha256 = Hmac<Sha256>;
-
-const HKDF_SALT: &[u8] = b"EchoFeed/legacy-migration/v1";
-const HKDF_INFO: &[u8] = b"recovery-envelope";
-
 // Deliberately recoverable client-side root material. This is a CTF artifact,
 // not a production secret. The backend uses the same value from its private env.
 static ROOT_SECRET: [u8; 32] = [
@@ -15,94 +5,24 @@ static ROOT_SECRET: [u8; 32] = [
     0x81, 0xc1, 0xdb, 0xda, 0x62, 0xf5, 0x9c, 0x97, 0x87, 0x91, 0x1e, 0xcb, 0xcd, 0x29, 0x4a, 0x34,
 ];
 
-// Keep the format clues visible for static analysis.
+// Keep the simplified format clues visible for static analysis.
 #[used]
 static ENVELOPE_MAGIC: [u8; 4] = *b"EMB1";
 #[used]
-static ENVELOPE_AAD: [u8; 27] = *b"echofeed:legacy-envelope:v1";
-#[used]
-static PROOF_PREFIX: &[u8] = b"echofeed-recovery-v1";
-
-fn hkdf_sha256(ikm: &[u8], salt: &[u8], info: &[u8], length: usize) -> Vec<u8> {
-    let mut extract = HmacSha256::new_from_slice(salt).expect("hmac key");
-    extract.update(ikm);
-    let prk = extract.finalize().into_bytes();
-    let mut output = Vec::with_capacity(length);
-    let mut previous: Vec<u8> = Vec::new();
-    let mut counter: u8 = 1;
-    while output.len() < length {
-        let mut expand = HmacSha256::new_from_slice(&prk).expect("hmac key");
-        expand.update(&previous);
-        expand.update(info);
-        expand.update(&[counter]);
-        previous = expand.finalize().into_bytes().to_vec();
-        output.extend_from_slice(&previous);
-        counter = counter.wrapping_add(1);
-    }
-    output.truncate(length);
-    output
-}
+static ENVELOPE_CIPHER: &[u8] = b"AES-256-GCM";
 
 pub fn derive_envelope_key() -> [u8; 32] {
-    let key = hkdf_sha256(&ROOT_SECRET, HKDF_SALT, HKDF_INFO, 32);
-    let mut out = [0u8; 32];
-    out.copy_from_slice(&key);
-    out
+    ROOT_SECRET
 }
 
-pub fn make_recovery_proof(seed: &[u8], account_uuid: &str, utc_day: &str) -> Option<String> {
-    if seed.len() != 32 || !valid_uuid(account_uuid) || !valid_day(utc_day) {
+// The simplified recovery proof is the recovery seed itself, encoded as
+// lowercase hex. The UUID and date are accepted for API compatibility but are
+// not part of the proof.
+pub fn make_recovery_proof(seed: &[u8], _account_uuid: &str, _utc_day: &str) -> Option<String> {
+    if seed.len() != 32 {
         return None;
     }
-    let mut mac = HmacSha256::new_from_slice(seed).ok()?;
-    mac.update(PROOF_PREFIX);
-    mac.update(b"\n");
-    mac.update(account_uuid.as_bytes());
-    mac.update(b"\n");
-    mac.update(utc_day.as_bytes());
-    Some(URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes()))
-}
-
-fn valid_uuid(value: &str) -> bool {
-    if value.len() != 36 {
-        return false;
-    }
-    for (index, byte) in value.bytes().enumerate() {
-        match index {
-            8 | 13 | 18 | 23 => {
-                if byte != b'-' {
-                    return false;
-                }
-            }
-            _ => {
-                if !(byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)) {
-                    return false;
-                }
-            }
-        }
-    }
-    true
-}
-
-fn valid_day(value: &str) -> bool {
-    if value.len() != 10 {
-        return false;
-    }
-    for (index, byte) in value.bytes().enumerate() {
-        match index {
-            4 | 7 => {
-                if byte != b'-' {
-                    return false;
-                }
-            }
-            _ => {
-                if !byte.is_ascii_digit() {
-                    return false;
-                }
-            }
-        }
-    }
-    true
+    Some(seed.iter().map(|byte| format!("{byte:02x}")).collect())
 }
 
 #[cfg(test)]
@@ -110,27 +30,28 @@ mod tests {
     use super::*;
 
     #[test]
-    fn envelope_key_vector() {
+    fn envelope_key_is_root_secret() {
         assert_eq!(
             hex(&derive_envelope_key()),
-            "cdc7981a8670975510c8eb150ec49f84aa9691f4f91c834aa10231e4c28bd860"
+            "c34bb39061b67939fcd7f45e41f5f74181c1dbda62f59c9787911ecbcd294a34"
         );
     }
 
     #[test]
-    fn proof_vector() {
+    fn recovery_proof_is_seed_hex() {
         let seed: Vec<u8> = (0..32).collect();
         let proof = make_recovery_proof(&seed, "12345678-1234-4234-8234-123456789abc", "2026-12-10")
             .expect("proof");
-        assert_eq!(proof, "aDaKWVkhmXLFbjOwN6-KAHXaybw38Lf8XKpPnVyvIqk");
+        assert_eq!(
+            proof,
+            "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        );
     }
 
     #[test]
-    fn malformed_inputs_are_rejected() {
-        let seed: Vec<u8> = (0..32).collect();
-        assert!(make_recovery_proof(&seed, "12345678-1234-4234-8234-123456789ABC", "2026-12-10").is_none());
-        assert!(make_recovery_proof(&seed, "12345678-1234-4234-8234-123456789abc", "2026-2-10").is_none());
-        assert!(make_recovery_proof(&seed[..31], "12345678-1234-4234-8234-123456789abc", "2026-12-10").is_none());
+    fn malformed_seed_is_rejected() {
+        let seed: Vec<u8> = (0..31).collect();
+        assert!(make_recovery_proof(&seed, "12345678-1234-4234-8234-123456789abc", "2026-12-10").is_none());
     }
 
     fn hex(value: &[u8]) -> String {

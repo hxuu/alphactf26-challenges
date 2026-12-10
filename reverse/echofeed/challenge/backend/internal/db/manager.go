@@ -35,7 +35,6 @@ type Team struct {
 	Name   string
 	DBName string
 	App    *pgxpool.Pool
-	Legacy *pgxpool.Pool
 }
 
 func New(ctx context.Context, adminDSN string, roleSecret, rootSecret []byte, flag string) (*Manager, error) {
@@ -74,7 +73,6 @@ func (m *Manager) Close() {
 	defer m.mu.Unlock()
 	for _, team := range m.teams {
 		team.App.Close()
-		team.Legacy.Close()
 	}
 	m.admin.Close()
 }
@@ -95,19 +93,14 @@ func (m *Manager) Team(ctx context.Context, teamID, teamName string) (*Team, err
 
 func (m *Manager) provision(ctx context.Context, teamID, teamName string) (*Team, error) {
 	token := teamToken(teamID)
-	dbName := "ef_" + token
-	appRole := "ef_app_" + token
-	legacyRole := "ef_leg_" + token
+	dbName := "ef2_" + token
+	appRole := "ef2_app_" + token
 	appPassword := m.derivedPassword("app:" + teamID)
-	legacyPassword := m.derivedPassword("legacy:" + teamID)
 
 	if err := m.ensureDatabase(ctx, dbName); err != nil {
 		return nil, err
 	}
 	if err := m.ensureRole(ctx, appRole, appPassword); err != nil {
-		return nil, err
-	}
-	if err := m.ensureRole(ctx, legacyRole, legacyPassword); err != nil {
 		return nil, err
 	}
 
@@ -121,7 +114,7 @@ func (m *Manager) provision(ctx context.Context, teamID, teamName string) (*Team
 	if err := execScript(ctx, teamAdmin, schemaSQL); err != nil {
 		return nil, fmt.Errorf("apply schema: %w", err)
 	}
-	if err := applyGrants(ctx, teamAdmin, dbName, appRole, legacyRole); err != nil {
+	if err := applyGrants(ctx, teamAdmin, dbName, appRole); err != nil {
 		return nil, fmt.Errorf("grants: %w", err)
 	}
 	if err := seedTeam(ctx, teamAdmin, teamID, m.rootSecret, m.flag); err != nil {
@@ -132,12 +125,7 @@ func (m *Manager) provision(ctx context.Context, teamID, teamName string) (*Team
 	if err != nil {
 		return nil, fmt.Errorf("app pool: %w", err)
 	}
-	legacyPool, err := pgxpool.New(ctx, dsnWithCredentials(m.adminDSN, dbName, legacyRole, legacyPassword))
-	if err != nil {
-		appPool.Close()
-		return nil, fmt.Errorf("legacy pool: %w", err)
-	}
-	return &Team{ID: teamID, Name: teamName, DBName: dbName, App: appPool, Legacy: legacyPool}, nil
+	return &Team{ID: teamID, Name: teamName, DBName: dbName, App: appPool}, nil
 }
 
 func (m *Manager) ensureDatabase(ctx context.Context, name string) error {
@@ -169,17 +157,14 @@ func (m *Manager) ensureRole(ctx context.Context, name, password string) error {
 	return err
 }
 
-func applyGrants(ctx context.Context, pool *pgxpool.Pool, dbName, appRole, legacyRole string) error {
+func applyGrants(ctx context.Context, pool *pgxpool.Pool, dbName, appRole string) error {
 	app := pgx.Identifier{appRole}.Sanitize()
-	legacy := pgx.Identifier{legacyRole}.Sanitize()
 	db := pgx.Identifier{dbName}.Sanitize()
 	statements := []string{
-		fmt.Sprintf(`GRANT CONNECT ON DATABASE %s TO %s, %s`, db, app, legacy),
-		fmt.Sprintf(`GRANT USAGE ON SCHEMA public TO %s, %s`, app, legacy),
+		fmt.Sprintf(`GRANT CONNECT ON DATABASE %s TO %s`, db, app),
+		fmt.Sprintf(`GRANT USAGE ON SCHEMA public TO %s`, app),
 		fmt.Sprintf(`GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO %s`, app),
 		fmt.Sprintf(`GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO %s`, app),
-		fmt.Sprintf(`REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM %s`, legacy),
-		fmt.Sprintf(`GRANT SELECT ON legacy_migration_records TO %s`, legacy),
 	}
 	for _, statement := range statements {
 		if _, err := pool.Exec(ctx, statement); err != nil {
