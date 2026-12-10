@@ -2,7 +2,7 @@ type: attachments
 name: karim
 author: koyphshi
 description: |-
-  karim and his friends learned about merkle trees and was amazed by how simple and useful they are, after reading about ethereum world state they thought about that they could make a private version for it by storing the tree offchain, nothing should go wrong right ? after all every leaf is protected with salting
+  karim and his friends learned about merkle trees and was amazed by how simple and useful they are, after reading about ethereum world state they thought that they could make a private version for it by storing the tree offchain, nothing should go wrong right ? after all every leaf is protected with salting
 
   > [!CONNECTION]
   > nc app.alpha.openscaler.net 9384
