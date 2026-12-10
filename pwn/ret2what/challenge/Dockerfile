@@ -1,6 +1,6 @@
 FROM ubuntu:24.04
 RUN apt-get update \
- && apt-get install -y --no-install-recommends openssh-server \
+ && apt-get install -y --no-install-recommends openssh-server python3 python3-pwntools \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd -g 10001 ctf \
  && useradd -u 10001 -g 10001 -m -s /bin/bash ctf \
