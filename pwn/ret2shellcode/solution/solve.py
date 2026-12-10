@@ -28,7 +28,7 @@ def connect(args):
     if args and args[0] == '--local':
         port = int(args[1]) if len(args) > 1 else 1337
         return remote('127.0.0.1', port)
-    return process(['ncat', '--ssl', args[0], '9305'])
+    return remote(args[0], '9305', ssl=True)
 
 
 def main():

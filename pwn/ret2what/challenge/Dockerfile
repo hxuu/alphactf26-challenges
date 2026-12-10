@@ -4,6 +4,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd -g 10001 ctf \
  && useradd -u 10001 -g 10001 -m -s /bin/bash ctf \
+ && usermod -p '*' ctf \
  && groupadd -g 10002 flaguser \
  && useradd -u 10002 -g 10002 -m -d /home/flaguser -s /usr/sbin/nologin flaguser \
  && mkdir -p /home/ctf/.ssh /run/sshd \
