@@ -1,0 +1,12 @@
+type: attachments
+name: noobvsprovshacker
+author: nothoudaifa
+description: |-
+  show off your redstone skills
+
+  > [!NOTE]
+  > This challenge runs on Minecraft 26.3.
+flag: Alphactf{0010100110011101}
+hidden: true
+precompressed:
+  - dist/The-Challenge.zip
