@@ -1,0 +1,14 @@
+{
+  "package": "club.alphactf.vault",
+  "runtimeFormatId": "VLT-RT-1",
+  "buildTag": "sv-2026.1",
+  "correctIndex": 67,
+  "normalWrongIndex": 31,
+  "flagLength": 56,
+  "flagSha256": "bdd97b4b36196426984d4a22d0abae59a2cfbaa55854c6179f2d97556941ec37",
+  "recordSha256": "e5dd0cc5219bab6a6a81ab2e79ef571843bd67ab7f031969e3b0bc907cfdd1d6",
+  "envelopeSha256": "02db5093784d1c741190727eab99595430f1317148637297cedd498f493579f6",
+  "envelopeBytes": 177,
+  "saltHex": "60014d9c43afba652425db3cc72b6977",
+  "ivHex": "6ef26294b705cf9e08a98e1b3830a928"
+}
