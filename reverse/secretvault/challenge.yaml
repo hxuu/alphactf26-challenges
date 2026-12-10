@@ -1,0 +1,13 @@
+type: attachments
+name: Secretvault
+author: redha
+description: |-
+  A minimal Android vault holds one encrypted secret. The normal unlock path fails.
+
+  Install the APK in a rooted Android emulator. Inspect the DEX, then use runtime instrumentation to find the decoder that returns a valid vault record.
+flag_file: flag.txt
+hidden: true
+points: {initial: 500, minimum: 100}
+tags: [android, reversing, frida]
+attachments:
+  - dist/secretvault.apk
