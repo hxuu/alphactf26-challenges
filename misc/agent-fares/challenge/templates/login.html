@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ 'Create account' if mode == 'register' else 'Sign in' }} - Agent V Mail</title>
+    <title>{{ 'Create account' if mode == 'register' else 'Sign in' }} - Agent Fares Mail</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
@@ -55,7 +55,7 @@
     <div class="wrap">
         <div class="card">
             <h1>{{ 'Create account' if mode == 'register' else 'Sign in' }}</h1>
-            <p class="sub">{{ 'Create an account to use Agent V and save your own Groq API key.' if mode == 'register' else 'Sign in to access Agent V and your saved Groq API key.' }}</p>
+            <p class="sub">{{ 'Create an account to use Agent Fares and save your own Groq API key.' if mode == 'register' else 'Sign in to access Agent Fares and your saved Groq API key.' }}</p>
 
             {% if error %}
             <div class="error">{{ error }}</div>

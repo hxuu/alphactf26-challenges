@@ -1,10 +1,10 @@
 services:
-  agent-v:
+  agent-fares:
     build: ./challenge
     ports:
       - "1337:1337"
     environment:
-      - FLAG=Alphactf{agent_v_should_do_the_work_instead_of_giving_it_to_agents}
+      - FLAG=Alphactf{fares_should_do_the_work_instead_of_giving_it_to_agents}
       - FLASK_SECRET_KEY=dev-secret-change-me
       - HOME=/tmp
       - DB_PATH=/tmp/app.db

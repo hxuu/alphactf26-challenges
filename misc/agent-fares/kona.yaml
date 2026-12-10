@@ -3,34 +3,37 @@ challenges:
 - category: misc
   name: agent-fares
   author: F0DH1L
-  description: 'A top-tier AI company uses an internal AI agent to screen collaboration requests and decide which ones are
-    worth pursuing.
+  description: 'Your target, Fares, is an AI engineer at a top-tier AI company. His boss has such faith in him that he''s
+    been tasked with screening collaboration requests to determine if they''re worth pursuing.
 
 
     However, there''s a twist:
 
-    - The same password is reused everywhere and never changed.
 
-    - Every task was automated with AI, including collaboration request reviews.
+    - Fares is infamously lazy, always procrastinating on his duties.
+
+    - Fares reuses the same password for everything, he''s never bothered to change it.
+
+    - Fares is an AI genius, he is really good with AI that he automated every task, including the collaboration request reviews.
 
 
-    Your goal? Get the flag (the password).
+    Your goal? Get the flag, which is Fares''s password.
 
     '
   hidden: true
   flags:
-    rctf: Alphactf{agent_v_should_do_the_work_instead_of_giving_it_to_agents}
+    rctf: Alphactf{fares_should_do_the_work_instead_of_giving_it_to_agents}
   scoring:
     initialValue: 500
     minimumValue: 100
   endpoints:
   - type: https
-    endpoint: misc-agent-v.challs.alphabit.club
+    endpoint: misc-agent-fares.challs.alphabit.club
     port: 9092
 deployment:
   images:
   - path: challenge
-    name: misc-agent-v
+    name: misc-agent-fares
     tag: latest
     registryName: challenges
     platform: linux/amd64
@@ -42,30 +45,30 @@ deployment:
     - apiVersion: apps/v1
       kind: Deployment
       metadata:
-        name: misc-agent-v
+        name: misc-agent-fares
         namespace: shared-challenges
       spec:
         replicas: 1
         selector:
           matchLabels:
-            app: misc-agent-v
+            app: misc-agent-fares
         template:
           metadata:
             labels:
-              app: misc-agent-v
+              app: misc-agent-fares
           spec:
             automountServiceAccountToken: false
             enableServiceLinks: false
             containers:
             - name: app
-              image: '{{ images[''misc-agent-v''] }}'
+              image: '{{ images[''misc-agent-fares''] }}'
               imagePullPolicy: Always
               ports:
               - containerPort: 1337
                 protocol: TCP
               env:
               - name: FLAG
-                value: Alphactf{agent_v_should_do_the_work_instead_of_giving_it_to_agents}
+                value: Alphactf{fares_should_do_the_work_instead_of_giving_it_to_agents}
               - name: PORT
                 value: '1337'
               resources:
@@ -101,12 +104,12 @@ deployment:
     - apiVersion: v1
       kind: Service
       metadata:
-        name: misc-agent-v
+        name: misc-agent-fares
         namespace: shared-challenges
       spec:
         type: ClusterIP
         selector:
-          app: misc-agent-v
+          app: misc-agent-fares
         ports:
         - port: 1337
           targetPort: 1337
@@ -114,27 +117,27 @@ deployment:
     - apiVersion: traefik.io/v1alpha1
       kind: IngressRoute
       metadata:
-        name: misc-agent-v
+        name: misc-agent-fares
         namespace: shared-challenges
       spec:
         entryPoints:
         - websecure
         routes:
-        - match: Host(`misc-agent-v.challs.alphabit.club`)
+        - match: Host(`misc-agent-fares.challs.alphabit.club`)
           kind: Rule
           services:
-          - name: misc-agent-v
+          - name: misc-agent-fares
             port: 1337
         tls: {}
     - apiVersion: networking.k8s.io/v1
       kind: NetworkPolicy
       metadata:
-        name: misc-agent-v-allow-egress
+        name: misc-agent-fares-allow-egress
         namespace: shared-challenges
       spec:
         podSelector:
           matchLabels:
-            app: misc-agent-v
+            app: misc-agent-fares
         policyTypes:
         - Egress
         egress:

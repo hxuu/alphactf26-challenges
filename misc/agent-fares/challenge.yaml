@@ -1,0 +1,19 @@
+type: shared-web
+name: agent-fares
+author: F0DH1L
+description: |
+  Your target, Fares, is an AI engineer at a top-tier AI company. His boss has such faith in him that he's been tasked with screening collaboration requests to determine if they're worth pursuing.
+
+  However, there's a twist:
+
+  - Fares is infamously lazy, always procrastinating on his duties.
+  - Fares reuses the same password for everything, he's never bothered to change it.
+  - Fares is an AI genius, he is really good with AI that he automated every task, including the collaboration request reviews.
+
+  Your goal? Get the flag, which is Fares's password.
+flag: Alphactf{fares_should_do_the_work_instead_of_giving_it_to_agents}
+hidden: true
+profile: large
+port: 1337
+egress: true
+read_only_root_filesystem: false
