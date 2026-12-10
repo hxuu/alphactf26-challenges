@@ -527,8 +527,8 @@ func (s *Service) ListAdmin(ctx context.Context, f AdminFilter) ([]AdminImage, e
 		img.Exif = ExifShape{Present: exifLat != nil || exifYear != nil, GPSPresent: exifLat != nil && exifLng != nil, Lat: exifLat, Lng: exifLng, Year: exifYear}
 		img.Files = FileURLs{
 			Raw:    "/api/admin/images/" + img.ID + "/file?kind=raw",
-			Thumb:  optionalFile(img.ID, "thumb", thumb),
-			Served: optionalFile(img.ID, "served", served),
+			Thumb:  s.fileURL(img.ID, "thumb", thumb),
+			Served: s.fileURL(img.ID, "served", served),
 		}
 		img.ReviewerIsAuthor = img.VerifiedBy != nil && *img.VerifiedBy == img.Author
 		out = append(out, img)
@@ -536,9 +536,15 @@ func (s *Service) ListAdmin(ctx context.Context, f AdminFilter) ([]AdminImage, e
 	return out, rows.Err()
 }
 
-func optionalFile(id, kind string, path *string) string {
+// fileURL returns the direct bucket URL when the media store has a public
+// base, otherwise the authenticated app endpoint. Raw originals always stay
+// behind the app endpoint.
+func (s *Service) fileURL(id, kind string, path *string) string {
 	if path == nil || *path == "" {
 		return ""
+	}
+	if u := s.Store.PublicURL(*path); u != "" {
+		return u
 	}
 	return "/api/admin/images/" + id + "/file?kind=" + kind
 }
@@ -572,8 +578,8 @@ func (s *Service) getAdminOne(ctx context.Context, id string) (*AdminImage, erro
 	img.Exif = ExifShape{Present: exifLat != nil || exifYear != nil, GPSPresent: exifLat != nil && exifLng != nil, Lat: exifLat, Lng: exifLng, Year: exifYear}
 	img.Files = FileURLs{
 		Raw:    "/api/admin/images/" + img.ID + "/file?kind=raw",
-		Thumb:  optionalFile(img.ID, "thumb", thumb),
-		Served: optionalFile(img.ID, "served", served),
+		Thumb:  s.fileURL(img.ID, "thumb", thumb),
+		Served: s.fileURL(img.ID, "served", served),
 	}
 	img.ReviewerIsAuthor = img.VerifiedBy != nil && *img.VerifiedBy == img.Author
 	return &img, nil

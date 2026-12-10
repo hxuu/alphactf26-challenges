@@ -43,12 +43,13 @@ Do this once before the first session.
 8. Start the session from **Sessions** or **Director**.
 
 > [!WARNING]
-> The shared deployer cannot manage PVCs or StatefulSets (Kubernetes returns
-> 403). The current native config uses bounded `emptyDir` volumes, so a pod
-> recreation resets the pool, sessions and points. The PVC variant is ready in
-> git history (PR #41); enable it only after infrastructure grants
-> `get/create/patch` on `persistentvolumeclaims` in `shared-challenges`, or the
-> apply will fail before the app is updated.
+> Contributed media is stored in the public GCS bucket
+> `time-guesser-challenge` (served and thumb images are public; raw originals
+> use an unguessable UUID but are not access-controlled by the bucket).
+> PostgreSQL is still on `emptyDir`, so a pod recreation resets the photo rows,
+> sessions and points even though the image objects remain in GCS. Do not load
+> the real competition pool until the database is persistent. The private
+> `kona.yaml` embeds the GCS service-account key; rotate it after the event.
 
 ---
 
@@ -324,15 +325,18 @@ returns `206`.
 
 ### Storage warning
 
-The shared deployer service account is currently forbidden from reading or
-creating PVCs and StatefulSets, so `kona.yaml` keeps PostgreSQL data and
-contributed media on bounded `emptyDir` volumes. A pod recreation resets the
-photo pool, sessions and points; do not load the real competition pool until
-infrastructure enables persistent storage. To enable it, grant the
-`konata-deployer` service account `get`, `create` and `patch` on
-`persistentvolumeclaims` in `shared-challenges`, then re-apply the PVC variant
-from PR #41. The private `kona.yaml` contains the database credential,
-organizer tokens, signing secrets and flag; keep it in the private repository.
+Contributed media is stored in `gs://time-guesser-challenge`; the app writes
+through the service-account key embedded in the private `kona.yaml`. Served
+images (`https://storage.googleapis.com/time-guesser-challenge/<id>.jpg`) and
+summary thumbs (`thumb-<id>.jpg`) are public. Raw originals live under
+`raw/<id>.<ext>` and are only protected by their random UUID.
+
+PostgreSQL still uses `emptyDir`, so a pod recreation resets the image rows,
+sessions and points while the GCS objects remain orphaned. The database
+persistence fix is still the PVC variant from PR #41 or an external Postgres.
+Rotate the GCS service-account key after the event; the private `kona.yaml`
+also contains the database credential, organizer tokens, signing secrets and
+flag.
 
 ---
 
