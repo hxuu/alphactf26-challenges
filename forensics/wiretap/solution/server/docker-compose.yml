@@ -1,0 +1,15 @@
+services:
+  de_wiretap:
+    image: alphactf/de_wiretap:latest
+    build: .
+    container_name: de_wiretap
+    restart: unless-stopped
+    ports:
+      - "27015:27015/udp"
+    # Local testing: LAN mode. For the real event use "+sv_lan", "0" (Steam-authenticated players).
+    command: ["+maxplayers", "32", "+map", "de_dust2", "+sv_lan", "1"]
+    read_only: false
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 128

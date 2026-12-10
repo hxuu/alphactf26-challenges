@@ -5,7 +5,7 @@ challenges:
     description: |
       Here is a memory dump, figure out what informations u can grab :)
 
-      Download (2 GB Windows memory dump):
+      Download :
       https://mega.nz/file/JYlyEIAI#vUaBdGpXUHofr-8Dntzauil2Gx3Hacxiw_yF6CLUk_g
 
       Flag format: Alphactf{...}
