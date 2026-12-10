@@ -1,0 +1,23 @@
+challenges:
+  - category: forensics
+    name: Catch Them All
+    author: graychi
+    description: |-
+      A water treatment plant reported its chlorine dosing going wild for no reason.
+      The operators swear they didn't touch anything. We pulled a capture from the
+      control network switch.
+
+      Find out what happened, and what the intruder left behind in the PLC.
+
+      Download (plc_capture.pcap):
+      https://mega.nz/file/cQsiCAxK#YyVblg1Vx-eLF8qp2ShbXLDTb9RTjYCKFPQb0yc0Fvs
+
+      Flag format: Alphactf{...}
+    hidden: true
+
+    flags:
+      rctf: "Alphactf{P0k3mOn_g0tT4_C4tch_Th3m_4ll!!_Wh4t_th3_H3ll_1S_Plc}"
+
+    scoring:
+      initialValue: 500
+      minimumValue: 100
