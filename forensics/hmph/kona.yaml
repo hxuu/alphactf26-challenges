@@ -1,6 +1,6 @@
 challenges:
   - category: forensics
-    name: Phantom Binary
+    name: Hmph
     author: graychi
     description: |
       Our EDR flagged and deleted a suspicious executable from an employee's
@@ -10,7 +10,7 @@ challenges:
 
       Figure out what the thing was, and finish what it started.
 
-      Download (Amcache.hve):
+      Download :
       https://mega.nz/file/xRF13KxC#_sqvXhqukAaC1zI7QxqsGvXDnEhpONSdjiusmIBI_X8
 
       Flag format: Alphactf{...}

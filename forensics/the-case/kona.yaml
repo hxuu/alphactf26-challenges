@@ -7,7 +7,7 @@ challenges:
       suspected of compromise. Reconstruct what the attacker did, then connect to
       the case server and answer the investigator's questions to close it.
 
-      Logs (365 .evtx):
+      Logs:
       https://mega.nz/file/pVMjBQ5S#x4v2r2vnvI_cqjQP8MDkovPPxMIQ1t6o5hL8g6tfdQk
 
       Answer the questions:  nc 5.182.33.151 7777
