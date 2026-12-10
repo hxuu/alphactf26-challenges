@@ -1,0 +1,7 @@
+
+  AlphaCorp internal build agent
+  Authorized use only. Activity is logged.
+
+  Deploy packages with: sudo mirror install <pkg>
+  Package format: /usr/share/doc/mirror/FORMAT.md
+

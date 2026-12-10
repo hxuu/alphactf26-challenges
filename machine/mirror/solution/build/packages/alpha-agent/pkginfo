@@ -1,0 +1,4 @@
+pkgname = alpha-agent
+pkgver = 0.9.3
+pkgdesc = AlphaCorp telemetry agent (configuration only)
+packager = AlphaCorp Release Engineering <releng@alphacorp.internal>
