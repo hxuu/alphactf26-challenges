@@ -1,0 +1,28 @@
+services:
+  db:
+    build: ../db
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: echofeed
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U echofeed -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: ../challenge
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PLATFORM_MODE: local
+      PORT: "8080"
+      DATABASE_URL: postgres://echofeed:${POSTGRES_PASSWORD}@db:5432/postgres?sslmode=disable
+      FLAG: ${FLAG}
+      JWT_SECRET: ${JWT_SECRET}
+      ROLE_SECRET: ${ROLE_SECRET}
+      LEGACY_ROOT_SECRET: ${LEGACY_ROOT_SECRET}
+    ports:
+      - "127.0.0.1:18080:8080"

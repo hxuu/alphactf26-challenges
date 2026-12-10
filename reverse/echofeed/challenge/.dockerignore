@@ -1,0 +1,8 @@
+android
+native
+solution
+dist
+secrets
+.git
+**/build
+**/.gradle

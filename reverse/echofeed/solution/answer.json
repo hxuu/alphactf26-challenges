@@ -1,0 +1,12 @@
+{
+  "package": "com.echofeed",
+  "versionName": "1.0",
+  "flag": "Alphactf{good_job_Android_go_brrrrr}",
+  "flagSha256": "73196759c2ac5513acf1ef8fe64ba965267dbe2da9a81d48f8a75f11d06c7820",
+  "legacyRootSecret": "c34bb39061b67939fcd7f45e41f5f74181c1dbda62f59c9787911ecbcd294a34",
+  "legacyRoute": "/api/legacy/v1/migration/directory",
+  "legacyTable": "legacy_migration_records",
+  "envelopeColumn": "envelope_b64",
+  "endpoint": "https://reverse-echofeed.challs.alphabit.club:9092",
+  "apkSha256": "045057ef6c9dca05ae5354841970734335a23427a96b637e27b47c044ff96602"
+}
