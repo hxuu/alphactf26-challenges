@@ -28,7 +28,7 @@ challenges:
           containerPort: 80
           shouldDisplay: true
           title: "Report Builder"
-        - kind: raw
+        - kind: tcp
           hostPrefix: aws
           containerName: app
           containerPort: 4566
