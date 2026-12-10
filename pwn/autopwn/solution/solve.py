@@ -52,7 +52,10 @@ def main():
             if b'Congratulations' in line:
                 print(line.decode(errors='replace').strip())
                 break
-            binary = base64.b64decode(line.strip())
+            if line.strip() != b'ELFSTART':
+                continue
+            binary = base64.b64decode(p.recvline().strip())
+            p.recvline()  # ELFEND
             with open(tmp.name, 'wb') as f:
                 f.write(binary)
             win, buf_size, canary = analyze(tmp.name)

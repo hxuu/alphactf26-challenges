@@ -11,7 +11,8 @@ Requires `ncat` and `pwntools` on the solver machine.
 
 The server plays 0x100 rounds. Each round it generates a fresh binary
 from `chall.s` with a randomized buffer size, canary, and NOP padding
-before `win`, sends it base64-encoded, reads back a base64 payload,
+before `win`, sends it base64-encoded between `ELFSTART`/`ELFEND`
+marker lines, reads back a base64 payload,
 executes it, and continues only while the output contains `correct`.
 
 `solve.py` automates that loop. Per round it recovers from the received
