@@ -60,10 +60,10 @@ RUN for p in base cstrike; do \
 
 # --- Challenge: out-of-band part 1 leak (Metamod), AMXX plugin (parts 2 & 3), resources and config ---
 COPY --from=mmplugin --chown=hlds /src/wiretap_oob_mm_i386.so hlds/cstrike/addons/wiretap/
-COPY --chown=hlds plugin/wiretap.sma hlds/cstrike/addons/amxmodx/scripting/
-RUN cd hlds/cstrike/addons/amxmodx/scripting && ./amxxpc wiretap.sma -o../plugins/wiretap.amxx && \
-    rm wiretap.sma && \
-    printf 'admin.amxx\nadmincmd.amxx\nwiretap.amxx\n' > ../configs/plugins.ini
+COPY --chown=hlds plugin/wiretap.sma plugin/dm_guns.sma hlds/cstrike/addons/amxmodx/scripting/
+RUN cd hlds/cstrike/addons/amxmodx/scripting && ./amxxpc wiretap.sma -o../plugins/wiretap.amxx && ./amxxpc dm_guns.sma -o../plugins/dm_guns.amxx && \
+    rm wiretap.sma dm_guns.sma && \
+    printf 'admin.amxx\nadmincmd.amxx\nwiretap.amxx\ndm_guns.amxx\n' > ../configs/plugins.ini
 COPY --chown=hlds files/ hlds/cstrike/
 COPY --chown=hlds config/server.cfg config/mapcycle.txt config/reunion.cfg hlds/cstrike/
 
