@@ -1,0 +1,1 @@
+Alphactf{your_own_ast_betrayed_you}
