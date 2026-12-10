@@ -44,30 +44,10 @@ deployment:
         image: true
 
       documents:
-        - apiVersion: v1
-          kind: PersistentVolumeClaim
-          metadata:
-            name: algeriaguessr-db-data
-            namespace: shared-challenges
-          spec:
-            accessModes:
-              - ReadWriteOnce
-            resources:
-              requests:
-                storage: 2Gi
-
-        - apiVersion: v1
-          kind: PersistentVolumeClaim
-          metadata:
-            name: algeriaguessr-media
-            namespace: shared-challenges
-          spec:
-            accessModes:
-              - ReadWriteOnce
-            resources:
-              requests:
-                storage: 2Gi
-
+        # PVCs are prepared but the shared konata-deployer service account is
+        # forbidden to get or create persistentvolumeclaims (403). Keep the
+        # bounded emptyDir volumes until infrastructure grants PVC access; the
+        # PVC variant is in PR #41 / commit 1657be9.
         - apiVersion: apps/v1
           kind: Deployment
           metadata:
@@ -138,8 +118,8 @@ deployment:
                         mountPath: /tmp
                 volumes:
                   - name: dbdata
-                    persistentVolumeClaim:
-                      claimName: algeriaguessr-db-data
+                    emptyDir:
+                      sizeLimit: 2Gi
                   - name: run
                     emptyDir:
                       sizeLimit: 16Mi
@@ -282,8 +262,8 @@ deployment:
                         mountPath: /tmp
                 volumes:
                   - name: media
-                    persistentVolumeClaim:
-                      claimName: algeriaguessr-media
+                    emptyDir:
+                      sizeLimit: 2Gi
                   - name: tmp
                     emptyDir:
                       sizeLimit: 128Mi
