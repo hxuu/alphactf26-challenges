@@ -18,7 +18,13 @@ challenges:
       timeoutMilliseconds: 600000
       extendable: true
       config: {}
-      expose: []
+      expose:
+        - kind: http
+          hostPrefix: script-instancer-test
+          containerName: app
+          containerPort: 8080
+          shouldDisplay: true
+          title: Connection info
 
 deployment:
   images:
