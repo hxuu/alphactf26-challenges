@@ -235,6 +235,8 @@ deployment:
                         value: "https://algeriaguessr.challs.alphabit.club:9092"
                       - name: TRUST_PROXY_HOPS
                         value: "1"
+                      - name: LOC_RADIUS_KM
+                        value: "5000"
                       - name: DATABASE_URL
                         value: "postgres://algeriaguessr:54124fc5aa4b73ad5b36599abcbf449e@algeriaguessr-db:5432/algeriaguessr?sslmode=disable"
                       - name: DATA_DIR

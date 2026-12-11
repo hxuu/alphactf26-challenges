@@ -48,16 +48,29 @@ func HaversineKm(lat1, lng1, lat2, lng2 float64) float64 {
 	return d
 }
 
-// LocationPoints is S_loc = round_half_up(700 * max(0, 1 - d/150)).
-func LocationPoints(distanceKm float64) int {
+// LocationPointsForRadius is the linear location score:
+// S_loc = round_half_up(700 * max(0, 1 - d/radius)).
+//
+// The world game uses a much larger radius than the spec's 150 km local
+// default, so the falloff is parameterised; the 700-point maximum is unchanged.
+func LocationPointsForRadius(distanceKm, radiusKm float64) int {
 	if math.IsNaN(distanceKm) || distanceKm < 0 {
 		return config.LocMaxPoints
 	}
-	frac := 1 - distanceKm/config.LocRadiusKm
+	if radiusKm <= 0 {
+		radiusKm = config.LocRadiusKm
+	}
+	frac := 1 - distanceKm/radiusKm
 	if frac < 0 {
 		frac = 0
 	}
 	return RoundHalfUp(float64(config.LocMaxPoints) * frac)
+}
+
+// LocationPoints is S_loc = round_half_up(700 * max(0, 1 - d/150)) for the
+// frozen local spec vectors.
+func LocationPoints(distanceKm float64) int {
+	return LocationPointsForRadius(distanceKm, config.LocRadiusKm)
 }
 
 // YearPoints is S_year = round_half_up(300 * max(0, 1 - |dy|/20)).
@@ -87,14 +100,19 @@ type RoundScore struct {
 // WeightedT2 multiplies a base score by the doubled multiplier k.
 func WeightedT2(base, k int) int { return base * k }
 
-// ScoreGuess computes the round score for one guess.
+// ScoreGuess computes the round score for one guess using the spec radius.
 func ScoreGuess(guessLat, guessLng float64, guessYear int, trueLat, trueLng float64, trueYear, k int) RoundScore {
+	return ScoreGuessWithRadius(guessLat, guessLng, guessYear, trueLat, trueLng, trueYear, k, config.LocRadiusKm)
+}
+
+// ScoreGuessWithRadius computes the round score with a runtime location radius.
+func ScoreGuessWithRadius(guessLat, guessLng float64, guessYear int, trueLat, trueLng float64, trueYear, k int, radiusKm float64) RoundScore {
 	d := HaversineKm(guessLat, guessLng, trueLat, trueLng)
 	dy := guessYear - trueYear
 	if dy < 0 {
 		dy = -dy
 	}
-	loc := LocationPoints(d)
+	loc := LocationPointsForRadius(d, radiusKm)
 	year := YearPoints(dy)
 	base := loc + year
 	return RoundScore{

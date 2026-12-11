@@ -663,7 +663,7 @@ func (a *actor) sendAck(ev actorEvent, requestID string, acceptedAt int64) {
 }
 
 func (a *actor) newResult(truth imageRow, k int, lat, lng float64, year int, auto bool, requestID string, at time.Time) *roundResult {
-	score := rules.ScoreGuess(lat, lng, year, truth.Lat, truth.Lng, truth.Year, k)
+	score := rules.ScoreGuessWithRadius(lat, lng, year, truth.Lat, truth.Lng, truth.Year, k, a.locRadiusKm)
 	return &roundResult{
 		Submitted: true, Auto: auto, Lat: lat, Lng: lng, Year: year,
 		DistanceKm: score.DistanceKm, YearDelta: score.YearDelta,

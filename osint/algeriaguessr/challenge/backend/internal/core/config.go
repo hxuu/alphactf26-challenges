@@ -26,6 +26,11 @@ type Config struct {
 	GlyphsDir     string
 	DBMaxConns    int32
 
+	// LocRadiusKm is the distance at which a location guess scores zero.
+	// The spec's 150 km local radius is replaced at runtime by this world
+	// radius (linear falloff, same 700-point maximum).
+	LocRadiusKm float64
+
 	// Media storage. "local" keeps the DATA_DIR layout; "gcs" uses a bucket.
 	MediaBackend       string
 	GCSBucket          string
@@ -68,6 +73,10 @@ func LoadConfig() (Config, error) {
 	if maxConns < 1 {
 		maxConns = 10
 	}
+	locRadius, err := strconv.ParseFloat(env("LOC_RADIUS_KM", "5000"), 64)
+	if err != nil || locRadius <= 0 {
+		return Config{}, fmt.Errorf("LOC_RADIUS_KM must be a positive number")
+	}
 
 	cfg := Config{
 		Platform: platform.Config{
@@ -96,6 +105,8 @@ func LoadConfig() (Config, error) {
 		TilesPath:     env("TILES_PATH", filepath.Join(dataDir, "tiles", "algeria.pmtiles")),
 		GlyphsDir:     env("GLYPHS_DIR", filepath.Join(dataDir, "glyphs")),
 		DBMaxConns:    int32(maxConns),
+
+		LocRadiusKm: locRadius,
 
 		MediaBackend:       env("MEDIA_BACKEND", "local"),
 		GCSBucket:          env("GCS_BUCKET", ""),

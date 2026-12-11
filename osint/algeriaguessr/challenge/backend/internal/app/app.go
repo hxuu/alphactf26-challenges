@@ -71,6 +71,7 @@ func New(ctx context.Context, deps *core.Deps) (*App, error) {
 	eng := engine.NewManager(engine.Deps{
 		DB: deps.DB, Store: store, Signer: signer, Ledger: board,
 		Anticheat: anti, Logger: deps.Logger,
+		LocRadiusKm: deps.Config.LocRadiusKm,
 	})
 	hub := realtime.NewHub(deps.Auth, eng, deps.Logger, deps.Config.Platform.Mode, deps.Config.Platform.AllowedOrigins)
 	eng.SetAudience(hub)

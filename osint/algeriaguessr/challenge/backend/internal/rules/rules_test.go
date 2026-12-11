@@ -227,3 +227,35 @@ func TestMultiplierValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestLocationPointsWorldRadius(t *testing.T) {
+	const radius = 5000.0
+	cases := map[float64]int{
+		0:    700,
+		1:    700,
+		500:  630,
+		1000: 560,
+		2500: 350,
+		4999: 0,
+		5000: 0,
+		7500: 0,
+	}
+	for d, want := range cases {
+		if got := LocationPointsForRadius(d, radius); got != want {
+			t.Errorf("LocationPointsForRadius(%v, %v) = %d, want %d", d, radius, got, want)
+		}
+	}
+}
+
+func TestScoreGuessWithRadius(t *testing.T) {
+	// Same point, 5 years off, k=2: loc 700 + year 225 = 925 base.
+	got := ScoreGuessWithRadius(48.8566, 2.3522, 2005, 48.8566, 2.3522, 2000, 2, 5000)
+	if got.LocPts != 700 || got.YearPts != 225 || got.Base != 925 || got.RoundT2 != 1850 {
+		t.Fatalf("world-radius score = %+v", got)
+	}
+	// Paris to Tokyo is ~9,700 km: beyond the 5,000 km radius, so 0 location pts.
+	far := ScoreGuessWithRadius(48.8566, 2.3522, 2000, 35.6762, 139.6503, 2000, 2, 5000)
+	if far.LocPts != 0 || far.Base != 300 {
+		t.Fatalf("far world-radius score = %+v", far)
+	}
+}
