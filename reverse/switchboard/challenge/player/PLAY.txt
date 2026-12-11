@@ -1,0 +1,10 @@
+Switchboard | AlphaCTF | Reverse engineering
+
+Boot the supplied disk and recover the 32-byte token accepted by the
+restricted shell. The token itself is the flag. Format: Alphactf{...}.
+
+Run ./boot.sh with qemu-system-x86_64 installed. Type help at the prompt.
+Use Ctrl-C to quit the emulator. The disk can be reused for every attempt.
+
+kernel.elf is the stripped analysis copy of the kernel in the disk image.
+It includes the built-in user images. No symbol file is required.

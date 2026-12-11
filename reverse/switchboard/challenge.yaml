@@ -1,0 +1,10 @@
+type: attachments
+name: Switchboard
+author: 4ym3nn
+description: |-
+  Boot the x86-64 disk in QEMU with `./boot.sh`. Recover the 32-byte token that opens the recovery shell.
+flag_file: flag.txt
+hidden: true
+tags: [medium]
+precompressed:
+  - dist/switchboard.tar.gz
