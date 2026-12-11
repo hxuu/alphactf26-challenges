@@ -20,6 +20,11 @@ challenges:
       challengeIntegrationId: overcast
       timeoutMilliseconds: 1800000
       extendable: true
+      # rCTF's docker-instancer schema needs one service; the adapter ignores it and runs its own stack.
+      config:
+        services:
+          app:
+            image: traefik/whoami:latest
       expose:
         - kind: http
           hostPrefix: report
