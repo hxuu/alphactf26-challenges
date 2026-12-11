@@ -34,7 +34,7 @@
                     <div class="card-body">
                         <div class="input-group">
                             <input type="text" class="form-control" readonly
-                                   value="{{ request.url_root }}note?note_id={{ note.id }}"
+                                   value="{{ url_for('view_note', note_id=note.id) }}" data-abs-link
                                    onclick="this.select()" id="direct-link">
                             <button class="btn btn-outline-primary" type="button" onclick="copyToClipboard('direct-link')">
                                 Copy
@@ -52,7 +52,7 @@
                     <div class="card-body">
                         <div class="input-group">
                             <input type="text" class="form-control" readonly
-                                   value="{{ request.url_root }}note?note_id={{ note.id }}&format=raw"
+                                   value="{{ url_for('view_note', note_id=note.id, format='raw') }}" data-abs-link
                                    onclick="this.select()" id="raw-link">
                             <button class="btn btn-outline-primary" type="button" onclick="copyToClipboard('raw-link')">
                                 Copy
@@ -73,6 +73,13 @@
 </div>
 
 <script>
+// Build absolute links from the browser's own origin so scheme, host and port
+// match the address bar (the TLS edge sits in front of nginx, which only sees
+// the bare host over plain HTTP).
+document.querySelectorAll('input[data-abs-link]').forEach((input) => {
+    input.value = new URL(input.value, window.location.origin).href;
+});
+
 function copyToClipboard(elementId) {
     const element = document.getElementById(elementId);
     element.select();
