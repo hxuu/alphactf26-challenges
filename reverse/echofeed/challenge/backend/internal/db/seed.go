@@ -8,11 +8,13 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type seededUser struct {
 	ID       uuid.UUID
 	Username string
+	Email    string
 	Bio      string
 }
 
@@ -35,18 +37,20 @@ func seedTeam(ctx context.Context, pool *pgxpool.Pool, flag string) error {
 	alice := seededUser{
 		ID:       uuid.New(),
 		Username: "alice",
+		Email:    "alice@echofeed.local",
 		Bio:      "Backend developer. I still keep the old EchoFeed archive around.",
 	}
 	marcus := seededUser{
 		ID:       uuid.New(),
 		Username: "marcus_sec",
+		Email:    "marcus@echofeed.local",
 		Bio:      "Security engineer. I break things so you do not have to.",
 	}
 
-	if err := insertUser(ctx, tx, alice, now.Add(-400*24*time.Hour), true); err != nil {
+	if err := insertSeededUser(ctx, tx, alice, now.Add(-400*24*time.Hour), true); err != nil {
 		return err
 	}
-	if err := insertUser(ctx, tx, marcus, now.Add(-390*24*time.Hour), true); err != nil {
+	if err := insertSeededUser(ctx, tx, marcus, now.Add(-390*24*time.Hour), true); err != nil {
 		return err
 	}
 
@@ -71,9 +75,10 @@ func seedTeam(ctx context.Context, pool *pgxpool.Pool, flag string) error {
 		user := seededUser{
 			ID:       uuid.New(),
 			Username: name,
+			Email:    name + "@echofeed.local",
 			Bio:      fillerBios[index],
 		}
-		if err := insertUser(ctx, tx, user, now.Add(time.Duration(-(300-index*11))*24*time.Hour), true); err != nil {
+		if err := insertSeededUser(ctx, tx, user, now.Add(time.Duration(-(300-index*11))*24*time.Hour), true); err != nil {
 			return err
 		}
 		fillers = append(fillers, user)
@@ -163,11 +168,15 @@ func seedTeam(ctx context.Context, pool *pgxpool.Pool, flag string) error {
 	return tx.Commit(ctx)
 }
 
-func insertUser(ctx context.Context, tx pgx.Tx, user seededUser, createdAt time.Time, isNPC bool) error {
-	_, err := tx.Exec(ctx, `INSERT INTO users
-		(id, username, bio, avatar_url, created_at, is_npc)
-		VALUES ($1, $2, $3, NULL, $4, $5)`,
-		user.ID, user.Username, user.Bio, createdAt, isNPC)
+func insertSeededUser(ctx context.Context, tx pgx.Tx, user seededUser, createdAt time.Time, isNPC bool) error {
+	passwordHash, err := bcrypt.GenerateFromPassword([]byte(uuid.NewString()), 10)
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(ctx, `INSERT INTO users
+		(id, username, email, password_hash, bio, avatar_url, created_at, is_npc)
+		VALUES ($1, $2, $3, $4, $5, NULL, $6, $7)`,
+		user.ID, user.Username, user.Email, string(passwordHash), user.Bio, createdAt, isNPC)
 	if err != nil {
 		return fmt.Errorf("insert user %s: %w", user.Username, err)
 	}

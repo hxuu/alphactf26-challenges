@@ -15,8 +15,11 @@ import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
 
 interface EchoApi {
-    @POST("/api/v1/auth/session")
-    suspend fun sessionLogin(@Body body: SessionLoginRequest): SessionResponse
+    @POST("/api/v1/auth/register")
+    suspend fun register(@Body body: RegisterRequest): SessionResponse
+
+    @POST("/api/v1/auth/login")
+    suspend fun login(@Body body: LoginRequest): SessionResponse
 
     @GET("/api/v1/feed")
     suspend fun feed(): FeedResponse

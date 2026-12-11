@@ -22,6 +22,8 @@ REQUIRED_DEX = [
     "SessionCodeContract",
     "SHA-256",
     "lowercase hex",
+    "session_code",
+    "/api/v1/auth/login",
 ]
 
 NATIVE_CLUES = [
