@@ -19,4 +19,4 @@ RUN chown 10002:10002 /app/chall \
  && ln -s /home/flaguser/flag /flag
 ENV PORT=1337
 EXPOSE 1337
-CMD ["sh", "-c", "set -e; printf '%s' \"$FLAG\" > /home/flaguser/flag && chown 10002:10002 /home/flaguser/flag && chmod 400 /home/flaguser/flag; [ -f /tmp/hostkey ] || ssh-keygen -t ed25519 -N '' -f /tmp/hostkey; exec /usr/sbin/sshd -D -e -f /app/sshd_config -o Port=$PORT"]
+CMD ["sh", "-c", "set -e; printf '%s' \"$FLAG\" > /home/flaguser/flag && chmod 400 /home/flaguser/flag && chown 10002:10002 /home/flaguser/flag; [ -f /tmp/hostkey ] || ssh-keygen -t ed25519 -N '' -f /tmp/hostkey; exec /usr/sbin/sshd -D -e -f /app/sshd_config -o Port=$PORT"]
