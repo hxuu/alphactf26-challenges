@@ -1,0 +1,15 @@
+type: shared-web
+name: Alpha flix
+author: denzeno
+description: |-
+  Alpha flix is a streaming platform with exclusive content, including La Casa de Papel.
+
+  But wait, one episode is missing from the catalogue. Can you find the hidden one?
+
+  Flag format: `Alphactf{...}`
+flag: Alphactf{D0nt_Y3ll_At_m3_N3tfl1x_D03s_1t_T00}
+hidden: true
+egress: false
+points: {initial: 500, minimum: 100}
+tags: [web, medium]
+port: 8080

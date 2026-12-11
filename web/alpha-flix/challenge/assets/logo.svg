@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 72" width="340" height="72" role="img" aria-label="Alpha-flix">
+  <title>Alpha-flix</title>
+  <!-- Placeholder wordmark. Drop the final logo at this exact path; nothing else
+       in the app needs to change as long as the file keeps this aspect ratio. -->
+  <defs>
+    <linearGradient id="af-mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff4d6d"/>
+      <stop offset="55%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#ff8a3d"/>
+    </linearGradient>
+    <linearGradient id="af-flix" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff5c78"/>
+      <stop offset="100%" stop-color="#ff8a3d"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="2" y="10" width="52" height="52" rx="15" fill="url(#af-mark)"/>
+  <path d="M20 24.5 L40 36 L20 47.5 Z" fill="#0a0b0f"/>
+  <path d="M44 30 h2.5 M44 36 h2.5 M44 42 h2.5" stroke="#0a0b0f" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+
+  <text x="68" y="49"
+        font-family="'Arial Narrow','Helvetica Neue Condensed','Haettenschweiler','Impact',system-ui,sans-serif"
+        font-size="40" font-weight="800" letter-spacing="-1.2"
+        fill="#f7f8fa">ALPHA<tspan fill="url(#af-flix)">-FLIX</tspan></text>
+</svg>
