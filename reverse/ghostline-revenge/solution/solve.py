@@ -1,0 +1,1 @@
+../challenge/private/static_itinerary.py

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 870 490" width="1740" height="980" preserveAspectRatio="none">
+  <style>@import url("../atlas_tokens.css");</style>
+  <title>Port Meridian harbour chart</title>
+  <defs>
+    <path id="north" d="M-12-12H882V169C868 167 865 154 852 153L831 155Q822 155 817 163L808 180Q804 187 791 188H773L764 179H717C699 179 691 187 684 197S670 209 652 207L624 201V189H598L590 197H559Q549 197 540 190L523 176Q517 171 502 173L464 181C440 187 425 190 412 204Q401 215 383 214L348 210Q333 208 327 200L313 182Q306 175 291 176L266 179V188H237L231 196L209 197Q200 198 194 202L173 215Q160 222 143 220L112 216V203L88 201L74 208Q66 212 56 210L35 204Q26 201 23 193C18 180 7 174-12 176Z"/>
+    <path id="south" d="M-12 330C4 327 10 311 25 307L53 299Q65 296 74 299L89 304Q99 308 111 302L131 290Q138 285 151 285H184V276H202V286H226Q238 286 250 293L265 302Q274 307 286 307L307 306Q324 305 336 293C354 276 363 273 381 273L411 274V283H442L452 293H478Q490 293 501 287L521 275Q533 268 553 270L577 273V283H595L606 289H628Q642 289 652 282L663 274Q673 266 684 267L706 268V278H732L743 289H779Q797 289 808 283L834 270Q847 264 862 264H882V502H-12Z"/>
+    <clipPath id="land"><use xlink:href="#north"/><use xlink:href="#south"/></clipPath>
+    <g id="shed" fill="var(--line)"><path d="M0 0H28V7H0ZM0 11H27V17H0ZM1 22H21V28H1Z"/></g>
+  </defs>
+  <rect width="870" height="490" fill="var(--water)"/>
+  <g stroke="var(--land)" opacity=".16" fill="none" stroke-width="1" vector-effect="non-scaling-stroke">
+    <path d="M-8 184Q13 186 20 200T52 219T89 215M130 231Q166 243 190 224T221 211M361 225Q398 235 420 216T476 191M624 215Q670 231 691 203Q701 191 714 190M-7 323Q16 298 42 294M120 285Q140 266 172 272M326 287Q350 259 385 260M472 282Q497 281 514 268M639 280Q664 254 687 257M803 274Q836 251 865 252"/>
+  </g>
+  <g fill="var(--land)" stroke="var(--line)" stroke-width="2" stroke-linejoin="round">
+    <use xlink:href="#north"/><use xlink:href="#south"/>
+    <!-- Each wharf protrudes from the same seawall as its lanes. -->
+    <path d="M115 208H121V234H115ZM146 215H151V239H146ZM182 213L187 210L198 225L193 229Z"/>
+    <path d="M543 280V255H550V279ZM565 278V250H572V280ZM586 287V263H592V288Z"/>
+    <path d="M668 195L674 193L684 209L679 213Z"/>
+  </g>
+  <g clip-path="url(#land)">
+    <path d="M44 0V490M88 0V490M132 0V490M176 0V490M220 0V490M264 0V490M308 0V490M352 0V490M396 0V490M440 0V490M484 0V490M528 0V490M572 0V490M616 0V490M660 0V490M704 0V490M748 0V490M792 0V490M836 0V490M0 44H870M0 88H870M0 132H870M0 176H870M0 220H870M0 264H870M0 308H870M0 352H870M0 396H870M0 440H870M0 484H870" fill="none" stroke="var(--ink-muted)" stroke-opacity=".10" stroke-width=".55" vector-effect="non-scaling-stroke"/>
+    <!-- Inland service streets, sidings and the two waterfront approaches. -->
+    <g fill="none" stroke="var(--line)" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke-width="2" opacity=".82">
+        <path d="M-10 136L28 130L64 97L99 84H170L200 69H258L291 47H357L373 36H425M15-12L35 19L67 42L78 62L79 88M240-8V23L263 49L281 58M397 0L390 25L364 48V72L381 91M515-9L511 20L479 43H437L410 70"/>
+        <path d="M553 28L584 53L607 59H657L688 79H735L757 67L811 67L846 45L888 44M622-10L615 16L637 39H695L719 52H785M828-6L808 14L801 37L814 65V87L846 121H887M876 116L854 137H816L789 154L738 154"/>
+        <path d="M-10 370L27 345L65 335L76 320L106 315L141 301H178M86 489L74 466L37 445V403L16 384H-7M102 506L118 465L147 440L166 435H235L252 418L272 410"/>
+        <path d="M307 490V454L339 429H383L404 413H447L467 439H498L520 454H566L602 472H643L672 491M571 484L579 466L628 425L654 418H729L759 400L790 395H839L866 378M802 493L793 466L803 424L835 393L855 356H878"/>
+      </g>
+      <g stroke-width="1" opacity=".88">
+        <path d="M16 36L48 58L64 86M2 50L35 72L47 90M95 0L119 34H186L206 45L252 46M102 8L122 28H193M148 30L151 55H178M320 12V39L338 56L356 55M478 0L458 17H427M498 24L462 32M575 0V16L593 37M714-5V17L728 31H773"/>
+        <path d="M26 397V422L50 438M34 390L60 403L73 427M141 459H180L200 474H253L276 489M189 453H243L263 465H293M356 460H390L422 482H456M378 448H410L425 457H456M686 447H745L768 432M664 459H724L739 469H767M826 433L856 411H876M823 450L865 426H882"/>
+      </g>
+    </g>
+    <g opacity=".58">
+      <use xlink:href="#shed" transform="translate(27 59) rotate(33)"/><use xlink:href="#shed" transform="translate(131 30) scale(1 .62)"/>
+      <use xlink:href="#shed" transform="translate(219 24) rotate(5) scale(.76)"/><use xlink:href="#shed" transform="translate(306 52) rotate(20) scale(.7)"/>
+      <use xlink:href="#shed" transform="translate(391 44) rotate(-26) scale(.66)"/><use xlink:href="#shed" transform="translate(531 25) rotate(4)"/>
+      <use xlink:href="#shed" transform="translate(658 26) scale(1 .68)"/><use xlink:href="#shed" transform="translate(818 86) rotate(40)"/>
+      <use xlink:href="#shed" transform="translate(24 366) rotate(-28) scale(.84)"/><use xlink:href="#shed" transform="translate(204 431) scale(.85)"/>
+      <use xlink:href="#shed" transform="translate(321 448) rotate(-13) scale(.76)"/><use xlink:href="#shed" transform="translate(452 449) rotate(33)"/>
+      <use xlink:href="#shed" transform="translate(633 432) scale(.75)"/><use xlink:href="#shed" transform="translate(714 388) rotate(-19) scale(.7)"/>
+      <use xlink:href="#shed" transform="translate(812 417) rotate(-29) scale(1.1)"/>
+    </g>
+    <g fill="none" stroke="var(--line)" stroke-width="1" opacity=".9">
+      <path d="M-7 157C35 146 39 177 65 185S109 174 135 186M-7 153C36 141 45 175 66 180S110 170 133 181M293 155L312 155L342 183L387 189L422 169L476 155M295 151L315 151L345 179L388 184L422 164L478 151"/>
+      <path d="M26 468L51 475H95M29 472L51 479H96M526 318L555 301L598 311H632L666 295L698 296M526 322L556 306L598 315H634L667 299H697M746 321L783 320L831 299H878M747 325H785L831 303H877"/>
+    </g>
+  </g>
+</svg>
