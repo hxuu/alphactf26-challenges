@@ -1,0 +1,24 @@
+[Unit]
+Description=Ghostline Revenge timing office
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/ghostline-revenge
+EnvironmentFile=/etc/ghostline-revenge/dispatch.env
+ExecStart=/usr/bin/python3 -B server/dispatch.py --bind 127.0.0.1 --port 8752
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+MemoryMax=128M
+TasksMax=80
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+type: attachments
+name: Ghostline Revenge
+author: 4ym3nn
+description: |-
+  Dispatch has changed the route to Port Meridian. Find the sixteen roads and drive them to the ferry terminal.
+
+  > [!CONNECTION]
+  > `./ghostline-revenge`
+flag_file: flag.txt
+hidden: false
+tags: [medium]
+precompressed:
+  - dist/ghostline-revenge-linux.zip

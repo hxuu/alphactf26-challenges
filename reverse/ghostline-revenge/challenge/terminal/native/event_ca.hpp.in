@@ -1,0 +1,2 @@
+#pragma once
+constexpr char event_ca_pem[] = R"PEM(@DISPATCH_CA_PEM@)PEM";
