@@ -1,0 +1,4 @@
+pkgname = alpha-utils
+pkgver = 2.1.0
+pkgdesc = Small helper scripts for AlphaCorp build agents
+packager = AlphaCorp Release Engineering <releng@alphacorp.internal>

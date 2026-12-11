@@ -5,6 +5,7 @@ import secrets
 import sqlite3
 import threading
 import time
+from html import escape
 from urllib.parse import urlparse
 from urllib.request import urlopen
 
@@ -15,9 +16,11 @@ app = Flask(__name__)
 FLAG = os.environ.get("FLAG", "Alphactf{local_test}")
 DB_PATH = os.environ.get("DB_PATH", "/tmp/stage2.db")
 STAGE1_BOOTSTRAP_URL = os.environ.get("STAGE1_BOOTSTRAP_URL", "http://app:8000/internal/bootstrap")
+STATUS_PAGE_URL = os.environ.get("STATUS_PAGE_URL", "")
 ALLOWED_URL_SUFFIXES = [s.strip().lower() for s in os.environ.get("ALLOWED_URL_SUFFIXES", "127.0.0.1").split(",") if s.strip()]
 COOKIE_DOMAIN = os.environ.get("COOKIE_DOMAIN", "")
 ADMIN_USER = "admin"
+ROTATE_SID = False
 
 LOCK = threading.Lock()
 
@@ -56,6 +59,13 @@ def init_db():
         created text not null,
         token_hint text not null
     )""")
+    conn.execute("""create table if not exists reviews(
+        id integer primary key autoincrement,
+        ticket_ref text not null,
+        status text not null,
+        created text not null,
+        token_hint text not null
+    )""")
     def cfg(key, factory):
         row = conn.execute("select value from config where key=?", (key,)).fetchone()
         if row:
@@ -64,20 +74,28 @@ def init_db():
         conn.execute("insert into config(key,value) values (?,?)", (key, val))
         return val
     support_token = cfg("support_token", _fetch_stage1_bot_token)
+    admin_api_token = cfg("admin_api_token", lambda: secrets.token_urlsafe(24))
     admin_pass = cfg("admin_pass", lambda: secrets.token_urlsafe(18))
     conn.commit()
     conn.close()
-    return {"support_token": support_token, "admin_pass": admin_pass}
+    return {"support_token": support_token, "admin_api_token": admin_api_token, "admin_pass": admin_pass}
 
 
 BOOTSTRAP = init_db()
 SUPPORT_TOKEN = BOOTSTRAP["support_token"]
+ADMIN_API_TOKEN = BOOTSTRAP["admin_api_token"]
 ADMIN_PASS = BOOTSTRAP["admin_pass"]
+
+BOOTSTRAP_FILE = os.environ.get("BOOTSTRAP_FILE", "/data/bootstrap.json")
+os.makedirs(os.path.dirname(BOOTSTRAP_FILE), exist_ok=True)
+_tmp = BOOTSTRAP_FILE + ".tmp"
+with open(_tmp, "w") as _f:
+    json.dump({"admin_api_token": ADMIN_API_TOKEN, "admin_user": ADMIN_USER, "admin_pass": ADMIN_PASS}, _f)
+os.replace(_tmp, BOOTSTRAP_FILE)
 
 SCOPES = {
     SUPPORT_TOKEN: {"ticket:create"},
 }
-
 
 
 def now_iso():
@@ -155,6 +173,13 @@ def require_bearer(scope=None):
     return token, None
 
 
+def require_admin_api():
+    token = request.headers.get("X-Admin-Token", "")
+    if token != ADMIN_API_TOKEN:
+        return jsonify({"error": "unauthorized"}), 401
+    return None
+
+
 @app.get("/")
 def index():
     return page("Cite 6 Resto - Staff portal", "index.html", get_session())
@@ -174,24 +199,7 @@ def portal_post():
     conn = db()
     tickets = [dict(r) for r in conn.execute("select id,title,status,url,created from tickets where token_hint=? order by id desc limit 20", (token[-6:],)).fetchall()]
     conn.close()
-    return page("Support console", "portal.html", get_session(), token=token, scopes=sorted(scopes), tickets=tickets)
-
-
-def _host_allowed(host):
-    host = (host or "").lower()
-    return any(host == suf or host.endswith("." + suf) for suf in ALLOWED_URL_SUFFIXES)
-
-
-def _valid_ticket_url(url):
-    """Allow same-instance paths and absolute URLs on the configured suffixes."""
-    if url.startswith("//"):
-        return False
-    if url.startswith("/"):
-        return True
-    parsed = urlparse(url)
-    if parsed.scheme not in ("http", "https"):
-        return False
-    return _host_allowed(parsed.hostname)
+    return page("Support console", "portal.html", get_session(), token=token, scopes=sorted(scopes), tickets=tickets, status_page_url=STATUS_PAGE_URL)
 
 
 def _safe_return_to(value):
@@ -201,7 +209,11 @@ def _safe_return_to(value):
     if value.startswith("/"):
         return value
     p = urlparse(value)
-    if p.scheme not in ("http", "https") or not _host_allowed(p.hostname):
+    if p.scheme not in ("http", "https"):
+        return "/dashboard"
+    host = (p.hostname or "").lower()
+    allowed = any(host == suf or host.endswith("." + suf) for suf in ALLOWED_URL_SUFFIXES)
+    if not allowed:
         return "/dashboard"
     return value
 
@@ -225,6 +237,17 @@ def login_post():
         return page("Login", "message.html", get_session(), message="Invalid credentials.", back_url="/login", back_label="Try again"), 401
     conn = db()
     with LOCK:
+        if ROTATE_SID:
+            old_sid = g.sid
+            new_sid = secrets.token_hex(16)
+            new_csrf = secrets.token_hex(16)
+            conn.execute("delete from sessions where sid=?", (old_sid,))
+            conn.execute("insert into sessions(sid,username,role,csrf) values (?,?,?,?)", (new_sid, ADMIN_USER, "admin", new_csrf))
+            conn.commit()
+            conn.close()
+            resp = make_response(redirect(return_to))
+            resp.set_cookie("sid", new_sid, httponly=False, samesite="Lax", path="/", domain=_cookie_domain_for_host())
+            return resp
         new_csrf = secrets.token_hex(16)
         conn.execute("update sessions set username=?, role=?, csrf=? where sid=?", (ADMIN_USER, "admin", new_csrf, g.sid))
         conn.commit()
@@ -270,9 +293,6 @@ def vault():
 
 @app.post("/bot/login")
 def bot_login():
-    # The rCTF admin bot authenticates with the team flag and adopts the session
-    # cookie already present in its browser. This is the staff login step that
-    # replaces the original in-pod browser worker.
     data = request.get_json(silent=True) or {}
     token = str(data.get("token") or request.form.get("token") or "")
     if not token or not hmac.compare_digest(token, FLAG):
@@ -297,6 +317,15 @@ def _form_or_json():
     return (data or {}), False
 
 
+def _allowed_url(url):
+    try:
+        p = urlparse(url)
+    except Exception:
+        return False
+    host = (p.hostname or "").lower()
+    return p.scheme in ("http", "https") and any(host == suf or host.endswith("." + suf) for suf in ALLOWED_URL_SUFFIXES)
+
+
 @app.post("/tickets")
 def create_ticket():
     data, is_form = _form_or_json()
@@ -312,10 +341,10 @@ def create_ticket():
     title = (data.get("title") or "issue").strip()[:120]
     body = (data.get("body") or "").strip()[:1000]
     url = (data.get("url") or "").strip()[:500]
-    if url and not _valid_ticket_url(url):
-        err = jsonify({"error": "url is not allowed"}), 400
+    if url and not _allowed_url(url):
+        err = jsonify({"error": "url host is not allowed"}), 400
         if request.form:
-            return page("Support console", "message.html", get_session(), message="URL is not allowed.", back_url="/portal"), 400
+            return page("Support console", "message.html", get_session(), message="URL host is not allowed.", back_url="/portal"), 400
         return err
     conn = db()
     with LOCK:
@@ -342,13 +371,99 @@ def list_tickets():
     return jsonify([dict(r) for r in rows])
 
 
+@app.get("/internal/tickets")
+def internal_tickets():
+    err = require_admin_api()
+    if err:
+        return err
+    conn = db()
+    rows = conn.execute("select id,title,body,url,status,created,token_hint from tickets where status='open' order by id asc").fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.post("/internal/tickets/<int:tid>/reviewed")
+def internal_reviewed(tid):
+    err = require_admin_api()
+    if err:
+        return err
+    conn = db()
+    with LOCK:
+        row = conn.execute("select id from tickets where id=?", (tid,)).fetchone()
+        if not row:
+            conn.close()
+            return jsonify({"error": "not found"}), 404
+        conn.execute("update tickets set status='reviewed' where id=?", (tid,))
+        conn.commit()
+    conn.close()
+    return jsonify({"ok": True})
+
+
 def _is_valid_ticket_ref(value):
     return value.isdigit() and 1 <= int(value) <= 10**9
 
 
+@app.post("/reviews/submit")
+def reviews_submit():
+    data, is_form = _form_or_json()
+    token = (data.get("token") or "").strip() if is_form else None
+    if token:
+        scopes = SCOPES.get(token)
+        if not scopes or "ticket:create" not in scopes:
+            return page("Support console", "message.html", get_session(), message="Invalid token.", back_url="/portal"), 401
+    else:
+        token, err = require_bearer("ticket:create")
+        if err:
+            return err
+    ticket_ref = str(data.get("id") or "").strip()[:2000]
+    if not ticket_ref:
+        if is_form:
+            return page("Support console", "message.html", get_session(), message="Missing ticket id.", back_url="/portal"), 400
+        return jsonify({"error": "missing id"}), 400
+    conn = db()
+    with LOCK:
+        cur = conn.execute(
+            "insert into reviews(ticket_ref,status,created,token_hint) values (?,?,?,?)",
+            (ticket_ref, "open", now_iso(), token[-6:]),
+        )
+        conn.commit()
+        rid = cur.lastrowid
+    conn.close()
+    if is_form:
+        return page("Review requested", "review_requested.html", get_session(), ticket_ref=ticket_ref)
+    return jsonify({"id": rid, "status": "open", "ticket_id": ticket_ref})
+
+
+@app.get("/internal/reviews")
+def internal_reviews():
+    err = require_admin_api()
+    if err:
+        return err
+    conn = db()
+    rows = conn.execute("select id,ticket_ref,status,created,token_hint from reviews where status='open' order by id asc").fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.post("/internal/reviews/<int:rid>/reviewed")
+def internal_reviewed_review(rid):
+    err = require_admin_api()
+    if err:
+        return err
+    conn = db()
+    with LOCK:
+        row = conn.execute("select id from reviews where id=?", (rid,)).fetchone()
+        if not row:
+            conn.close()
+            return jsonify({"error": "not found"}), 404
+        conn.execute("update reviews set status='reviewed' where id=?", (rid,))
+        conn.commit()
+    conn.close()
+    return jsonify({"ok": True})
+
+
 @app.get("/tickets/<path:ticket_ref>")
 def ticket_open(ticket_ref):
-    # Staff shortcut: open the stored ticket URL; the admin bot visits this.
     ticket_ref = (ticket_ref or "").strip()
     if not _is_valid_ticket_ref(ticket_ref):
         return make_response("Not found", 404)
@@ -360,10 +475,9 @@ def ticket_open(ticket_ref):
     url = (row["url"] or "").strip()
     if not url:
         return page("Ticket", "ticket_no_url.html", get_session(), tid=row['id'])
-    if not _valid_ticket_url(url):
+    if not _allowed_url(url):
         return make_response("Blocked URL", 400)
     return redirect(url)
-
 
 
 if __name__ == "__main__":

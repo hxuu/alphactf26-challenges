@@ -1,4 +1,5 @@
 import { EARTH_RADIUS_KM } from "../contracts/constants";
+import { WORLD_BOUNDS } from "../contracts/geo";
 
 export interface Point {
   lat: number;
@@ -17,8 +18,15 @@ export function haversineKm(a: Point, b: Point): number {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(Math.min(1, Math.max(0, h))));
 }
 
-export function isInsideAlgeria(point: Point): boolean {
-  return point.lat >= 18 && point.lat <= 38.5 && point.lng >= -9.5 && point.lng <= 12.5;
+export function isInsideWorld(point: Point): boolean {
+  return (
+    Number.isFinite(point.lat) &&
+    Number.isFinite(point.lng) &&
+    point.lat >= WORLD_BOUNDS[0][1] &&
+    point.lat <= WORLD_BOUNDS[1][1] &&
+    point.lng >= WORLD_BOUNDS[0][0] &&
+    point.lng <= WORLD_BOUNDS[1][0]
+  );
 }
 
 export function clampNumber(value: number, min: number, max: number): number {

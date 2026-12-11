@@ -7,7 +7,7 @@ description: |-
   > [!CONNECTION]
   > nc app.alpha.openscaler.net 9384
 flag: "Alphactf{golnalek_jib_m3ak_scalope___://///}"
-hidden: true
+hidden: false
 tags:
   - blockchain
   - crypto

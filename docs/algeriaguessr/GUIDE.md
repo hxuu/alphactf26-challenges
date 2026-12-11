@@ -1,9 +1,9 @@
-# AlgeriaGuessr — Operator & Author Guide
+# AlphaGuesser — Operator & Author Guide
 
 **Live game:** <https://algeriaguessr.challs.alphabit.club:9092>
 
-AlgeriaGuessr is a live, synchronized OSINT game for the AlphaCTF venue. Every
-team sees the same Algerian photo at the same instant, one pilot controls the
+AlphaGuesser is a live, synchronized OSINT game for the AlphaCTF venue. Every
+team sees the same photo from somewhere on Earth at the same instant, one pilot controls the
 pin and year, and the session summary unlocks the challenge flag after the team
 settles a session.
 
@@ -43,10 +43,13 @@ Do this once before the first session.
 8. Start the session from **Sessions** or **Director**.
 
 > [!WARNING]
-> The current cluster deployment uses `emptyDir` storage because the shared
-> deployer cannot manage PVCs. A UI image rollout recreates the pod; assume the
-> pool and points reset. Do not load the real competition pool until
-> infrastructure enables persistent storage.
+> Contributed media is stored in the public GCS bucket
+> `time-guesser-challenge` (served and thumb images are public; raw originals
+> use an unguessable UUID but are not access-controlled by the bucket).
+> PostgreSQL is still on `emptyDir`, so a pod recreation resets the photo rows,
+> sessions and points even though the image objects remain in GCS. Do not load
+> the real competition pool until the database is persistent. The private
+> `kona.yaml` embeds the GCS service-account key; rotate it after the event.
 
 ---
 
@@ -213,10 +216,10 @@ This is the part to send to authors.
 | Field | Required | Notes |
 |---|---|---|
 | Author handle | yes | 2–40 characters. Use the name the organizers know. |
-| Photograph | yes | JPG, PNG or WebP, maximum 25 MB, at least 1200 px on the long edge. |
-| Camera position | yes | Click the exact spot where the camera stood. Drag the pin to fine-tune. It must be inside Algeria. |
+| Photograph | yes | JPG, PNG or WebP, maximum 25 MB, any resolution. |
+| Camera position | yes | Click the exact spot where the camera stood. Drag the pin to fine-tune. It can be anywhere on Earth. |
 | Exact year | yes | Four digits, 1830–2026. No approximations. |
-| Wilaya | yes | 01–58. The app derives the region. |
+| Country | yes | ISO 3166-1 numeric code. The app derives the continent. |
 | Place name | yes | 2–100 characters. This is shown on Reveal and the stage. |
 | Source type | yes | `Original photo`, `Family archive` or `Internet find`. |
 | Source URL | for internet finds | Required when the source type is an internet find. |
@@ -239,13 +242,15 @@ This is the part to send to authors.
 
 ![Author form](screenshots/04-author-contribute.png)
 
+![Contribution details](screenshots/04b-author-details.png)
+
 ![Author submissions table](screenshots/05-author-submissions.png)
 
 ### What to tell authors (copy-paste)
 
-> **AlgeriaGuessr photo contributions**
+> **AlphaGuesser photo contributions**
 >
-> We are collecting Algerian photos for the live AlgeriaGuessr game at
+> We are collecting photos from around the world for the live AlphaGuesser game at
 > AlphaCTF. You can contribute at:
 >
 > `https://algeriaguessr.challs.alphabit.club:9092/contribute`
@@ -254,11 +259,11 @@ This is the part to send to authors.
 >
 > For each photo, we need:
 >
-> - the photo file (JPG, PNG or WebP, max 25 MB, at least 1200 px long edge);
+> - the photo file (JPG, PNG or WebP, max 25 MB, any resolution);
 > - the exact camera position, marked on the map (the camera spot, not the
 >   subject);
 > - the exact year, not "circa";
-> - the wilaya and a short place name;
+> - the country and a short place name;
 > - a short evidence note: landmark, archive caption, date stamp or street
 >   geometry that proves the spot and year;
 > - the source type and, for internet finds, the source URL;
@@ -271,7 +276,7 @@ This is the part to send to authors.
 > in **My submissions**; if a photo is rejected, read the reviewer note before
 > re-submitting.
 >
-> Aim for 3–10 photos per author. We especially need coverage outside Algiers
+> Aim for 3–10 photos per author. We especially need coverage across the world
 > and across different decades.
 
 ### Author FAQ
@@ -320,12 +325,18 @@ returns `206`.
 
 ### Storage warning
 
-The live deployment currently uses `emptyDir` for PostgreSQL and media because
-the shared deployer cannot manage PVCs. A UI image rollout recreates the pod;
-do not deploy UI changes after loading real photos. Ask infrastructure to
-pre-create the `algeriaguessr-db` and `algeriaguessr-media` PVCs or grant the
-deployer PVC access. The private `kona.yaml` contains the database credential,
-organizer tokens, signing secrets and flag; keep it in the private repository.
+Contributed media is stored in `gs://time-guesser-challenge`; the app writes
+through the service-account key embedded in the private `kona.yaml`. Served
+images (`https://storage.googleapis.com/time-guesser-challenge/<id>.jpg`) and
+summary thumbs (`thumb-<id>.jpg`) are public. Raw originals live under
+`raw/<id>.<ext>` and are only protected by their random UUID.
+
+PostgreSQL still uses `emptyDir`, so a pod recreation resets the image rows,
+sessions and points while the GCS objects remain orphaned. The database
+persistence fix is still the PVC variant from PR #41 or an external Postgres.
+Rotate the GCS service-account key after the event; the private `kona.yaml`
+also contains the database credential, organizer tokens, signing secrets and
+flag.
 
 ---
 

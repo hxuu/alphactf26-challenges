@@ -8,7 +8,7 @@ description: |-
 
   Flag format: `Alphactf{...}`
 flag_file: flag.txt
-hidden: true
+hidden: false
 points: {initial: 500, minimum: 100}
 tags: [easy]
 precompressed:

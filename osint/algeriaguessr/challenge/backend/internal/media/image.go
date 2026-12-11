@@ -20,9 +20,6 @@ import (
 // JPEG/PNG/WebP image.
 var ErrUnsupportedFormat = errors.New("unsupported image format")
 
-// ErrTooSmall is returned when the long edge is below IMAGE_MIN_RAW_EDGE_PX.
-var ErrTooSmall = fmt.Errorf("image long edge must be at least %d px", config.ImageMinRawEdgePx)
-
 // ErrTooManyPixels blocks decompression bombs before a full decode. This is a
 // defensive infrastructure limit, not a game rule; 50 MP covers every current
 // phone camera while keeping one decode comfortably bounded.
@@ -94,10 +91,11 @@ func DecodeUpload(raw []byte) (*Decoded, error) {
 	}, nil
 }
 
-// ValidateRawDimensions enforces the hard 1200 px long-edge minimum.
+// ValidateRawDimensions keeps only a sanity floor: contributors may upload old
+// archive scans or phone crops of any size, and the reviewer sees the dimensions.
 func ValidateRawDimensions(d *Decoded) error {
-	if d.LongEdge() < config.ImageMinRawEdgePx {
-		return ErrTooSmall
+	if d.Width < 1 || d.Height < 1 {
+		return ErrUnsupportedFormat
 	}
 	return nil
 }

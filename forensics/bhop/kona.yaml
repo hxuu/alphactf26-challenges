@@ -1,0 +1,18 @@
+challenges:
+  - category: forensics
+    name: bhop
+    author: graychi
+    description: |-
+      Check out our cs1.6 deathmatch server!
+
+      > [!CONNECTION]
+      > connect 5.182.33.151:27015
+
+      Flag format: Alphactf{...}
+    hidden: false
+    flags:
+      rctf: "Alphactf{1_h0P3_y0u_4R3_4_KZ_Pl4y3r_0r_M4yB3_Bh0P!?!?!?_Pl4yer!}"
+
+    scoring:
+      initialValue: 1000
+      minimumValue: 100

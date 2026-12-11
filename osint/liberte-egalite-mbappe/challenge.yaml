@@ -1,0 +1,21 @@
+type: attachments
+name: "Liberté, Égalité, Mbappé"
+author: Denzeno
+description: |-
+  France remembers those who served beneath its flag. Yet some stories remain hidden in the archives of history.
+
+  Abderrahmane Ben Hamou
+
+  A soldier of the 54ème R.A.D.
+
+  The photograph is your first clue.
+
+  Your Mission: Uncover the ID associated with his final resting place and determine the exact date of his death.
+
+  Flag Format: `Alphactf{memorial-id_DD/MM/YYYY}`
+flag_file: flag.txt
+hidden: false
+points: {initial: 500, minimum: 100}
+tags: [osint, easy]
+attachments:
+- dist/grave_year_section.jpeg

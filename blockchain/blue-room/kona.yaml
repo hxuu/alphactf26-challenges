@@ -10,7 +10,7 @@ challenges:
     > [!CONNECTION]
 
     > nc app.alpha.openscaler.net 9384'
-  hidden: true
+  hidden: false
   flags:
     rctf: Alphactf{golnalek_jib_m3ak_scalope___://///}
   scoring:

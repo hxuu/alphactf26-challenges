@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Marker } from "maplibre-gl";
 import { createPinElement, useMap } from "./useMap";
 import type { LatLng } from "./PinMap";
+import { WORLD_CENTER, WORLD_INITIAL_ZOOM } from "../contracts/geo";
 
 interface PinPickerMapProps {
   pin?: LatLng | null;
@@ -27,7 +28,7 @@ export function PinPickerMap({
   focus,
   testId = "pin-picker-map",
 }: PinPickerMapProps) {
-  const { containerRef, runtime } = useMap({ center: [2.7, 28.2], zoom: 4.3, interactive: true });
+  const { containerRef, runtime } = useMap({ center: WORLD_CENTER, zoom: WORLD_INITIAL_ZOOM, interactive: true });
   const pinMarkerRef = useRef<Marker | null>(null);
   const exifMarkerRef = useRef<Marker | null>(null);
   const onChangeRef = useRef(onChange);

@@ -1,0 +1,30 @@
+Ghostline / Port Meridian
+
+The car is adapted from Car Concept.
+Copyright 2024 Darmstadt Graphics Group GmbH. Model and textures by Eric
+Chadwick, based on the public-domain concept vehicle by Unity Fan.
+Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Changes: exterior geometry simplified and converted to the game mesh format,
+materials repainted for the dock lighting, original textures omitted.
+
+Industrial Sunset panorama by Sergej Majboroda / Poly Haven
+https://polyhaven.com/a/industrial_sunset
+Asphalt 04 surface / Poly Haven
+https://polyhaven.com/a/asphalt_04
+Both are distributed under CC0 1.0. Images resized for real-time rendering.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The harbor layout, industrial structures, lighting, signage and presentation
+are authored for Ghostline.
+
+Photographed dock surfaces from Poly Haven, resized and packed into one atlas.
+Container Side and Precast Concrete Wall by Dimitrios Savva.
+Worn Corrugated Iron photographed by Dimitrios Savva, processed by Jenelle van Heerden.
+Rusty Metal Shutter by Charlotte Baglioni.
+https://polyhaven.com/a/container_side
+https://polyhaven.com/a/precast_concrete_wall
+https://polyhaven.com/a/worn_corrugated_iron
+https://polyhaven.com/a/rusty_metal_shutter
+License: CC0 1.0.

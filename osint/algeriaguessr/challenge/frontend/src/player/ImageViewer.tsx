@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ImageOff, Minus, Plus, RotateCcw } from "lucide-react";
 import { ZOOM_MAX } from "../contracts/constants";
 import { useElementSize, useReducedMotion } from "../components/hooks";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
@@ -135,11 +134,11 @@ export function ImageViewer({ url, width, height, loading, error, controls = tru
   };
 
   return (
-    <div className="image-viewer flex h-full min-h-0 flex-col">
+    <div className="image-viewer relative h-full min-h-0">
       <div
         ref={assignRef}
         className={cn(
-          "image-viewer-stage relative flex min-h-0 flex-1 touch-none select-none items-center justify-center overflow-hidden bg-[#ebe5d7]",
+          "image-viewer-stage absolute inset-0 flex touch-none select-none items-center justify-center overflow-hidden bg-[#e8e2d4]",
           scale > 1 ? "is-zoomed cursor-grabbing" : "cursor-grab",
         )}
         onPointerDown={(event) => {
@@ -209,24 +208,17 @@ export function ImageViewer({ url, width, height, loading, error, controls = tru
             />
           </div>
         ) : (
-          <div className="image-placeholder flex max-w-md flex-col items-center gap-2.5 px-8 text-center text-foreground/80">
+          <div className="image-placeholder flex max-w-sm flex-col items-center gap-2 px-8 text-center">
             {error ? (
               <>
-                <span className="grid size-11 place-items-center rounded-xl border border-foreground/10 bg-foreground/5">
-                  <ImageOff className="size-5" aria-hidden="true" />
-                </span>
-                <strong className="text-sm font-medium text-foreground">Photo unavailable</strong>
-                <span className="text-xs leading-relaxed text-muted-foreground">{error}</span>
+                <ImageOff className="size-5 text-muted-foreground" aria-hidden="true" />
+                <strong className="text-[13px] font-medium">Photo unavailable</strong>
+                <span className="text-[11px] text-muted-foreground">{error}</span>
               </>
             ) : (
               <>
                 <Spinner className="size-5 text-gold" />
-                <strong className="text-sm font-medium text-foreground">
-                  {loading ? "Decrypting photo…" : "Waiting for the round to start…"}
-                </strong>
-                <span className="text-xs leading-relaxed text-muted-foreground">
-                  The encrypted image unlocks at round start for every team.
-                </span>
+                <strong className="text-[13px] font-medium">{loading ? "Unlocking photo" : "Photo loading"}</strong>
               </>
             )}
           </div>
@@ -234,15 +226,14 @@ export function ImageViewer({ url, width, height, loading, error, controls = tru
       </div>
 
       {controls ? (
-        <div className="image-toolbar flex flex-none flex-wrap items-center gap-2 border-t border-border/70 bg-card px-3 py-1.5">
-          <Badge
-            variant="outline"
-            className="zoom-level h-5 min-w-9 justify-center border-border/80 bg-muted/40 px-1.5 font-data text-[10px] tabular-nums text-foreground"
-            data-testid="zoom-level"
-          >
-            {scale.toFixed(scale === 1 ? 0 : 1)}x
-          </Badge>
-          <div className="image-toolbar-buttons ml-auto flex items-center gap-0.5">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-between p-3">
+          <div className="image-toolbar pointer-events-auto flex items-center gap-0.5 rounded-lg border border-border/70 bg-card/90 px-0.5 py-0.5 shadow-sm backdrop-blur">
+            <span
+              className="zoom-level min-w-10 px-1.5 text-center font-data text-[10px] tabular-nums text-muted-foreground"
+              data-testid="zoom-level"
+            >
+              {scale.toFixed(scale === 1 ? 0 : 1)}x
+            </span>
             <Button
               variant="ghost"
               size="icon-xs"
@@ -265,9 +256,6 @@ export function ImageViewer({ url, width, height, loading, error, controls = tru
               <Plus className="size-3.5" aria-hidden="true" />
             </Button>
           </div>
-          <span className="hidden font-data text-[9px] uppercase tracking-[0.06em] text-muted-foreground xl:inline">
-            Wheel to zoom · drag to pan
-          </span>
         </div>
       ) : null}
     </div>

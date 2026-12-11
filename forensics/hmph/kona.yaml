@@ -1,0 +1,23 @@
+challenges:
+  - category: forensics
+    name: Hmph
+    author: graychi
+    description: |
+      Our EDR flagged and deleted a suspicious executable from an employee's
+      workstation before anyone could grab a copy. The binary is gone - but the
+      host still remembers that it ran. We pulled the application-compatibility
+      artifact during triage.
+
+      Figure out what the thing was, and finish what it started.
+
+      Download :
+      https://mega.nz/file/xRF13KxC#_sqvXhqukAaC1zI7QxqsGvXDnEhpONSdjiusmIBI_X8
+
+      Flag format: Alphactf{...}
+    hidden: false
+    flags:
+      rctf: "Alphactf{Hehe_d1d_Y0u_r3AllY_tH1nK_W3_wiLL_g1v3_u_A_F1L3}"
+
+    scoring:
+      initialValue: 500
+      minimumValue: 100

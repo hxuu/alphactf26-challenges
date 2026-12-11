@@ -1,0 +1,13 @@
+type: attachments
+name: Crazy Encryptor
+author: RedhaIWNL
+description: |-
+  We found this encryptor on a suspect's machine, along with a single file it produced. Run it with a sample string. The constants inside should look familiar, so work out the algorithm and recover the flag.
+flag_file: flag.txt
+hidden: false
+tags:
+  - easy
+  - rev
+attachments:
+  - dist/crazy_encryptor
+  - dist/enc_flag.txt

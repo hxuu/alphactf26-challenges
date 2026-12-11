@@ -22,8 +22,6 @@ The app is a single Go binary plus built static assets.
 | `DATABASE_URL` | PostgreSQL DSN |
 | `DATA_DIR` | Persistent media directory |
 | `FRONTEND_DIR` | Built SPA directory |
-| `TILES_PATH` | Algeria PMTiles path |
-| `GLYPHS_DIR` | Map glyph directory |
 | `FLAG` | Static challenge flag |
 | `ADMIN_TOKEN` | Organizer console login |
 | `STAGE_DISPLAY_TOKEN` | `/stage` login |
@@ -47,12 +45,11 @@ tokens are private environment values in `kona.yaml`; keep the `FLAG` value and
 
 ## Volumes
 
-- `/data` — raw, served and thumbnail images (`emptyDir` today).
-- PostgreSQL data — the database container's `emptyDir` today.
+- `/data` — raw, served and thumbnail images (`algeriaguessr-media` PVC).
+- PostgreSQL data — the database container's data volume (`algeriaguessr-db-data` PVC).
 
-The shared deployer service account cannot manage PersistentVolumeClaims, so
-the current native config uses bounded `emptyDir` volumes. They survive
-container restarts in the same pod but are lost if the pod is recreated. Ask
-infrastructure to add PVC/RBAC support and switch both volumes to PVCs before
-the event. Back up the database and media between sessions once persistent
-storage is available.
+Both persistent volumes are declared as PersistentVolumeClaims in `kona.yaml`
+so contributed photos, sessions and points survive UI redeploys and pod
+recreation. The cluster must be able to provision/bind these PVCs (StorageClass
+and deployer RBAC as required by the environment). Back up the database and
+media between sessions.

@@ -1,0 +1,18 @@
+type: static
+name: HackBack
+author: F0DH1L
+description: |-
+  Hey Victim,
+
+  I hope you are doing well (though I'm sure you're not xd).
+
+  We have officially hacked you.
+
+  Now, you will hand this over to an investigator (but trust me, he won't be able to help you).
+
+  To recover your data, you need to find us. We don't want money from you; we believe you are a talented person, and we want you to be part of our team. Find us, and I'm sure you will.
+
+  Cordially,
+  Toyor Al Jannah
+flag_file: flag.txt
+hidden: false

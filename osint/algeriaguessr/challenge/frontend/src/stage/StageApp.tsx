@@ -80,9 +80,6 @@ export default function StageApp() {
                 <MonitorPlay className="size-3.5 text-primary" aria-hidden="true" />
                 Local Dev Quick-Login
               </strong>
-              <Badge variant="secondary" className="h-5 px-2 font-data text-[9px] uppercase tracking-[0.06em] text-muted-foreground">
-                No passwords
-              </Badge>
             </div>
             <Separator />
             <div className="grid gap-1.5 sm:grid-cols-2">
@@ -263,7 +260,7 @@ function StageView({ onLogout }: { onLogout: () => void }) {
               Next session
             </span>
             <h1 className="mt-3 max-w-[22ch] text-balance font-display text-[clamp(54px,5.8vw,96px)] leading-[0.95] tracking-[-0.03em]">
-              {game.title ?? "AlgeriaGuessr"}
+              {game.title ?? "AlphaGuesser"}
             </h1>
             <div className="stage-countdown-meta mt-4 flex flex-wrap items-center gap-3 font-data text-xs uppercase tracking-[0.12em] text-muted-foreground">
               <span>{game.budget ?? 0} CTF points</span>
@@ -585,10 +582,10 @@ function StageLobby({ game }: { game: ReturnType<typeof useLiveGame> }) {
           AlphaCTF 2026 / ESI-SBA
         </span>
         <h1 className="stage-lobby-title mt-3 font-display text-[clamp(84px,8.5vw,150px)] leading-[0.82] tracking-[-0.055em]">
-          Algeria<span className="text-gold">Guessr</span>
+          Alpha<span className="text-gold">Guesser</span>
         </h1>
         <p className="stage-tagline mt-5 max-w-[780px] text-[clamp(20px,1.8vw,30px)] leading-[1.28] text-muted-foreground">
-          One Algerian photo. Sixteen teams. A pin and a year.
+          One photo. Sixteen teams. A pin and a year.
         </p>
 
         {featured ? (

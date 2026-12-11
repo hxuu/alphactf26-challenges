@@ -1,0 +1,4 @@
+post_install() {
+	cp /usr/share/alpha-motd/banner.txt /etc/motd
+	echo "alpha-motd: login banner updated"
+}

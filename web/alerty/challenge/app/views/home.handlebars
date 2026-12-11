@@ -1,0 +1,73 @@
+<section class="hero" data-enter aria-labelledby="hero-h">
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="pill"><img src="/discord.svg" alt="" width="16" height="16" />Works with any Discord webhook</p>
+      <h1 id="hero-h"><span class="line">Discord alerts</span> <span class="line">for on-call teams</span></h1>
+      <p class="lead">Write what broke, pick a severity and paste your channel's webhook. Alerty posts one formatted line, so the team sees it in the channel they already watch.</p>
+      <ul class="facts">
+        <li><strong>3</strong> severity levels</li>
+        <li><strong>1</strong> message per alert</li>
+        <li><strong>0</strong> accounts to create</li>
+      </ul>
+    </div>
+
+    <div class="app-frame" role="group" aria-label="Alerty composer">
+      <div class="app-frame__bar">
+        <span class="app-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="app-frame__title">New alert</span>
+      </div>
+
+      <div class="app-frame__body">
+        {{#if error}}
+        <p class="banner banner--error" role="alert"><strong>Not sent.</strong> {{error}}</p>
+        {{/if}}
+        {{#if success}}
+        <p class="banner banner--ok" role="status"><strong>Sent.</strong> {{success}}</p>
+        {{/if}}
+
+        <form method="POST" action="/alert" class="form" id="alert-form">
+          <div class="field">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" placeholder="Checkout API down" autocomplete="off" required />
+          </div>
+
+          <div class="field">
+            <label for="message">What happened</label>
+            <textarea id="message" name="message" rows="3" placeholder="5xx on every request since 14:02" required></textarea>
+          </div>
+
+          <fieldset class="field">
+            <legend>Severity</legend>
+            <div class="seg">
+              <label class="seg__opt" data-sev="info"><input type="radio" name="severity" value="INFO" required checked /><span>Info</span></label>
+              <label class="seg__opt" data-sev="warning"><input type="radio" name="severity" value="WARNING" /><span>Warning</span></label>
+              <label class="seg__opt" data-sev="critical"><input type="radio" name="severity" value="CRITICAL" /><span>Critical</span></label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="webhookUrl">Discord webhook URL</label>
+            <input type="url" id="webhookUrl" name="webhookUrl" placeholder="https://discord.com/api/webhooks/…" autocomplete="off" required />
+          </div>
+
+          <button type="submit" class="btn btn--primary">Send alert
+            <svg class="m-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+
+        <div class="preview" aria-live="polite">
+          <div class="preview__head"><img src="/discord.svg" alt="Discord" width="16" height="16" /><span>#incidents</span></div>
+          <div class="preview__msg">
+            <img class="preview__avatar" src="/logo.svg" alt="" width="32" height="32" />
+            <div>
+              <p class="preview__who">Alerty <span class="tag">App</span></p>
+              <p class="preview__text"><span id="pv-sev" class="sev sev--info">[INFO]</span> <span id="pv-body">Checkout API down: 5xx on every request since 14:02</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="/preview.js"></script>

@@ -1,0 +1,30 @@
+challenges:
+- category: machine
+  name: Xiaokui
+  author: kanyo
+  description: Do you know where this is running?
+  hidden: false
+  flags:
+    rctf: Alphactf{you_h4ve_become_7he_4s7ron4u7e}
+  scoring:
+    initialValue: 500
+    minimumValue: 100
+  tags:
+  - medium
+  - cloud
+  instancerConfig:
+    instancer: xiaokui
+    challengeIntegrationId: xiaokui
+    timeoutMilliseconds: 3600000
+    # rCTF's docker-instancer schema needs one service; the adapter ignores it and runs its own stack.
+    config:
+      services:
+        app:
+          image: traefik/whoami:latest
+    expose:
+    - kind: http
+      hostPrefix: log
+      containerName: app
+      containerPort: 80
+      shouldDisplay: true
+      title: Log Archive

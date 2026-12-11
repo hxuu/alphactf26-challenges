@@ -1,10 +1,10 @@
 type: shared-pwn
-name: calculator
+name: alla hassiba
 author: N0V4
 description: |-
-  I built a calculator that only does math. No funny business, I stripped out everything dangerous. Go ahead, try to break it.
+  alla hassiba bassita
 flag_file: flag.txt
-hidden: true
+hidden: false
 points: {initial: 500, minimum: 100}
 tags: [easy]
 port: 1337

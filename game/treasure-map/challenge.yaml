@@ -2,12 +2,12 @@ type: static
 name: Treasure Map
 author: kanyo
 description: |-
-  An old friend swears they buried treasure on de_dust2. They never said where.
+  mal3abtich fi soghrek ?
 
   Join the server and dig it up.
 
   > [!CONNECTION]
   > connect 213.199.50.44:27015
 flag_file: flag.txt
-hidden: true
+hidden: false
 tags: [medium]

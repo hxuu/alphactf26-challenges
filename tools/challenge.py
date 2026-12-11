@@ -69,7 +69,7 @@ def compile_config(p, *, local=False):
     c = load(p/'challenge.yaml')
     require(isinstance(c,dict), 'Expected a YAML mapping')
     require(not p.name.endswith('-backend') or not (p.parent/p.name[:-8]/'sidecar').exists(),'Slug conflicts with a multi-container backend image')
-    allowed={'name','author','description','flag','type','hidden','tags','points','port','replicas','timeout_minutes','public_udp_port','env','resources','attachments','admin_bot','profile','release_time','flag_file','precompressed','eligible_for_tiebreaks','sidecar_port','exposure','egress'}
+    allowed={'name','author','description','flag','type','hidden','tags','points','port','replicas','timeout_minutes','public_udp_port','env','resources','attachments','admin_bot','profile','release_time','flag_file','precompressed','eligible_for_tiebreaks','sidecar_port','exposure','egress','read_only_root_filesystem'}
     require(not (set(c)-allowed), f'Unknown keys: {set(c)-allowed}')
     kind=c.get('type'); require(kind in KINDS, f'type must be one of {KINDS}')
     for k in ('name','author','description'):
@@ -124,7 +124,7 @@ def compile_config(p, *, local=False):
         if precompressed: ch['attachments']['preCompressed']=precompressed
     out={'challenges':[ch]}
     if kind in ('static','attachments'):
-        require(not set(c)&{'port','replicas','timeout_minutes','public_udp_port','env','resources','admin_bot','profile','sidecar_port','exposure'},'Container options not supported for static types'); return out
+        require(not set(c)&{'port','replicas','timeout_minutes','public_udp_port','env','resources','admin_bot','profile','sidecar_port','exposure','egress','read_only_root_filesystem'},'Container options not supported for static types'); return out
     require((p/'challenge/Dockerfile').is_file() and (p/'challenge/Dockerfile').absolute()==(p/'challenge/Dockerfile').resolve(),'Missing or symlinked challenge/Dockerfile')
     shared=kind.startswith('shared-'); udp=kind=='shared-udp'; web='web' in kind
     exposure=c.get('exposure','https' if web else 'udp' if udp else 'tcp-ssl')
@@ -146,6 +146,8 @@ def compile_config(p, *, local=False):
     if udp: require(replicas==1,'UDP template supports one replica')
     egress=c.get('egress', False)
     require(type(egress) is bool, 'egress must be boolean')
+    read_only_root = c.get('read_only_root_filesystem', True)
+    require(type(read_only_root) is bool, 'read_only_root_filesystem must be boolean')
     profile=c.get('profile','standard'); require(profile in cfg['profiles'],'Unknown resource profile')
     require(not ('profile' in c and 'resources' in c),'Choose profile or explicit resources, not both')
     resources=c.get('resources',cfg['profiles'][profile])
@@ -165,7 +167,7 @@ def compile_config(p, *, local=False):
     require(not set(env)&{'FLAG','PORT','BACKEND_URL'},'FLAG, PORT and BACKEND_URL are reserved')
     require(all(re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*',k) for k in env),'Invalid env variable name')
     image="{{ images['"+ident+"'] }}"
-    container={'name':'app','image':image,'imagePullPolicy':'Always','ports':[{'containerPort':port,'protocol':'UDP' if udp else 'TCP'}],'env':[{'name':'FLAG','value':c['flag']},{'name':'PORT','value':str(port)}]+[{'name':k,'value':v} for k,v in env.items()],'resources':resources,'securityContext':{'runAsUser':10001,'runAsGroup':10001,'runAsNonRoot':True,'allowPrivilegeEscalation':False,'readOnlyRootFilesystem':True,'capabilities':{'drop':['ALL']},'seccompProfile':{'type':'RuntimeDefault'}},'volumeMounts':[{'name':'tmp','mountPath':'/tmp'}]}
+    container={'name':'app','image':image,'imagePullPolicy':'Always','ports':[{'containerPort':port,'protocol':'UDP' if udp else 'TCP'}],'env':[{'name':'FLAG','value':c['flag']},{'name':'PORT','value':str(port)}]+[{'name':k,'value':v} for k,v in env.items()],'resources':resources,'securityContext':{'runAsUser':10001,'runAsGroup':10001,'runAsNonRoot':True,'allowPrivilegeEscalation':False,'readOnlyRootFilesystem':read_only_root,'capabilities':{'drop':['ALL']},'seccompProfile':{'type':'RuntimeDefault'}},'volumeMounts':[{'name':'tmp','mountPath':'/tmp'}]}
     if not udp: container['readinessProbe']={'tcpSocket':{'port':port},'initialDelaySeconds':2,'periodSeconds':3}
     pod={'automountServiceAccountToken':False,'enableServiceLinks':False,'containers':[container],'volumes':[{'name':'tmp','emptyDir':{'sizeLimit':'64Mi'}}]}
     out['deployment']={'images':[{'path':'challenge','name':ident,'tag':'latest','registryName':REGISTRY,'platform':cfg['platform']}]}

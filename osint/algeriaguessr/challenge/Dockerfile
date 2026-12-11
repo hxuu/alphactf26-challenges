@@ -7,18 +7,13 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
-FROM golang:1.24-alpine AS gobuild
+FROM golang:1.26-alpine AS gobuild
 RUN apk add --no-cache git
 WORKDIR /src
 COPY backend/go.mod backend/go.sum ./
 RUN go mod download
 COPY backend/ ./
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/server ./cmd/server
-
-FROM alpine:3.22 AS assets
-RUN apk add --no-cache bash curl tar
-COPY scripts/fetch-assets.sh /tmp/fetch-assets.sh
-RUN DATA_DIR=/assets bash /tmp/fetch-assets.sh
 
 FROM alpine:3.22
 RUN apk add --no-cache ca-certificates \
@@ -29,13 +24,9 @@ RUN apk add --no-cache ca-certificates \
 WORKDIR /app
 COPY --from=gobuild /out/server /app/server
 COPY --from=web /web/dist /app/web
-COPY --from=assets /assets/tiles/algeria.pmtiles /app/tiles/algeria.pmtiles
-COPY --from=assets /assets/glyphs /app/glyphs
 ENV PORT=8080 \
     FRONTEND_DIR=/app/web \
-    DATA_DIR=/data \
-    TILES_PATH=/app/tiles/algeria.pmtiles \
-    GLYPHS_DIR=/app/glyphs
+    DATA_DIR=/data
 EXPOSE 8080
 USER 10001:10001
 ENTRYPOINT ["/app/server"]

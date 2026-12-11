@@ -1,0 +1,10 @@
+type: attachments
+name: "La Casa de Cifrado"
+author: b4k1r0u
+description: "the professor 9ari danya mchi la fac , solve all missions to get the flag -_-"
+flag_file: flag.txt
+hidden: false
+points: { initial: 500, minimum: 100 }
+tags: [medium]
+attachments:
+  - dist/La_Casa_De_Cifrado.zip

@@ -48,10 +48,18 @@ type App struct {
 func New(ctx context.Context, deps *core.Deps) (*App, error) {
 	a := &App{deps: deps}
 
-	store, err := media.NewStore(deps.Config.DataDir)
+	var store *media.Store
+	var err error
+	switch deps.Config.MediaBackend {
+	case "gcs":
+		store, err = media.NewGCSStore(deps.Config.GCSBucket, deps.Config.GCSCredentialsFile, deps.Config.GCSPublicBase)
+	default:
+		store, err = media.NewStore(deps.Config.DataDir)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("media store: %w", err)
 	}
+	deps.Logger.Info("media store", "backend", deps.Config.MediaBackend, "bucket", deps.Config.GCSBucket)
 	signer, err := media.NewSigner(deps.Config.Platform.ImageSigningSecret)
 	if err != nil {
 		return nil, fmt.Errorf("media signer: %w", err)

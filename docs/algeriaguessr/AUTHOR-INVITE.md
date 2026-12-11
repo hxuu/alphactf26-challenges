@@ -4,11 +4,11 @@ Replace the bracketed text.
 
 ---
 
-**Subject: Help build AlgeriaGuessr — photo contributions**
+**Subject: Help build AlphaGuesser — photo contributions**
 
 Hi [name],
 
-We are building **AlgeriaGuessr**, the live Algerian OSINT game for AlphaCTF.
+We are building **AlphaGuesser**, the live worldwide OSINT game for AlphaCTF.
 Every team sees the same photo, pins the camera location and guesses the year.
 We need your help with the photo pool.
 
@@ -19,10 +19,10 @@ Enter your contributor name on the page. No account or token is needed.
 
 For each photo, please provide:
 
-- the photo file: JPG, PNG or WebP, max 25 MB, at least 1200 px on the long edge;
+- the photo file: JPG, PNG or WebP, max 25 MB, any resolution;
 - the exact camera position: click the spot where the camera stood, not the subject;
 - the exact year: four digits, no "circa";
-- the wilaya and a short place name;
+- the country and a short place name;
 - a short evidence note: a landmark, archive caption, date stamp or street
   geometry that proves the place and year;
 - the source type, and a source URL for internet finds;
@@ -36,7 +36,7 @@ A second organizer reviews every upload. The status appears in **My
 submissions**. If a photo is rejected, read the reviewer note before
 re-submitting.
 
-Aim for **3–10 photos per author**. We especially need coverage outside Algiers
+Aim for **3–10 photos per author**. We especially need coverage across the world
 and across different decades.
 
 Thank you,  
@@ -46,9 +46,9 @@ Thank you,
 
 ## Short version for a group chat
 
-> We need Algerian photos for the live AlgeriaGuessr game. Contribute at
+> We need photos from around the world for the live AlphaGuesser game. Contribute at
 > `https://algeriaguessr.challs.alphabit.club:9092/contribute` and enter your
 > contributor name. No token is needed. Each upload needs the exact camera pin, exact year,
-> wilaya, place name, a short evidence note, the source type and the rights
+> country, place name, a short evidence note, the source type and the rights
 > checklist. No private faces, plates or sensitive sites. Original and family
-> photos are best. 3–10 photos per author, especially outside Algiers.
+> photos are best. 3–10 photos per author, especially across the world.

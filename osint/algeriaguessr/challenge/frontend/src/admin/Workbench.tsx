@@ -14,8 +14,8 @@ import {
 } from "lucide-react";
 import { api, ApiError, errorMessage } from "../net/api";
 import { formatDateTime, formatDistance } from "../net/format";
-import { haversineKm, isInsideAlgeria } from "../net/geo";
-import { WILAYAS } from "../contracts/wilayas";
+import { haversineKm, isInsideWorld } from "../net/geo";
+import { CONTINENT_LABELS, CONTINENT_ORDER, COUNTRIES, COUNTRY_BY_CODE } from "../contracts/countries";
 import { Modal } from "../components/Modal";
 import { ReasonDialog } from "../components/ReasonDialog";
 import { ToastHost, useToasts } from "../components/Toasts";
@@ -53,7 +53,7 @@ import {
   type PoolSummary,
 } from "./types";
 import { flagText } from "../contribute/types";
-import { normalizePoolSummary } from "./utils";
+import { countryLabel, normalizePoolSummary } from "./utils";
 
 type Tab = "PENDING_REVIEW" | "READY";
 type ActionKind = "approve" | "reject" | "retire";
@@ -71,8 +71,6 @@ const STATUS_TONE: Record<string, string> = {
   REJECTED: "border-destructive/25 bg-destructive/10 text-destructive",
   RETIRED: "border-border bg-secondary text-muted-foreground",
 };
-
-const REGIONS = ["north", "highlands", "kabylie", "constantine_area", "oran_area", "south", "deep_sahara"];
 
 interface Corrections {
   lat: string;
@@ -116,8 +114,8 @@ export function Workbench({ adminName }: { adminName: string }) {
   const [corrections, setCorrections] = useState<Corrections>(correctionsFrom(null));
   const [reviewer, setReviewer] = useState(adminName);
   const [query, setQuery] = useState("");
-  const [wilaya, setWilaya] = useState("");
-  const [region, setRegion] = useState("");
+  const [countryCode, setCountryCode] = useState("");
+  const [continent, setContinent] = useState("");
   const [action, setAction] = useState<ActionKind | null>(null);
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -144,8 +142,8 @@ export function Workbench({ adminName }: { adminName: string }) {
     try {
       const params = new URLSearchParams({ status: tab });
       if (query.trim()) params.set("q", query.trim());
-      if (wilaya) params.set("wilaya", wilaya);
-      if (region) params.set("region", region);
+      if (countryCode) params.set("wilaya", countryCode);
+      if (continent) params.set("region", continent);
       const response = await api<{ images: AdminImage[] }>(`/api/admin/images?${params.toString()}`);
       const images = response.images ?? [];
       setRows(images);
@@ -158,7 +156,7 @@ export function Workbench({ adminName }: { adminName: string }) {
     } finally {
       setRowsLoading(false);
     }
-  }, [tab, query, wilaya, region]);
+  }, [tab, query, countryCode, continent]);
 
   useEffect(() => {
     void loadRows();
@@ -256,16 +254,16 @@ export function Workbench({ adminName }: { adminName: string }) {
     const year = numberOrNull(corrections.year);
     const wilayaCode = numberOrNull(corrections.wilaya);
     if (action === "approve") {
-      if (lat === null || lng === null || !isInsideAlgeria({ lat, lng })) {
-        setActionError("Approved camera pin must be inside Algeria.");
+      if (lat === null || lng === null || !isInsideWorld({ lat, lng })) {
+        setActionError("Approved camera pin must be somewhere on Earth.");
         return;
       }
       if (year === null || !Number.isInteger(year)) {
         setActionError("Approved year must be an exact integer.");
         return;
       }
-      if (wilayaCode === null || wilayaCode < 1 || wilayaCode > 58) {
-        setActionError("Approved wilaya must be 1–58.");
+      if (wilayaCode === null || !COUNTRY_BY_CODE.has(wilayaCode)) {
+        setActionError("Approved country is required.");
         return;
       }
       if (corrections.place_name.trim().length < 2) {
@@ -392,28 +390,28 @@ export function Workbench({ adminName }: { adminName: string }) {
                   />
                 </InputGroup>
                 <div className="grid grid-cols-2 gap-2">
-                  <Select value={wilaya || "all"} onValueChange={(value) => setWilaya(value === "all" ? "" : value)}>
-                    <SelectTrigger className="h-8 w-full" aria-label="Filter by wilaya">
-                      <SelectValue placeholder="All wilayas" />
+                  <Select value={countryCode || "all"} onValueChange={(value) => setCountryCode(value === "all" ? "" : value)}>
+                    <SelectTrigger className="h-8 w-full" aria-label="Filter by country">
+                      <SelectValue placeholder="All countries" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All wilayas</SelectItem>
-                      {WILAYAS.map((item) => (
+                      <SelectItem value="all">All countries</SelectItem>
+                      {COUNTRIES.map((item) => (
                         <SelectItem key={item.code} value={String(item.code)}>
-                          {String(item.code).padStart(2, "0")} {item.name}
+                          {String(item.code).padStart(3, "0")} {item.name}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  <Select value={region || "all"} onValueChange={(value) => setRegion(value === "all" ? "" : value)}>
-                    <SelectTrigger className="h-8 w-full" aria-label="Filter by region">
-                      <SelectValue placeholder="All regions" />
+                  <Select value={continent || "all"} onValueChange={(value) => setContinent(value === "all" ? "" : value)}>
+                    <SelectTrigger className="h-8 w-full" aria-label="Filter by continent">
+                      <SelectValue placeholder="All continents" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All regions</SelectItem>
-                      {REGIONS.map((key) => (
-                        <SelectItem key={key} value={key}>
-                          <span className="capitalize">{key.replace(/_/g, " ")}</span>
+                      <SelectItem value="all">All continents</SelectItem>
+                      {CONTINENT_ORDER.map((key) => (
+                        <SelectItem key={key} value={CONTINENT_LABELS[key]}>
+                          {CONTINENT_LABELS[key]}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -483,7 +481,7 @@ export function Workbench({ adminName }: { adminName: string }) {
                               </Badge>
                             </span>
                             <span className="queue-item-meta mt-0.5 block truncate font-data text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
-                              {String(row.wilaya).padStart(2, "0")} / {row.author || "unknown"} / {formatDateTime(row.created_at)}
+                              {countryLabel(String(row.wilaya))} / {row.author || "unknown"} / {formatDateTime(row.created_at)}
                             </span>
                             <span
                               className={cn(
@@ -747,7 +745,7 @@ export function Workbench({ adminName }: { adminName: string }) {
                               className="font-data"
                               value={corrections.lat}
                               onChange={(event) => setCorrection("lat", event.target.value)}
-                              placeholder="36.7538"
+                              placeholder="48.8566"
                             />
                           </Field>
                           <Field>
@@ -757,7 +755,7 @@ export function Workbench({ adminName }: { adminName: string }) {
                               className="font-data"
                               value={corrections.lng}
                               onChange={(event) => setCorrection("lng", event.target.value)}
-                              placeholder="3.0588"
+                              placeholder="2.3522"
                             />
                           </Field>
                           <Field>
@@ -772,7 +770,7 @@ export function Workbench({ adminName }: { adminName: string }) {
                             />
                           </Field>
                           <Field>
-                            <FieldLabel htmlFor="corr-wilaya">Wilaya</FieldLabel>
+                            <FieldLabel htmlFor="corr-wilaya">Country</FieldLabel>
                             <Select
                               value={corrections.wilaya || "none"}
                               onValueChange={(value) => setCorrection("wilaya", value === "none" ? "" : value)}
@@ -782,9 +780,9 @@ export function Workbench({ adminName }: { adminName: string }) {
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="none">Select…</SelectItem>
-                                {WILAYAS.map((item) => (
+                                {COUNTRIES.map((item) => (
                                   <SelectItem key={item.code} value={String(item.code)}>
-                                    {String(item.code).padStart(2, "0")} {item.name}
+                                    {String(item.code).padStart(3, "0")} {item.name}
                                   </SelectItem>
                                 ))}
                               </SelectContent>

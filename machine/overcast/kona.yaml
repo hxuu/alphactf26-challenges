@@ -1,0 +1,40 @@
+challenges:
+  - category: machine
+    name: Overcast
+    author: kanyo
+    description: Found some trendy shit.
+    hidden: false
+    flags:
+      rctf: Alphactf{d1d_j00_3nj0y_th3_r1d3}
+
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+
+    tags:
+      - medium
+      - cloud
+
+    instancerConfig:
+      instancer: overcast
+      challengeIntegrationId: overcast
+      timeoutMilliseconds: 1800000
+      extendable: true
+      # rCTF's docker-instancer schema needs one service; the adapter ignores it and runs its own stack.
+      config:
+        services:
+          app:
+            image: traefik/whoami:latest
+      expose:
+        - kind: http
+          hostPrefix: report
+          containerName: app
+          containerPort: 80
+          shouldDisplay: true
+          title: "Report Builder"
+        - kind: tcp
+          hostPrefix: aws
+          containerName: app
+          containerPort: 4566
+          shouldDisplay: true
+          title: "AWS endpoint (us-east-1)"

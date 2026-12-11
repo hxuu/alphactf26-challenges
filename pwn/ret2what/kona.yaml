@@ -73,6 +73,7 @@ challenges:
                 - DAC_OVERRIDE
                 - SETGID
                 - SETUID
+                - SYS_CHROOT
               seccompProfile:
                 type: RuntimeDefault
             volumeMounts:

@@ -107,13 +107,7 @@ export default function AdminApp() {
                   <Terminal className="size-4 text-primary" aria-hidden="true" />
                   <strong className="text-sm font-semibold">Local Dev Quick-Login</strong>
                 </span>
-                <Badge variant="outline" className="font-data text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
-                  No passwords
-                </Badge>
               </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                Seeded local accounts. Jump straight into a surface without a token.
-              </p>
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   type="button"

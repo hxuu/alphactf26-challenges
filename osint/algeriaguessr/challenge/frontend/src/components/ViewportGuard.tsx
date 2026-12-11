@@ -31,7 +31,7 @@ export function ViewportGuard({ children }: { children: ReactNode }) {
           </CardHeader>
           <CardContent className="space-y-4 text-center">
             <p className="text-sm text-muted-foreground">
-              AlgeriaGuessr needs a viewport 1280 px or wider.
+              AlphaGuesser needs a viewport 1280 px or wider.
             </p>
             <Separator />
             <p className="font-data text-[11px] text-muted-foreground">

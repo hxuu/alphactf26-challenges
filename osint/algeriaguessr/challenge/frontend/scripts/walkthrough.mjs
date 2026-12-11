@@ -1,4 +1,4 @@
-// Combined local acceptance walkthrough for AlgeriaGuessr v2.0.
+// Combined local acceptance walkthrough for AlphaGuesser v2.0.
 // Run from frontend/: node scripts/walkthrough.mjs
 //
 // It drives the real UI for the live match and uses the documented HTTP API
@@ -44,10 +44,10 @@ async function upload(api, buffer, index) {
     multipart: {
       file: { name: `walk-${index}.jpg`, mimeType: "image/jpeg", buffer },
       author: "Walk Operator",
-      true_lat: "36.753800",
-      true_lng: "3.058800",
+      true_lat: "48.856600",
+      true_lng: "2.352200",
       true_year: "1962",
-      wilaya: "16",
+      wilaya: "250",
       place_name: `Walk Place ${index}`,
       source_type: "original_photo",
       evidence_notes: "Walkthrough evidence proving the exact camera position and 1962 archive year.",

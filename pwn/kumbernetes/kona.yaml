@@ -1,0 +1,40 @@
+challenges:
+  - category: pwn
+    name: kumbernetes
+    author: derrm
+    description: |-
+      i always spell it wrong
+
+      Download your kubeconfig from the instancer connection info, then:
+
+      ```sh
+      export KUBECONFIG=/path/to/connection.yaml
+      kubectl auth whoami
+      ```
+    hidden: false
+    flags:
+      rctf: Alphactf{madirch_rohk_fahm_w_tktb_kuberernetes_plugins_whdk}
+
+    scoring:
+      initialValue: 1000
+      minimumValue: 200
+
+    attachments:
+      files:
+        - dist/CSI.MD
+        - dist/csi_volumed.cpp
+      stripComponents: 1
+
+    instancerConfig:
+      instancer: script
+      challengeIntegrationId: dead-resolver-k8s
+      timeoutMilliseconds: 600000
+      extendable: true
+      config: {}
+      expose:
+        - kind: http
+          hostPrefix: kumbernetes
+          containerName: app
+          containerPort: 8080
+          shouldDisplay: true
+          title: Connection info

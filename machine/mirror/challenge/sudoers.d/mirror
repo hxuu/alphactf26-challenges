@@ -1,0 +1,4 @@
+Defaults env_reset
+Defaults env_check -= "TZ"
+Defaults secure_path="/usr/sbin:/usr/bin:/sbin:/bin"
+builder ALL=(root) NOPASSWD: /usr/bin/mirror install *

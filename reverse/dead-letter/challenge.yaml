@@ -1,0 +1,9 @@
+type: attachments
+name: Dead Letter
+author: 4ym3nn
+description: One parcel never left the sorting office. Recover its label.
+flag_file: flag.txt
+hidden: false
+tags: [easy]
+attachments:
+  - dist/dead-letter

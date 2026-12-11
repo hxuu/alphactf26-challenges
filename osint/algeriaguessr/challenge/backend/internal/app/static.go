@@ -52,7 +52,7 @@ func (s *spaHandler) serveIndex(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.WriteHeader(http.StatusServiceUnavailable)
-		_, _ = w.Write([]byte("AlgeriaGuessr API is up, but the frontend build is missing. Run `npm run build` in frontend/ or use the Docker image.\n"))
+		_, _ = w.Write([]byte("AlphaGuesser API is up, but the frontend build is missing. Run `npm run build` in frontend/ or use the Docker image.\n"))
 		return
 	}
 	defer f.Close()

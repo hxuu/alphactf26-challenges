@@ -1,0 +1,2 @@
+alpha-agent ships its configuration in /etc/alpha-agent.conf.
+The daemon itself is deployed separately by the platform team.

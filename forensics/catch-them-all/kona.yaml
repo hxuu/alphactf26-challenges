@@ -1,0 +1,18 @@
+challenges:
+  - category: forensics
+    name: Catch Them All
+    author: graychi
+    description: |-
+      Ot security bla bla, my favourite pokemon is Mewtwo!
+
+      Download ():
+      https://mega.nz/file/cQsiCAxK#YyVblg1Vx-eLF8qp2ShbXLDTb9RTjYCKFPQb0yc0Fvs
+
+      Flag format: Alphactf{...}
+    hidden: false
+    flags:
+      rctf: "Alphactf{P0k3mOn_g0tT4_C4tch_Th3m_4ll!!_Wh4t_th3_H3ll_1S_Plc}"
+
+    scoring:
+      initialValue: 500
+      minimumValue: 100
