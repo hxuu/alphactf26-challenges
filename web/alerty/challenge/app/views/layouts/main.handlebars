@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" data-radius="soft" data-buttons="solid">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Alerty: Discord alerts for on-call teams</title>
+  <meta name="description" content="Write an incident alert, pick a severity and post it to a Discord channel through its webhook." />
+  <meta name="theme-color" content="#f7f9fa" />
+  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/style.css" />
+  <script>document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},1400)</script>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav__row">
+      <a class="skip-link" href="#top">Skip to content</a>
+      <a class="brand" href="/" aria-label="Alerty home">
+        <img src="/logo.svg" alt="" width="28" height="28" />
+        <span>Alerty</span>
+      </a>
+      <span class="nav__meta"><span class="dot" aria-hidden="true"></span>Relay online</span>
+    </div>
+  </header>
+  <main id="top">
+    {{{body}}}
+  </main>
+  <footer class="foot">
+    <div class="wrap foot__row">
+      <span>Alerty</span>
+      <span>Discord is a trademark of Discord Inc. Geist font under the SIL Open Font License.</span>
+    </div>
+  </footer>
+</body>
+</html>

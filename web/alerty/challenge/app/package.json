@@ -1,0 +1,15 @@
+{
+  "name": "alerty",
+  "version": "1.0.0",
+  "description": "Discord webhook alert forwarder",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node app.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "express-handlebars": "^7.1.3",
+    "node-fetch": "^3.3.2"
+  }
+}

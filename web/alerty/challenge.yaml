@@ -1,0 +1,17 @@
+type: instanced-web
+name: Alerty
+author: hxuu
+description: |-
+  Alerty is a small app. You write an alert, and it sends the alert to a Discord chat. The team says the app does nothing else.
+
+  > [!NOTE]
+  > Your instance can reach the internet, so a public request catcher such as webhook.site works.
+flag_file: flag.txt
+hidden: true
+egress: true
+points: {initial: 500, minimum: 100}
+tags: [web, easy]
+profile: standard
+port: 8080
+attachments:
+  - dist/alerty.zip
