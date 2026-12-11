@@ -24,47 +24,21 @@ export async function loadMapLibre(): Promise<MapLibreModule> {
 }
 
 /**
- * World basemap: OpenStreetMap raster tiles, softened to the warm paper
- * palette. Raster keeps city-level zoom readable without shipping a vector
- * tile package or a glyph server.
+ * World basemap: OpenFreeMap's public vector style (no key, no OSM tile-policy
+ * 403). Falls back to the MapLibre demo style if the style endpoint is down.
  */
+const BASEMAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
+const FALLBACK_STYLE = "https://demotiles.maplibre.org/style.json";
+
+async function fetchStyle(url: string): Promise<StyleSpecification> {
+  const res = await fetch(url, { cache: "force-cache" });
+  if (!res.ok) throw new Error(`basemap style ${res.status}: ${url}`);
+  return (await res.json()) as StyleSpecification;
+}
+
 export async function getWorldStyle(): Promise<StyleSpecification> {
   if (!stylePromise) {
-    stylePromise = Promise.resolve({
-      version: 8,
-      name: "AlphaGuesser",
-      sources: {
-        basemap: {
-          type: "raster",
-          tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-          tileSize: 256,
-          minzoom: 0,
-          maxzoom: 19,
-          attribution:
-            '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>',
-        },
-      },
-      layers: [
-        {
-          id: "background",
-          type: "background",
-          paint: { "background-color": "#F7F5EF" },
-        },
-        {
-          id: "basemap",
-          type: "raster",
-          source: "basemap",
-          paint: {
-            "raster-opacity": 0.9,
-            "raster-saturation": -0.45,
-            "raster-contrast": -0.08,
-            "raster-hue-rotate": 6,
-            "raster-brightness-min": 0.04,
-            "raster-brightness-max": 0.99,
-          },
-        },
-      ],
-    } as StyleSpecification);
+    stylePromise = fetchStyle(BASEMAP_STYLE).catch(() => fetchStyle(FALLBACK_STYLE));
   }
   // Each MapLibre instance mutates the style spec it is given; never share the
   // same object between the round map, expanded map and reveal map.
