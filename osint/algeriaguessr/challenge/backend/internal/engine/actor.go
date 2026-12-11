@@ -109,6 +109,7 @@ type actor struct {
 	state       protocol.SessionState
 	round       int
 	totalRounds int
+	locRadiusKm float64
 	rounds      map[int]roundConfig
 	images      map[int]imageRow
 	teams       map[string]teamRow
@@ -188,7 +189,8 @@ func (m *Manager) newActor(ctx context.Context, sessionID string, recovered bool
 	a := &actor{
 		mgr: m, aud: m.audienceOrNoop(), clk: m.deps.Clock, log: m.deps.Logger, pool: m.deps.DB,
 		id: sessionID, title: cfg.Title, budget: cfg.Budget,
-		state: cfg.State, round: cfg.CurrentRound, totalRounds: len(cfg.Rounds),
+		locRadiusKm: m.deps.LocRadiusKm,
+		state:       cfg.State, round: cfg.CurrentRound, totalRounds: len(cfg.Rounds),
 		rounds: map[int]roundConfig{}, images: cfg.Images,
 		teams: map[string]teamRow{}, dq: map[string]bool{},
 		events: make(chan actorEvent, 256), done: make(chan struct{}),

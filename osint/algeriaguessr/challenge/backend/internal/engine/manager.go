@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"algeriaguessr/internal/anticheat"
+	"algeriaguessr/internal/config"
 	"algeriaguessr/internal/ledger"
 	"algeriaguessr/internal/media"
 	"algeriaguessr/internal/protocol"
@@ -36,6 +37,10 @@ type Deps struct {
 	Anticheat *anticheat.Evaluator
 	Logger    *slog.Logger
 	Clock     Clock
+
+	// LocRadiusKm is the linear location-scoring radius. 0 uses the spec
+	// default; production wiring sets the world radius from core.Config.
+	LocRadiusKm float64
 }
 
 // Manager owns one actor per live/finished session and the encrypted round
@@ -65,6 +70,9 @@ func NewManager(deps Deps) *Manager {
 	}
 	if deps.Clock == nil {
 		deps.Clock = NewRealClock()
+	}
+	if deps.LocRadiusKm <= 0 {
+		deps.LocRadiusKm = config.LocRadiusKm
 	}
 	return &Manager{
 		deps:    deps,

@@ -245,7 +245,7 @@ func (s *Server) ServeUpdateSession(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "invalid_rounds", "at least one round is required")
 		return
 	}
-	if len(req.Rounds) > 50 {
+	if len(req.Rounds) > 70 {
 		writeErr(w, http.StatusBadRequest, "invalid_rounds", "too many rounds")
 		return
 	}
