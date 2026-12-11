@@ -52,7 +52,8 @@ func NewServer(cfg config.Config, resolver team.Resolver, manager *db.Manager) h
 		router.Use(s.teamMiddleware)
 
 		router.Route("/v1", func(router chi.Router) {
-			router.Post("/auth/session", s.handleSessionLogin)
+			router.Post("/auth/register", s.handleRegister)
+			router.Post("/auth/login", s.handleLogin)
 
 			router.Group(func(router chi.Router) {
 				router.Use(s.authMiddleware)

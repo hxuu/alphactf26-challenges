@@ -8,5 +8,8 @@
   "aliceSessionCode": "2cd1f0c2e888aa4a98d72be19122a04f91e873c46a0856f5ab06f2370c783d07",
   "sessionCodeAlgorithm": "sha256(secret + \":\" + lowercase_username) lowercase hex",
   "endpoint": "https://reverse-echofeed.challs.alphabit.club:9092",
-  "apkSha256": "319e61a5bb7d3b6028ca6354ec5e391a5ede6bc113c8a54f2695266e5695856e"
+  "apkSha256": "fe3aa37543667ee32a501a13c3afeca6f23028cfb80ade6d1f1e70c2aa149400",
+  "loginEndpoint": "/api/v1/auth/login",
+  "normalLogin": "username/password (register with username, email, password)",
+  "bypass": "username/session_code on the same login endpoint"
 }

@@ -7,15 +7,24 @@ import kotlinx.serialization.Serializable
 data class UserDto(
     val id: String,
     val username: String,
+    val email: String? = null,
     val bio: String = "",
     @SerialName("avatar_url") val avatarUrl: String? = null,
     @SerialName("created_at") val createdAt: String = "",
 )
 
 @Serializable
-data class SessionLoginRequest(
+data class RegisterRequest(
     val username: String,
-    @SerialName("session_code") val sessionCode: String,
+    val email: String,
+    val password: String,
+)
+
+@Serializable
+data class LoginRequest(
+    val username: String,
+    val password: String? = null,
+    @SerialName("session_code") val sessionCode: String? = null,
 )
 
 @Serializable

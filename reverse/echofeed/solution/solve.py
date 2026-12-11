@@ -43,7 +43,7 @@ def main() -> int:
         args.base_url,
         args.team_token,
         "POST",
-        "/api/v1/auth/session",
+        "/api/v1/auth/login",
         json={"username": username, "session_code": code},
     )
     token = response["access_token"]

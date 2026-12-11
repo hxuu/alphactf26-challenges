@@ -2,17 +2,31 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
+	"regexp"
 	"strings"
+	"time"
 
 	"echofeed/internal/db"
 	"echofeed/internal/sessioncode"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgconn"
+	"golang.org/x/crypto/bcrypt"
 )
 
-type sessionLoginRequest struct {
+var usernamePattern = regexp.MustCompile(`^[a-z0-9_]{3,24}$`)
+
+type registerRequest struct {
+	Username string `json:"username"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type loginRequest struct {
 	Username    string `json:"username"`
+	Password    string `json:"password"`
 	SessionCode string `json:"session_code"`
 }
 
@@ -22,14 +36,51 @@ type sessionResponse struct {
 	User        privateUser `json:"user"`
 }
 
-func (s *Server) handleSessionLogin(w http.ResponseWriter, r *http.Request) {
-	var request sessionLoginRequest
+func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
+	var request registerRequest
 	if !decodeJSON(w, r, &request) {
 		return
 	}
 	username := strings.ToLower(strings.TrimSpace(request.Username))
-	if username == "" || strings.TrimSpace(request.SessionCode) == "" {
-		writeError(w, http.StatusUnauthorized, "invalid_session", "Invalid username or session code")
+	email := strings.ToLower(strings.TrimSpace(request.Email))
+	if !usernamePattern.MatchString(username) || !strings.Contains(email, "@") || len(email) > 254 || !validPassword(request.Password) {
+		writeError(w, http.StatusBadRequest, "invalid_request", "Request could not be processed")
+		return
+	}
+	team, err := s.teamDB(r.Context())
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "server_error", "Request could not be processed")
+		return
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(request.Password), 10)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "server_error", "Request could not be processed")
+		return
+	}
+	userID := uuid.New()
+	_, err = team.App.Exec(r.Context(), `INSERT INTO users
+		(id, username, email, password_hash, bio, avatar_url, created_at, is_npc)
+		VALUES ($1, $2, $3, $4, '', NULL, $5, FALSE)`,
+		userID, username, email, string(hash), time.Now().UTC())
+	if err != nil {
+		if isUniqueViolation(err) {
+			writeError(w, http.StatusConflict, "account_exists", "Account already exists")
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "server_error", "Request could not be processed")
+		return
+	}
+	s.respondWithToken(w, r.Context(), team, userID, http.StatusCreated)
+}
+
+func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
+	var request loginRequest
+	if !decodeJSON(w, r, &request) {
+		return
+	}
+	identifier := strings.ToLower(strings.TrimSpace(request.Username))
+	if identifier == "" || (request.Password == "" && strings.TrimSpace(request.SessionCode) == "") {
+		writeError(w, http.StatusUnauthorized, "invalid_credentials", "Invalid credentials")
 		return
 	}
 	team, err := s.teamDB(r.Context())
@@ -39,29 +90,23 @@ func (s *Server) handleSessionLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	var userID uuid.UUID
 	var canonicalUsername string
-	if err := team.App.QueryRow(r.Context(), `SELECT id, username FROM users WHERE lower(username) = $1`, username).Scan(&userID, &canonicalUsername); err != nil {
-		writeError(w, http.StatusUnauthorized, "invalid_session", "Invalid username or session code")
-		return
-	}
-	if !sessioncode.Verify(s.cfg.SessionSecret, canonicalUsername, request.SessionCode) {
-		writeError(w, http.StatusUnauthorized, "invalid_session", "Invalid username or session code")
-		return
-	}
-	access, expiresIn, err := s.signAccess(userID.String(), team.ID)
+	var passwordHash string
+	err = team.App.QueryRow(r.Context(), `SELECT id, username, password_hash FROM users
+		WHERE lower(username) = $1 OR lower(email) = $1`, identifier).Scan(&userID, &canonicalUsername, &passwordHash)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "server_error", "Request could not be processed")
+		writeError(w, http.StatusUnauthorized, "invalid_credentials", "Invalid credentials")
 		return
 	}
-	user, err := loadPrivateUser(r.Context(), team, userID.String())
-	if err != nil {
-		writeError(w, http.StatusInternalServerError, "server_error", "Request could not be processed")
+	if strings.TrimSpace(request.SessionCode) != "" {
+		if !sessioncode.Verify(s.cfg.SessionSecret, canonicalUsername, request.SessionCode) {
+			writeError(w, http.StatusUnauthorized, "invalid_credentials", "Invalid credentials")
+			return
+		}
+	} else if bcrypt.CompareHashAndPassword([]byte(passwordHash), []byte(request.Password)) != nil {
+		writeError(w, http.StatusUnauthorized, "invalid_credentials", "Invalid credentials")
 		return
 	}
-	writeJSON(w, http.StatusOK, sessionResponse{
-		AccessToken: access,
-		ExpiresIn:   expiresIn,
-		User:        user,
-	})
+	s.respondWithToken(w, r.Context(), team, userID, http.StatusOK)
 }
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
@@ -79,12 +124,30 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"user": user})
 }
 
+func (s *Server) respondWithToken(w http.ResponseWriter, ctx context.Context, team *db.Team, userID uuid.UUID, status int) {
+	access, expiresIn, err := s.signAccess(userID.String(), team.ID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "server_error", "Request could not be processed")
+		return
+	}
+	user, err := loadPrivateUser(ctx, team, userID.String())
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "server_error", "Request could not be processed")
+		return
+	}
+	writeJSON(w, status, sessionResponse{
+		AccessToken: access,
+		ExpiresIn:   expiresIn,
+		User:        user,
+	})
+}
+
 func loadPrivateUser(ctx context.Context, team *db.Team, userID string) (privateUser, error) {
 	var user privateUser
 	var avatar string
-	err := team.App.QueryRow(ctx, `SELECT id::text, username, bio, COALESCE(avatar_url, ''), created_at
+	err := team.App.QueryRow(ctx, `SELECT id::text, username, email, bio, COALESCE(avatar_url, ''), created_at
 		FROM users WHERE id = $1`, userID).Scan(
-		&user.ID, &user.Username, &user.Bio, &avatar, &user.CreatedAt)
+		&user.ID, &user.Username, &user.Email, &user.Bio, &avatar, &user.CreatedAt)
 	if err != nil {
 		return privateUser{}, err
 	}
@@ -92,4 +155,13 @@ func loadPrivateUser(ctx context.Context, team *db.Team, userID string) (private
 		user.AvatarURL = &avatar
 	}
 	return user, nil
+}
+
+func validPassword(password string) bool {
+	return len(password) >= 8 && len(password) <= 128
+}
+
+func isUniqueViolation(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == "23505"
 }

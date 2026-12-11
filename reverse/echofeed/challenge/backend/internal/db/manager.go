@@ -91,8 +91,8 @@ func (m *Manager) Team(ctx context.Context, teamID, teamName string) (*Team, err
 
 func (m *Manager) provision(ctx context.Context, teamID, teamName string) (*Team, error) {
 	token := teamToken(teamID)
-	dbName := "ef3_" + token
-	appRole := "ef3_app_" + token
+	dbName := "ef4_" + token
+	appRole := "ef4_app_" + token
 	appPassword := m.derivedPassword("app:" + teamID)
 
 	if err := m.ensureDatabase(ctx, dbName); err != nil {

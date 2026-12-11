@@ -44,6 +44,12 @@ fun SettingsScreen(modifier: Modifier = Modifier, onLoggedOut: () -> Unit) {
             fontSize = 15.sp,
         )
         Text(
+            text = user?.email ?: "",
+            color = MaterialTheme.colorScheme.secondary,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 12.sp,
+        )
+        Text(
             text = user?.bio ?: "",
             color = MaterialTheme.colorScheme.secondary,
             fontSize = 13.sp,
