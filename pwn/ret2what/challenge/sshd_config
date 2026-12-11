@@ -6,6 +6,7 @@ KbdInteractiveAuthentication no
 PubkeyAuthentication yes
 UsePAM no
 Sandbox no
+PermitTTY no
 StrictModes yes
 PermitRootLogin no
 PidFile /tmp/sshd.pid

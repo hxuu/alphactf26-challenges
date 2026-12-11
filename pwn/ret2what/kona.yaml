@@ -11,7 +11,7 @@ challenges:
 
     > [!CONNECTION]
 
-    > ssh -i key -o ProxyCommand="ncat --ssl %h 9305" ctf@<instance-host>'
+    > ssh -T -i key -o ProxyCommand="ncat --ssl %h 9305" ctf@<instance-host>'
   hidden: true
   flags:
     rctf: Alphactf{chikor_khay_zid_solvi_the_other_challs}
