@@ -1,0 +1,18 @@
+{
+  "brand": "ALPHA-FLIX",
+  "logo": "/assets/logo-alphaflix.png",
+  "show": {
+    "title": "La Casa de Papel",
+    "season": 1,
+    "poster": "/assets/show/poster.jpg",
+    "backdrop": "/assets/show/poster.jpg",
+    "tagline": "Eight thieves. One printing press. Forty-eight hours of borrowed time.",
+    "synopsis": "A criminal mastermind recruits eight strangers with nothing in common and one rule: no personal names, no personal history. Their target is the most heavily guarded building in the country, and the plan in their hands took a lifetime to draw.",
+    "meta": ["2017", "Season 1", "10 Episodes", "Crime Drama", "TV-MA"]
+  },
+  "episodeArt": {
+    "pattern": "/assets/episodes/ep-{number:02d}.jpg",
+    "numbers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "placeholderLabel": "Alpha-flix"
+  }
+}
