@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CircleAlert, Eye, Flag, Images, MoreHorizontal, RefreshCw } from "lucide-react";
 import { api, errorMessage } from "../net/api";
 import { formatDateTime } from "../net/format";
-import { regionForWilaya } from "../contracts/wilayas";
+import { continentLabelForCountry, countryName } from "../contracts/countries";
 import { ImageStatusPill } from "../components/StatusPill";
 import { flagText, SOURCE_LABELS, type AuthorImageRow } from "./types";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -233,7 +233,7 @@ export function MySubmissions({ author, refreshKey }: MySubmissionsProps) {
             <TableRow>
               <TableHead>ID</TableHead>
               <TableHead>Place</TableHead>
-              <TableHead>Wilaya</TableHead>
+              <TableHead>Country</TableHead>
               <TableHead>Source</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="hidden lg:table-cell">Submitted</TableHead>
@@ -267,9 +267,9 @@ export function MySubmissions({ author, refreshKey }: MySubmissionsProps) {
                   </button>
                 </TableCell>
                 <TableCell className="align-top">
-                  <span className="font-data text-xs tabular-nums">{String(row.wilaya).padStart(2, "0")}</span>
+                  <span className="font-data text-xs tabular-nums">{countryName(row.wilaya)}</span>
                   <span className="mt-0.5 block text-[10px] whitespace-nowrap text-muted-foreground capitalize">
-                    {regionForWilaya(row.wilaya)?.replace(/_/g, " ")}
+                    {continentLabelForCountry(row.wilaya) ?? row.region.replace(/_/g, " ")}
                   </span>
                 </TableCell>
                 <TableCell className="align-top">
@@ -315,7 +315,7 @@ export function MySubmissions({ author, refreshKey }: MySubmissionsProps) {
                 {selected.place_name}
               </DialogTitle>
               <DialogDescription>
-                {String(selected.wilaya).padStart(2, "0")} · {regionForWilaya(selected.wilaya)?.replace(/_/g, " ")} ·{" "}
+                {countryName(selected.wilaya)} · {continentLabelForCountry(selected.wilaya) ?? selected.region.replace(/_/g, " ")} ·{" "}
                 {formatDateTime(selected.created_at)}
               </DialogDescription>
             </DialogHeader>

@@ -253,7 +253,7 @@ func TestWorkbenchApproveRejectPool(t *testing.T) {
 	raw := testsupport.EncodeJPEG(t, testsupport.PatternImage(1400, 1200, "admin-workbench"), 85)
 	res, verr := env.Images.ValidateAndStore(context.Background(), &contribute.UploadInput{
 		Author: "Redha", TrueLat: 36.7538, TrueLng: 3.0588, TrueYear: 1962,
-		Wilaya: 16, PlaceName: "Place d'Armes", SourceType: "original_photo",
+		Wilaya: 250, PlaceName: "Place d'Armes", SourceType: "original_photo",
 		EvidenceNotes: "matches the 1962 archive postcard", Difficulty: "medium",
 		RightsConfirmed: true, FileName: "place.jpg", Raw: raw,
 	})

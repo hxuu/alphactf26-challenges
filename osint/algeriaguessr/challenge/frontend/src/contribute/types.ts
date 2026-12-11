@@ -1,5 +1,3 @@
-import type { Region } from "../contracts/wilayas";
-
 export type SourceType = "original_photo" | "family_archive" | "internet_hard";
 export type Difficulty = "easy" | "medium" | "hard";
 export type ImageStatus = "PENDING_REVIEW" | "READY" | "REJECTED" | "RETIRED";
@@ -17,7 +15,7 @@ export interface AuthorImageRow {
   author: string;
   place_name: string;
   wilaya: number;
-  region: Region;
+  region: string;
   source_type: SourceType;
   difficulty: Difficulty;
   status: ImageStatus;

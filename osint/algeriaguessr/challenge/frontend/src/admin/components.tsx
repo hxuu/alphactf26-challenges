@@ -16,7 +16,7 @@ import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import type { AdminImage, AdminImageFiles, PoolSummary } from "./types";
-import { normalizePool, regionLabel, wilayaLabel } from "./utils";
+import { normalizePool, continentLabel, countryLabel } from "./utils";
 
 export const SCROLL_VIEWPORT_FIX =
   "[&_[data-slot=scroll-area-viewport]>div]:block! [&_[data-slot=scroll-area-viewport]>div]:w-full! [&_[data-slot=scroll-area-viewport]>div]:min-w-0!";
@@ -243,10 +243,10 @@ export function PoolBalance({ pool, unavailable = false }: { pool: PoolSummary |
   const max = Math.max(1, ...rows.map((row) => row.count));
   const label = (key: string) =>
     dimension === "wilaya"
-      ? wilayaLabel(key)
+      ? countryLabel(key)
       : dimension === "status"
         ? key.replace(/_/g, " ").toLowerCase()
-        : regionLabel(key);
+        : continentLabel(key);
 
   return (
     <section className="pool-band">
@@ -290,7 +290,13 @@ export function PoolBalance({ pool, unavailable = false }: { pool: PoolSummary |
                 <TabsList aria-label="Pool dimension">
                   {(["status", "wilaya", "region", "era"] as const).map((key) => (
                     <TabsTrigger key={key} value={key} className="segmented-item">
-                      {key === "era" ? "Era" : key[0].toUpperCase() + key.slice(1)}
+                      {key === "era"
+                        ? "Era"
+                        : key === "wilaya"
+                          ? "Country"
+                          : key === "region"
+                            ? "Continent"
+                            : "Status"}
                     </TabsTrigger>
                   ))}
                 </TabsList>
@@ -323,7 +329,7 @@ export function ImageMetaList({ image }: { image: AdminImage }) {
     ["Author", image.author],
     ["Source", image.source_type.replace(/_/g, " ")],
     ["Difficulty", <span key="d" className="capitalize">{image.difficulty}</span>],
-    ["Wilaya", `${String(image.wilaya).padStart(2, "0")} · ${regionLabel(image.region)}`],
+    ["Country", countryLabel(String(image.wilaya))],
     ["Resolution", `${image.width}×${image.height}`],
     ["Uploaded", new Date(image.created_at).toLocaleString("en-US")],
   ];

@@ -1,9 +1,9 @@
-# AlgeriaGuessr — Operator & Author Guide
+# AlphaGuesser — Operator & Author Guide
 
 **Live game:** <https://algeriaguessr.challs.alphabit.club:9092>
 
-AlgeriaGuessr is a live, synchronized OSINT game for the AlphaCTF venue. Every
-team sees the same Algerian photo at the same instant, one pilot controls the
+AlphaGuesser is a live, synchronized OSINT game for the AlphaCTF venue. Every
+team sees the same photo from somewhere on Earth at the same instant, one pilot controls the
 pin and year, and the session summary unlocks the challenge flag after the team
 settles a session.
 
@@ -217,9 +217,9 @@ This is the part to send to authors.
 |---|---|---|
 | Author handle | yes | 2–40 characters. Use the name the organizers know. |
 | Photograph | yes | JPG, PNG or WebP, maximum 25 MB, any resolution. |
-| Camera position | yes | Click the exact spot where the camera stood. Drag the pin to fine-tune. It must be inside Algeria. |
+| Camera position | yes | Click the exact spot where the camera stood. Drag the pin to fine-tune. It can be anywhere on Earth. |
 | Exact year | yes | Four digits, 1830–2026. No approximations. |
-| Wilaya | yes | 01–58. The app derives the region. |
+| Country | yes | ISO 3166-1 numeric code. The app derives the continent. |
 | Place name | yes | 2–100 characters. This is shown on Reveal and the stage. |
 | Source type | yes | `Original photo`, `Family archive` or `Internet find`. |
 | Source URL | for internet finds | Required when the source type is an internet find. |
@@ -248,9 +248,9 @@ This is the part to send to authors.
 
 ### What to tell authors (copy-paste)
 
-> **AlgeriaGuessr photo contributions**
+> **AlphaGuesser photo contributions**
 >
-> We are collecting Algerian photos for the live AlgeriaGuessr game at
+> We are collecting photos from around the world for the live AlphaGuesser game at
 > AlphaCTF. You can contribute at:
 >
 > `https://algeriaguessr.challs.alphabit.club:9092/contribute`
@@ -263,7 +263,7 @@ This is the part to send to authors.
 > - the exact camera position, marked on the map (the camera spot, not the
 >   subject);
 > - the exact year, not "circa";
-> - the wilaya and a short place name;
+> - the country and a short place name;
 > - a short evidence note: landmark, archive caption, date stamp or street
 >   geometry that proves the spot and year;
 > - the source type and, for internet finds, the source URL;
@@ -276,7 +276,7 @@ This is the part to send to authors.
 > in **My submissions**; if a photo is rejected, read the reviewer note before
 > re-submitting.
 >
-> Aim for 3–10 photos per author. We especially need coverage outside Algiers
+> Aim for 3–10 photos per author. We especially need coverage across the world
 > and across different decades.
 
 ### Author FAQ

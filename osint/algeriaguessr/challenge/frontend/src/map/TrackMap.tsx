@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Marker } from "maplibre-gl";
 import { createPinElement, createTeamElement, fitToCoordinates, useMap } from "./useMap";
 import type { LatLng } from "./PinMap";
+import { WORLD_CENTER, WORLD_INITIAL_ZOOM } from "../contracts/geo";
 
 export interface TrackPoint extends LatLng {
   id: string;
@@ -18,7 +19,7 @@ interface TrackMapProps {
 
 /** Admin replay map: stable pins, no re-fit on every playback step. */
 export function TrackMap({ truth, points, className }: TrackMapProps) {
-  const { containerRef, runtime } = useMap({ center: [2.7, 28.2], zoom: 4.2, interactive: true });
+  const { containerRef, runtime } = useMap({ center: WORLD_CENTER, zoom: WORLD_INITIAL_ZOOM, interactive: true });
   const markersRef = useRef<Marker[]>([]);
   const fittedTruthRef = useRef<string | null>(null);
 

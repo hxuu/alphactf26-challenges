@@ -15,6 +15,7 @@ import {
   History,
 } from "lucide-react";
 import { api, ApiError, errorMessage } from "../net/api";
+import { countryName } from "../contracts/countries";
 import { formatDistance, formatTimer, formatYear } from "../net/format";
 import { useInterval } from "../components/hooks";
 import { Modal } from "../components/Modal";
@@ -483,7 +484,7 @@ export function Director() {
                         { label: "Place", value: truthImage.place_name },
                         { label: "Truth year", value: truthImage.true_year != null ? formatYear(truthImage.true_year) : "—" },
                         { label: "Camera", value: truth ? `${truth.lat.toFixed(4)}, ${truth.lng.toFixed(4)}` : "—" },
-                        { label: "Wilaya", value: String(truthImage.wilaya).padStart(2, "0") },
+                        { label: "Country", value: countryName(truthImage.wilaya) },
                       ]}
                     />
                   </div>

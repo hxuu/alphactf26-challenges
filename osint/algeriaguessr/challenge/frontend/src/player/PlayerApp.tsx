@@ -184,7 +184,7 @@ export function PlayerApp() {
         <aside className="relative hidden flex-col justify-between overflow-hidden bg-foreground px-10 py-10 text-background lg:flex xl:px-14">
           <div className="flex items-center justify-between gap-4">
             <Logo tone="inverse" />
-            <span className="font-data text-[10px] tracking-[0.12em] text-background/55">36.7538° N / 3.0588° E</span>
+            <span className="font-data text-[10px] tracking-[0.12em] text-background/55">Worldwide · OSINT</span>
           </div>
           <div className="max-w-xl space-y-4">
             <h1 className="font-display text-6xl leading-[0.92] tracking-[-0.04em]">

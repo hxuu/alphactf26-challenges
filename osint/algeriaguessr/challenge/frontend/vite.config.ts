@@ -19,8 +19,6 @@ export default defineConfig({
       "/api": "http://localhost:8080",
       "/ws": { target: "ws://localhost:8080", ws: true },
       "/media": "http://localhost:8080",
-      "/tiles": "http://localhost:8080",
-      "/glyphs": "http://localhost:8080",
     },
   },
   build: {

@@ -15,7 +15,7 @@ export function Logo({
     <Link
       to={to}
       className={cn("group inline-flex items-center gap-2.5 outline-none", className)}
-      aria-label="AlgeriaGuessr home"
+      aria-label="AlphaGuesser home"
     >
       <span
         className={cn(
@@ -31,7 +31,7 @@ export function Logo({
           inverse ? "text-background" : "text-foreground",
         )}
       >
-        AlgeriaGuessr
+        AlphaGuesser
       </span>
     </Link>
   );

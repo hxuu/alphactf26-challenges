@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { api, ApiError, errorMessage } from "../net/api";
 import { ROUND_DURATION_MAX_S, ROUND_DURATION_MIN_S, DEFAULT_ROUND_DURATION_S } from "../contracts/constants";
+import { continentLabelForCountry, countryName } from "../contracts/countries";
 import { formatMultiplier } from "../net/format";
 import { Modal } from "../components/Modal";
 import { ToastHost, useToasts } from "../components/Toasts";
@@ -478,7 +479,7 @@ export function SessionBuilder() {
                     <TableRow>
                       <TableHead className="w-10 pl-4">#</TableHead>
                       <TableHead>Image</TableHead>
-                      <TableHead>Wilaya</TableHead>
+                      <TableHead>Country</TableHead>
                       <TableHead>Seconds</TableHead>
                       <TableHead>×</TableHead>
                       <TableHead className="pr-4 text-right">Order</TableHead>
@@ -509,14 +510,16 @@ export function SessionBuilder() {
                                 </strong>
                                 <span className="block truncate font-data text-[9px] uppercase tracking-[0.06em] text-muted-foreground">
                                   {image
-                                    ? `${String(image.wilaya).padStart(2, "0")} · ${image.region ?? "Algeria"} · ${image.difficulty}`
+                                    ? `${countryName(image.wilaya)} · ${
+                                        continentLabelForCountry(image.wilaya) ?? "Unknown"
+                                      } · ${image.difficulty}`
                                     : "Ready image"}
                                 </span>
                               </span>
                             </div>
                           </TableCell>
                           <TableCell className="font-data text-[11px] text-muted-foreground">
-                            {image ? String(image.wilaya).padStart(2, "0") : "—"}
+                            {image ? countryName(image.wilaya) : "—"}
                           </TableCell>
                           <TableCell>
                             <Input
@@ -675,7 +678,7 @@ export function SessionBuilder() {
                       <span className="min-w-0">
                         <strong className="block truncate text-[13px] font-medium">{image.place_name}</strong>
                         <span className="block truncate font-data text-[9px] uppercase tracking-[0.06em] text-muted-foreground">
-                          {String(image.wilaya).padStart(2, "0")} · {image.difficulty} · {image.author}
+                          {countryName(image.wilaya)} · {image.difficulty} · {image.author}
                         </span>
                       </span>
                       <span className="ready-add font-data text-[10px] uppercase tracking-[0.08em] text-primary">Add</span>

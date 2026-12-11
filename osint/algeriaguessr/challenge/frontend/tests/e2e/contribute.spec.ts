@@ -35,8 +35,8 @@ test.describe("U13/U14 · author portal to verified READY pool", () => {
 
     await author.page.getByTestId("contribute-author").fill("E2E Author");
     await author.page.getByTestId("contribute-year").fill("1962");
-    await author.page.getByTestId("contribute-wilaya").selectOption("16");
-    await expect(author.page.getByText("Region: North")).toBeVisible();
+    await author.page.getByTestId("contribute-wilaya").selectOption("250");
+    await expect(author.page.getByText("Continent: Europe")).toBeVisible();
     await author.page.getByTestId("contribute-place").fill(placeName);
     await author.page.getByTestId("contribute-evidence").fill(
       "E2E automated evidence: the minaret and square match the 1962 archive caption exactly.",
