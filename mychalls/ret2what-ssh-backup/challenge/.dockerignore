@@ -1,7 +1,0 @@
-.git
-.env
-.env.*
-*.pem
-*.key
-__pycache__/
-*.pyc
