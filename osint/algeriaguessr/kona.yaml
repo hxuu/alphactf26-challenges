@@ -1,13 +1,13 @@
 challenges:
   - category: osint
-    name: AlgeriaGuessr
+    name: AlphaGuesser
     author: RedhaIWNL
     description: |
-      AlgeriaGuessr is a live, synchronized OSINT game for all teams.
+      AlphaGuesser is a live, synchronized OSINT game for all teams.
 
       Sign in with your rCTF team token. One player controls the pin and year. Teammates can open a second tab to watch and take over the controls.
 
-      Every team sees the same Algerian photo at the same instant. Pin the camera location and guess the year. Finish a session to unlock the flag.
+      Every team sees the same photo from somewhere on Earth at the same instant. Pin the camera location and guess the year. Finish a session to unlock the flag.
 
       > [!NOTE]
       > Use a desktop-sized window at least 1280 px wide. The live game works best with one pilot tab per team.
@@ -241,10 +241,6 @@ deployment:
                         value: /data
                       - name: FRONTEND_DIR
                         value: /app/web
-                      - name: TILES_PATH
-                        value: /app/tiles/algeria.pmtiles
-                      - name: GLYPHS_DIR
-                        value: /app/glyphs
                       - name: FLAG
                         value: "Alphactf{the_camera_never_lies}"
                       - name: ADMIN_TOKEN

@@ -12,7 +12,7 @@ const VIEWPORT = { width: 1440, height: 900 };
 fs.mkdirSync(OUT, { recursive: true });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const title = "AlgeriaGuessr · Session 01";
+const title = "AlphaGuesser · Session 01";
 
 async function loginBrowser(ctx, role, teamId) {
   const data = role === "team" ? { role, team_id: teamId } : { role };
@@ -50,10 +50,10 @@ async function uploadImage(author, { place, suffix, approve, admin }) {
     multipart: {
       file: { name: `doc-${suffix}.jpg`, mimeType: "image/jpeg", buffer: bytes },
       author: "Atlas Author",
-      true_lat: "36.753800",
-      true_lng: "3.058800",
+      true_lat: "48.856600",
+      true_lng: "2.352200",
       true_year: "1962",
-      wilaya: "16",
+      wilaya: "250",
       place_name: place,
       source_type: "original_photo",
       evidence_notes: "Archive caption and landmark geometry confirm the exact camera position and year.",
@@ -104,8 +104,8 @@ async function fillContribution(page, pendingFile) {
   await page.getByAltText("Selected contribution preview").waitFor({ timeout: 15_000 });
   await page.getByTestId("contribute-author").fill("Atlas Author");
   await page.getByTestId("contribute-year").fill("1962");
-  await page.getByTestId("contribute-wilaya").selectOption("16");
-  await page.getByTestId("contribute-place").fill("Algiers, Casbah");
+  await page.getByTestId("contribute-wilaya").selectOption("250");
+  await page.getByTestId("contribute-place").fill("Paris, Louvre");
   await page.getByTestId("contribute-evidence").fill(
     "The minaret, street geometry and archive caption place this photo in the Casbah in 1962.",
   );
@@ -134,7 +134,7 @@ async function main() {
   await loginApi(authorApi, "author");
 
   const readyId = await uploadImage(authorApi, {
-    place: "Algiers, Rue Didouche Mourad",
+    place: "Paris, Rue de Rivoli",
     suffix: "ready",
     approve: true,
     admin: adminApi,

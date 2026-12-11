@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { Marker } from "maplibre-gl";
 import { useMap } from "./useMap";
+import { WORLD_CENTER, WORLD_INITIAL_ZOOM } from "../contracts/geo";
 
 export interface LatLng {
   lat: number;
@@ -14,9 +15,9 @@ interface PinMapProps {
   className?: string;
 }
 
-/** Single-pin Algeria map used inside the round screen. */
+/** Single-pin world map used inside the round screen. */
 export function PinMap({ value, onChange, readOnly = false, className }: PinMapProps) {
-  const { containerRef, runtime } = useMap({ center: [2.7, 28.2], zoom: 4.3, interactive: true });
+  const { containerRef, runtime } = useMap({ center: WORLD_CENTER, zoom: WORLD_INITIAL_ZOOM, interactive: true });
   const markerRef = useRef<Marker | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
@@ -29,7 +30,7 @@ export function PinMap({ value, onChange, readOnly = false, className }: PinMapP
     el.className = "ag-marker ag-marker-you";
     el.appendChild(Object.assign(document.createElement("span"), { className: "ag-marker-inner" }));
     const marker = new maplibregl.Marker({ element: el, anchor: "center", draggable: !readOnly });
-    marker.setLngLat(value ? [value.lng, value.lat] : [2.7, 28.2]);
+    marker.setLngLat(value ? [value.lng, value.lat] : WORLD_CENTER);
     markerRef.current = marker;
 
     const sync = () => {

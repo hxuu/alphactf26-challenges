@@ -1,9 +1,9 @@
-# AlgeriaGuessr — private operations notes
+# AlphaGuesser — private operations notes
 
 Illustrated operator and author guide: [`../../../docs/algeriaguessr/GUIDE.md`](../../../docs/algeriaguessr/GUIDE.md).
 Copy-paste author invitation: [`../../../docs/algeriaguessr/AUTHOR-INVITE.md`](../../../docs/algeriaguessr/AUTHOR-INVITE.md).
 
-AlgeriaGuessr is a live, synchronized OSINT game for the AlphaCTF venue. It is
+AlphaGuesser is a live, synchronized OSINT game for the AlphaCTF venue. It is
 not a one-shot puzzle: teams play scheduled sessions, and the static challenge
 flag unlocks after a team settles its first session.
 
@@ -59,7 +59,7 @@ deployment. The map tiles and glyphs are fetched during the image build.
 - one NetworkPolicy that allows DNS, the database port, and outbound HTTPS for
   rCTF authentication
 
-The app image contains the Go server, built SPA, Algeria PMTiles and glyphs.
+The app image contains the Go server, built SPA, world map style and glyphs.
 The database credential, organizer tokens, signing secrets and flag are in the
 private environment values generated into `kona.yaml`.
 
@@ -77,7 +77,7 @@ private environment values generated into `kona.yaml`.
 - **Release gating.** `hidden: true` hides metadata only. The service is public
   once the route is applied; arrange network-level release gating or merge at
   release time.
-- **Image size.** The app image contains the 175 MB Algeria PMTiles extract.
+- **Image size.** The app image no longer needs the 175 MB world map style extract; the map uses a world style.
   This is intentional so the game never depends on a runtime tile service.
 - **Score push.** rCTF has no arbitrary score push endpoint in this deployment
   shape. The app keeps its own live leaderboard and treats the optional score

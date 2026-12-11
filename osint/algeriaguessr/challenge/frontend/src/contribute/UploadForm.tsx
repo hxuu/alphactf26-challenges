@@ -17,7 +17,13 @@ import {
   YEAR_MAX,
   YEAR_MIN,
 } from "../contracts/constants";
-import { WILAYAS, regionForWilaya, type Region } from "../contracts/wilayas";
+import {
+  CONTINENT_LABELS,
+  CONTINENT_ORDER,
+  countriesForContinent,
+  continentForCountry,
+} from "../contracts/countries";
+import { isInsideWorld } from "../net/geo";
 import { PinPickerMap } from "../map/PinPickerMap";
 import { readImageMeta, type ImageMeta } from "./exif";
 import {
@@ -39,15 +45,6 @@ import { cn } from "@/lib/utils";
 
 const ACCEPTED_TYPES = /^image\/(jpeg|jpg|png|webp)$/i;
 const ACCEPTED_NAME = /\.(jpe?g|png|webp)$/i;
-const REGION_LABELS: Record<Region, string> = {
-  north: "North",
-  highlands: "Highlands",
-  kabylie: "Kabylie",
-  constantine_area: "Constantine area",
-  oran_area: "Oran area",
-  south: "South",
-  deep_sahara: "Deep Sahara",
-};
 
 interface UploadFormProps {
   author: string;
@@ -99,7 +96,7 @@ function validate(
     const year = Number(values.true_year);
     if (year < YEAR_MIN || year > YEAR_MAX) errors.true_year = `Year must be between ${YEAR_MIN} and ${YEAR_MAX}.`;
   }
-  if (!values.wilaya) errors.wilaya = "Select the wilaya.";
+  if (!values.wilaya) errors.wilaya = "Select the country.";
   const place = values.place_name.trim();
   if (place.length < 2 || place.length > 100) errors.place_name = "Place name must be 2–100 characters.";
   if (values.source_type === "internet_hard") {
@@ -111,9 +108,7 @@ function validate(
     errors.evidence_notes = `Evidence needs at least ${EVIDENCE_MIN_CHARS} characters.`;
   }
   if (!pin) errors.pin = "Click the exact camera position on the map.";
-  else if (pin.lat < 18 || pin.lat > 38.5 || pin.lng < -9.5 || pin.lng > 12.5) {
-    errors.pin = "The pin must be inside Algeria.";
-  }
+  else if (!isInsideWorld(pin)) errors.pin = "The pin must be somewhere on Earth.";
   if (!values.rights_confirmed) errors.rights_confirmed = "Confirm the rights & safety checklist.";
   return errors;
 }
@@ -147,8 +142,8 @@ export function UploadForm({ author, onAuthorChange, onUploaded }: UploadFormPro
   const previewRef = useRef<string | null>(null);
   const metaSeqRef = useRef(0);
 
-  const region = useMemo(
-    () => (values.wilaya ? regionForWilaya(Number(values.wilaya)) : undefined),
+  const continent = useMemo(
+    () => (values.wilaya ? continentForCountry(Number(values.wilaya)) : undefined),
     [values.wilaya],
   );
 
@@ -535,7 +530,7 @@ export function UploadForm({ author, onAuthorChange, onUploaded }: UploadFormPro
             </Field>
 
             <Field data-invalid={Boolean(fieldError("wilaya"))}>
-              <FieldLabel htmlFor="contribute-wilaya">Wilaya</FieldLabel>
+              <FieldLabel htmlFor="contribute-wilaya">Country</FieldLabel>
               {/* Native select is deliberate: Playwright drives this field with selectOption(). */}
               <div className="relative">
                 <select
@@ -549,11 +544,15 @@ export function UploadForm({ author, onAuthorChange, onUploaded }: UploadFormPro
                   aria-invalid={Boolean(fieldError("wilaya"))}
                   onChange={(event) => setField("wilaya", event.target.value)}
                 >
-                  <option value="">Select wilaya</option>
-                  {WILAYAS.map((wilaya) => (
-                    <option key={wilaya.code} value={wilaya.code}>
-                      {String(wilaya.code).padStart(2, "0")} · {wilaya.name}
-                    </option>
+                  <option value="">Select country</option>
+                  {CONTINENT_ORDER.map((key) => (
+                    <optgroup key={key} label={CONTINENT_LABELS[key]}>
+                      {countriesForContinent(key).map((country) => (
+                        <option key={country.code} value={country.code}>
+                          {String(country.code).padStart(3, "0")} · {country.name}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
                 <ChevronDown
@@ -563,8 +562,8 @@ export function UploadForm({ author, onAuthorChange, onUploaded }: UploadFormPro
               </div>
               {fieldError("wilaya") ? (
                 <FieldError>{fieldError("wilaya")}</FieldError>
-              ) : region ? (
-                <FieldDescription>Region: {REGION_LABELS[region]}</FieldDescription>
+              ) : continent ? (
+                <FieldDescription>Continent: {CONTINENT_LABELS[continent]}</FieldDescription>
               ) : null}
             </Field>
 
@@ -591,7 +590,7 @@ export function UploadForm({ author, onAuthorChange, onUploaded }: UploadFormPro
                 id="contribute-place"
                 value={values.place_name}
                 maxLength={100}
-                placeholder="e.g. Place d'Armes, Oran"
+                placeholder="e.g. Trevi Fountain, Rome"
                 aria-invalid={Boolean(fieldError("place_name"))}
                 onChange={(event) => setField("place_name", event.target.value)}
                 data-testid="contribute-place"

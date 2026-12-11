@@ -77,6 +77,9 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 		return err
 	}
 	if count > 0 {
+		if err := ensureGlobalGeography(ctx, conn); err != nil {
+			return err
+		}
 		return nil
 	}
 
@@ -90,12 +93,43 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 		_, _ = conn.Exec(context.Background(), "ROLLBACK")
 		return fmt.Errorf("apply schema: %w", err)
 	}
+	if err := ensureGlobalGeography(ctx, conn); err != nil {
+		_, _ = conn.Exec(context.Background(), "ROLLBACK")
+		return err
+	}
 	if _, err := conn.Exec(ctx, `INSERT INTO schema_migrations (version) VALUES ($1)`, migrationVersion); err != nil {
 		_, _ = conn.Exec(context.Background(), "ROLLBACK")
 		return err
 	}
 	if _, err := conn.Exec(ctx, "COMMIT"); err != nil {
 		return err
+	}
+	return nil
+}
+
+// ensureGlobalGeography widens the frozen Algeria-era image constraints to a
+// worldwide model. The schema file is immutable; this idempotent migration runs
+// on every boot so both fresh and existing databases accept world coordinates,
+// ISO numeric country codes and continent names.
+func ensureGlobalGeography(ctx context.Context, conn *pgxpool.Conn) error {
+	statements := []string{
+		`ALTER TABLE images DROP CONSTRAINT IF EXISTS images_true_lat_check`,
+		`ALTER TABLE images ADD CONSTRAINT images_true_lat_check CHECK (true_lat BETWEEN -90 AND 90)`,
+		`ALTER TABLE images DROP CONSTRAINT IF EXISTS images_true_lng_check`,
+		`ALTER TABLE images ADD CONSTRAINT images_true_lng_check CHECK (true_lng BETWEEN -180 AND 180)`,
+		`ALTER TABLE images DROP CONSTRAINT IF EXISTS images_wilaya_check`,
+		`ALTER TABLE images ADD CONSTRAINT images_wilaya_check CHECK (wilaya BETWEEN 1 AND 999)`,
+		`ALTER TABLE images DROP CONSTRAINT IF EXISTS images_region_check`,
+		`ALTER TABLE images ADD CONSTRAINT images_region_check CHECK (region IN (
+			'Europe', 'Africa', 'Americas', 'Asia', 'Oceania',
+			'north', 'highlands', 'kabylie', 'constantine_area',
+			'oran_area', 'south', 'deep_sahara'
+		))`,
+	}
+	for _, stmt := range statements {
+		if _, err := conn.Exec(ctx, stmt); err != nil {
+			return fmt.Errorf("global geography migration: %w", err)
+		}
 	}
 	return nil
 }

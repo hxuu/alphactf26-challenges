@@ -1,4 +1,5 @@
 import type { AdminFlag, PoolCount, PoolSummary, ReplayEvent } from "./types";
+import { CONTINENT_LABELS, COUNTRY_BY_CODE, countryCodeLabel, type Continent } from "../contracts/countries";
 
 export function normalizePool(value: unknown): PoolCount[] {
   if (!value) return [];
@@ -83,11 +84,14 @@ export function eraLabel(key: string): string {
   return key.replace(/_/g, " ");
 }
 
-export function regionLabel(key: string): string {
-  return key.replace(/_/g, " ");
+export function countryLabel(key: string): string {
+  const code = Number(key);
+  if (!Number.isFinite(code)) return key;
+  const country = COUNTRY_BY_CODE.get(code);
+  return country ? `${countryCodeLabel(code)} · ${country.name}` : `Country ${countryCodeLabel(code)}`;
 }
 
-export function wilayaLabel(key: string): string {
-  const code = Number(key);
-  return Number.isFinite(code) ? `Wilaya ${String(code).padStart(2, "0")}` : key;
+export function continentLabel(key: string): string {
+  const normalized = key.toLowerCase().replace(/[\s-]+/g, "_") as Continent;
+  return CONTINENT_LABELS[normalized] ?? key.replace(/_/g, " ");
 }

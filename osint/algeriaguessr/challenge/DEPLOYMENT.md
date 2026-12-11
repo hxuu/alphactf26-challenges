@@ -22,8 +22,6 @@ The app is a single Go binary plus built static assets.
 | `DATABASE_URL` | PostgreSQL DSN |
 | `DATA_DIR` | Persistent media directory |
 | `FRONTEND_DIR` | Built SPA directory |
-| `TILES_PATH` | Algeria PMTiles path |
-| `GLYPHS_DIR` | Map glyph directory |
 | `FLAG` | Static challenge flag |
 | `ADMIN_TOKEN` | Organizer console login |
 | `STAGE_DISPLAY_TOKEN` | `/stage` login |

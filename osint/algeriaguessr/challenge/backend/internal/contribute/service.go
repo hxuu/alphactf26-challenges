@@ -122,17 +122,17 @@ func (s *Service) ValidateAndStore(ctx context.Context, in *UploadInput) (*Uploa
 	if n := utf8.RuneCountInString(author); n < 2 || n > 40 {
 		verr.add("author", "must be 2..40 characters after trimming")
 	}
-	if !finite(in.TrueLat) || in.TrueLat < config.AlgeriaLatMin || in.TrueLat > config.AlgeriaLatMax {
-		verr.add("true_lat", "must be a finite latitude within Algeria (18.0..38.5)")
+	if !finite(in.TrueLat) || in.TrueLat < -90 || in.TrueLat > 90 {
+		verr.add("true_lat", "must be a finite latitude between -90 and 90")
 	}
-	if !finite(in.TrueLng) || in.TrueLng < config.AlgeriaLngMin || in.TrueLng > config.AlgeriaLngMax {
-		verr.add("true_lng", "must be a finite longitude within Algeria (-9.5..12.5)")
+	if !finite(in.TrueLng) || in.TrueLng < -180 || in.TrueLng > 180 {
+		verr.add("true_lng", "must be a finite longitude between -180 and 180")
 	}
 	if in.TrueYear < config.YearMin || in.TrueYear > config.YearMax {
 		verr.add("true_year", "must be an exact integer year between 1830 and 2026")
 	}
-	if in.Wilaya < 1 || in.Wilaya > 58 {
-		verr.add("wilaya", "must be an integer wilaya code 1..58")
+	if in.Wilaya < 1 || in.Wilaya > 999 {
+		verr.add("wilaya", "must be an ISO 3166-1 numeric country code")
 	}
 	place := strings.TrimSpace(in.PlaceName)
 	if n := utf8.RuneCountInString(place); n < 2 || n > 100 {
@@ -202,9 +202,9 @@ func (s *Service) ValidateAndStore(ctx context.Context, in *UploadInput) (*Uploa
 		return nil, &ValidationError{Code: "internal", Message: "Could not evaluate upload flags"}
 	}
 
-	region, ok := core.RegionForWilaya(in.Wilaya)
+	region, ok := core.RegionForCountry(in.Wilaya)
 	if !ok {
-		verr.add("wilaya", "unknown wilaya code")
+		verr.add("wilaya", "unknown country code")
 		return nil, verr
 	}
 	flagsJSON, _ := json.Marshal(flags)
@@ -628,14 +628,14 @@ func (s *Service) Approve(ctx context.Context, id, adminName, note string, patch
 		next++
 	}
 	if patch.TrueLat != nil {
-		if !finite(*patch.TrueLat) || *patch.TrueLat < config.AlgeriaLatMin || *patch.TrueLat > config.AlgeriaLatMax {
-			return nil, fmt.Errorf("true_lat out of Algeria bounds")
+		if !finite(*patch.TrueLat) || *patch.TrueLat < -90 || *patch.TrueLat > 90 {
+			return nil, fmt.Errorf("true_lat out of world bounds")
 		}
 		addSet("true_lat", *patch.TrueLat)
 	}
 	if patch.TrueLng != nil {
-		if !finite(*patch.TrueLng) || *patch.TrueLng < config.AlgeriaLngMin || *patch.TrueLng > config.AlgeriaLngMax {
-			return nil, fmt.Errorf("true_lng out of Algeria bounds")
+		if !finite(*patch.TrueLng) || *patch.TrueLng < -180 || *patch.TrueLng > 180 {
+			return nil, fmt.Errorf("true_lng out of world bounds")
 		}
 		addSet("true_lng", *patch.TrueLng)
 	}
@@ -646,9 +646,9 @@ func (s *Service) Approve(ctx context.Context, id, adminName, note string, patch
 		addSet("true_year", *patch.TrueYear)
 	}
 	if patch.Wilaya != nil {
-		region, ok := core.RegionForWilaya(*patch.Wilaya)
+		region, ok := core.RegionForCountry(*patch.Wilaya)
 		if !ok {
-			return nil, fmt.Errorf("wilaya must be 1..58")
+			return nil, fmt.Errorf("wilaya must be a known ISO 3166-1 numeric country code")
 		}
 		addSet("wilaya", *patch.Wilaya)
 		addSet("region", region)

@@ -1,32 +1,40 @@
 import { expect, test } from "@playwright/test";
 import { haversineKm } from "../../src/net/geo";
 
-const ALGIERS = { lat: 36.7538, lng: 3.0588 };
-const BLIDA = { lat: 36.4703, lng: 2.8277 };
-const ORAN = { lat: 35.6971, lng: -0.6308 };
-const SIDI_BEL_ABBES = { lat: 35.1878, lng: -0.6306 };
-const TIZI_OUZOU = { lat: 36.7118, lng: 4.0435 };
+const PARIS = { lat: 48.8566, lng: 2.3522 };
+const LONDON = { lat: 51.5074, lng: -0.1278 };
+const NEW_YORK = { lat: 40.7128, lng: -74.006 };
+const LOS_ANGELES = { lat: 34.0522, lng: -118.2437 };
+const SYDNEY = { lat: -33.8688, lng: 151.2093 };
+const MELBOURNE = { lat: -37.8136, lng: 144.9631 };
+const TOKYO = { lat: 35.6762, lng: 139.6503 };
+const OSAKA = { lat: 34.6937, lng: 135.5023 };
 
 test.describe("Haversine reference vectors (R = 6371.0088, tol 0.2 km)", () => {
   test("same point is 0 km and antipodes never produce NaN", () => {
-    expect(haversineKm(ALGIERS, ALGIERS)).toBeCloseTo(0, 6);
+    expect(haversineKm(PARIS, PARIS)).toBeCloseTo(0, 6);
     const antipodal = haversineKm({ lat: 0, lng: 0 }, { lat: 0, lng: 180 });
     expect(Number.isFinite(antipodal)).toBe(true);
     expect(antipodal).toBeCloseTo(Math.PI * 6371.0088, 0);
   });
 
-  test("Algiers -> Blida is ~37.7 km", () => {
-    expect(haversineKm(ALGIERS, BLIDA)).toBeGreaterThan(37.5);
-    expect(haversineKm(ALGIERS, BLIDA)).toBeLessThan(37.9);
+  test("Paris -> London is ~343.6 km", () => {
+    expect(haversineKm(PARIS, LONDON)).toBeGreaterThan(343.4);
+    expect(haversineKm(PARIS, LONDON)).toBeLessThan(343.8);
   });
 
-  test("Oran -> Sidi Bel Abbès is ~56.4 km", () => {
-    expect(haversineKm(ORAN, SIDI_BEL_ABBES)).toBeGreaterThan(56.1);
-    expect(haversineKm(ORAN, SIDI_BEL_ABBES)).toBeLessThan(56.8);
+  test("New York -> Los Angeles is ~3935.8 km", () => {
+    expect(haversineKm(NEW_YORK, LOS_ANGELES)).toBeGreaterThan(3935.5);
+    expect(haversineKm(NEW_YORK, LOS_ANGELES)).toBeLessThan(3936.0);
   });
 
-  test("Algiers -> Tizi Ouzou is ~88.1 km", () => {
-    expect(haversineKm(ALGIERS, TIZI_OUZOU)).toBeGreaterThan(87.6);
-    expect(haversineKm(ALGIERS, TIZI_OUZOU)).toBeLessThan(88.5);
+  test("Sydney -> Melbourne is ~713.4 km", () => {
+    expect(haversineKm(SYDNEY, MELBOURNE)).toBeGreaterThan(713.2);
+    expect(haversineKm(SYDNEY, MELBOURNE)).toBeLessThan(713.7);
+  });
+
+  test("Tokyo -> Osaka is ~392.4 km", () => {
+    expect(haversineKm(TOKYO, OSAKA)).toBeGreaterThan(392.2);
+    expect(haversineKm(TOKYO, OSAKA)).toBeLessThan(392.7);
   });
 });

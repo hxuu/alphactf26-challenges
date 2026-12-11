@@ -1,10 +1,10 @@
-# AlgeriaGuessr source
+# AlphaGuesser source
 
-Live synchronized Free-For-All Algerian OSINT game.
+Live synchronized worldwide OSINT game.
 
 - `backend/` — Go API, WebSocket actor, PostgreSQL ledger, media pipeline
 - `frontend/` — React/Vite player, venue stage, author portal and admin console
-- `scripts/fetch-assets.sh` — self-hosted Algeria PMTiles and map glyphs
+- `scripts/fetch-assets.sh` — legacy assets; the world map uses a public style
 - `Dockerfile` — app image with the built SPA and map assets
 - `DEPLOYMENT.md` — environment and operational contract
 

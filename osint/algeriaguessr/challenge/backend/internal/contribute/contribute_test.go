@@ -20,7 +20,7 @@ func baseInput(t *testing.T, raw []byte, name string) *UploadInput {
 	t.Helper()
 	return &UploadInput{
 		Author: "Redha", TrueLat: 36.7538, TrueLng: 3.0588, TrueYear: 1962,
-		Wilaya: 16, PlaceName: "Place d'Armes, Oran", SourceType: "original_photo",
+		Wilaya: 250, PlaceName: "Place d'Armes, Oran", SourceType: "original_photo",
 		EvidenceNotes: "Street sign matches the 1962 postcard exactly",
 		Difficulty:    "medium", RightsConfirmed: true,
 		FileName: name, Raw: raw,
@@ -53,11 +53,11 @@ func TestUploadHardRejections(t *testing.T) {
 		field  string
 	}{
 		{"missing author", func(in *UploadInput) { in.Author = " " }, "author"},
-		{"out of algeria lat", func(in *UploadInput) { in.TrueLat = 10 }, "true_lat"},
-		{"out of algeria lng", func(in *UploadInput) { in.TrueLng = 40 }, "true_lng"},
+		{"out of world lat", func(in *UploadInput) { in.TrueLat = 100 }, "true_lat"},
+		{"out of world lng", func(in *UploadInput) { in.TrueLng = 200 }, "true_lng"},
 		{"invalid year low", func(in *UploadInput) { in.TrueYear = 1829 }, "true_year"},
 		{"invalid year high", func(in *UploadInput) { in.TrueYear = 2027 }, "true_year"},
-		{"invalid wilaya", func(in *UploadInput) { in.Wilaya = 59 }, "wilaya"},
+		{"unknown country", func(in *UploadInput) { in.Wilaya = 999 }, "wilaya"},
 		{"short place name", func(in *UploadInput) { in.PlaceName = "x" }, "place_name"},
 		{"bad source type", func(in *UploadInput) { in.SourceType = "web" }, "source_type"},
 		{"internet hard missing url", func(in *UploadInput) { in.SourceType = "internet_hard" }, "source_url"},
@@ -265,7 +265,7 @@ func TestMultipartHTTPValidationAndSuccess(t *testing.T) {
 	}
 	goodFields := map[string]string{
 		"author": "Redha", "true_lat": "36.7538", "true_lng": "3.0588", "true_year": "1962",
-		"wilaya": "16", "place_name": "Place d'Armes", "source_type": "original_photo",
+		"wilaya": "250", "place_name": "Place d'Armes", "source_type": "original_photo",
 		"source_url": "", "evidence_notes": "The facade matches the archive postcard",
 		"difficulty": "medium", "rights_confirmed": "true",
 	}
@@ -289,7 +289,7 @@ func TestMultipartHTTPValidationAndSuccess(t *testing.T) {
 	for k, v := range goodFields {
 		bad[k] = v
 	}
-	bad["true_lat"] = "1.0"
+	bad["true_lat"] = "100"
 	bad["evidence_notes"] = "short"
 	rec = httptest.NewRecorder()
 	handler.ServeUpload(rec, makeReq(bad, raw, "photo2.jpg"))

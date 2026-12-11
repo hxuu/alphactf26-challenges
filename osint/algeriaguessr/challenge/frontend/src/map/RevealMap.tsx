@@ -3,6 +3,7 @@ import type { GeoJSONSource, Marker } from "maplibre-gl";
 import { formatDistance, formatYear } from "../net/format";
 import { createPinElement, createTeamElement, fitToCoordinates, useMap } from "./useMap";
 import type { LatLng } from "./PinMap";
+import { WORLD_CENTER, WORLD_INITIAL_ZOOM } from "../contracts/geo";
 
 export interface RevealGuess extends LatLng {
   team_id: string;
@@ -25,7 +26,7 @@ const LINE_SOURCE = "ag-you-line";
 
 /** All-teams reveal map: gold truth star, your emerald pin + animated line. */
 export function RevealMap({ truth, guesses, youTeamId, className, showLine = true }: RevealMapProps) {
-  const { containerRef, runtime } = useMap({ center: [2.7, 28.2], zoom: 4.2, interactive: true });
+  const { containerRef, runtime } = useMap({ center: WORLD_CENTER, zoom: WORLD_INITIAL_ZOOM, interactive: true });
   const markersRef = useRef<Marker[]>([]);
   const frameRef = useRef<number | null>(null);
 

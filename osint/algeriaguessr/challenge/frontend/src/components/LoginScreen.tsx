@@ -93,9 +93,9 @@ export function LoginScreen({
         <div className="auth-stage flex flex-1 flex-col justify-center py-10 lg:py-12">
           <div className="auth-card w-full max-w-[30rem] animate-enter">
             <h1 className="text-balance font-display text-[clamp(3.1rem,4.3vw,4.25rem)] leading-[0.92] font-normal tracking-[-0.03em]">
-              Guess{" "}
+              Guess the{" "}
               <span className="relative inline-block">
-                <span className="relative z-10 text-primary">Algeria.</span>
+                <span className="relative z-10 text-primary">world.</span>
                 <span
                   aria-hidden="true"
                   className="absolute -bottom-1.5 left-0 z-0 h-2 w-full bg-gold/80 [mask-image:url(/images/brush-line.svg)] [mask-repeat:no-repeat] [mask-size:100%_100%]"
@@ -191,9 +191,6 @@ export function LoginScreen({
             className="auth-foot flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5 font-data text-[9px] tracking-[0.14em] uppercase [&_a]:text-muted-foreground [&_a]:transition-colors [&_a:hover]:text-foreground"
           >
             {foot}
-            <span className="ml-auto text-[8px] tracking-[0.08em] normal-case text-muted-foreground/70">
-              Photo: Poudou99 · CC BY 3.0
-            </span>
           </nav>
         ) : null}
       </main>
@@ -201,9 +198,9 @@ export function LoginScreen({
       <aside className="auth-visual relative hidden overflow-hidden bg-background lg:sticky lg:top-0 lg:block lg:h-svh lg:self-start">
         <div aria-hidden="true" className="absolute inset-0" style={BRUSH_MASK}>
           <img
-            src="/images/makam-echahid.jpg"
+            src="/images/earth.jpg"
             alt=""
-            className="absolute inset-0 h-full w-full object-cover object-[50%_0%] [filter:saturate(0.9)_contrast(1.02)_sepia(0.04)]"
+            className="absolute inset-0 h-full w-full object-cover object-center [filter:saturate(0.92)_contrast(1.02)_sepia(0.04)]"
           />
           <div
             className="absolute inset-0 opacity-[0.22] mix-blend-multiply"
@@ -216,10 +213,15 @@ export function LoginScreen({
           AlphaCTF 2026
         </span>
 
-        <figure className="absolute bottom-9 left-[12%]">
-          <figcaption className="font-data text-[10px] tracking-[0.16em] text-background/90 uppercase [text-shadow:0_1px_10px_rgb(0_0_0/0.45)]">
-            Algiers · Maqam Echahid
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/55 via-black/20 to-transparent" aria-hidden="true" />
+
+        <figure className="absolute bottom-10 left-[12%]">
+          <figcaption className="font-data text-[10px] tracking-[0.16em] text-background uppercase [text-shadow:0_1px_10px_rgb(0_0_0/0.65)]">
+            Somewhere on Earth
           </figcaption>
+          <span className="mt-1 block font-data text-[8px] tracking-[0.1em] text-background/75 uppercase [text-shadow:0_1px_10px_rgb(0_0_0/0.65)]">
+            NASA / public domain
+          </span>
         </figure>
       </aside>
     </div>

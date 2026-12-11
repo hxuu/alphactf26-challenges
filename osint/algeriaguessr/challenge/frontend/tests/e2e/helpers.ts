@@ -137,7 +137,7 @@ export async function generatePng(browser: Browser, width = 1400, height = 1000)
         }
         ctx.fillStyle = "rgba(255,255,255,0.9)";
         ctx.font = "60px sans-serif";
-        ctx.fillText("AlgeriaGuessr E2E", 60, h / 2);
+        ctx.fillText("AlphaGuesser E2E", 60, h / 2);
         ctx.font = "28px monospace";
         ctx.fillText(seedText, 60, h / 2 + 54);
         return canvas.toDataURL("image/png");
@@ -161,10 +161,10 @@ export async function uploadTestImage(author: APIRequestContext, png: Buffer, su
     multipart: {
       file: { name: `e2e-${suffix}.png`, mimeType: "image/png", buffer: png },
       author: "E2E Author",
-      true_lat: "36.753800",
-      true_lng: "3.058800",
+      true_lat: "48.856600",
+      true_lng: "2.352200",
       true_year: "1962",
-      wilaya: "16",
+      wilaya: "250",
       place_name: placeName,
       source_type: "original_photo",
       evidence_notes: "E2E automated evidence proving the exact spot and year.",
