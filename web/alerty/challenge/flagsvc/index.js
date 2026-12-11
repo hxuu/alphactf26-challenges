@@ -28,8 +28,6 @@ const server = http.createServer((req, res) => {
                 remoteReq.end();
 
             } catch (error) {}
-        } else {
-            // no x-remote :)
         }
     }
 
