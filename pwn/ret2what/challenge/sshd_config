@@ -5,6 +5,7 @@ PasswordAuthentication no
 KbdInteractiveAuthentication no
 PubkeyAuthentication yes
 UsePAM no
+Sandbox no
 StrictModes yes
 PermitRootLogin no
 PidFile /tmp/sshd.pid
