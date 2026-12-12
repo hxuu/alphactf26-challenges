@@ -1,24 +1,12 @@
-# maynsach - solve
+# maynsach
 
 **Flag:** `Alphactf{git_m4_y3n5ach_w4l0u}`
-**Difficulty:** Easy
-**Category:** Misc
-
-The flag is split in three parts. None of them ever touched `main`. The keys in the visible history on `main` are decoys.
 
 ```bash
 unzip mayansach.zip && cd notes-app
-cat SECURITY.md          # keys committed to main are revoked -> look elsewhere
-
-git reflog               # deleted branch: "wip: admin panel config"
-git show <hash>          # ADMIN_TOKEN = "Alphactf{git_m4"
-
-git stash show -p        # DEBUG_KEY = "_y3n5ach"
-
-git fsck --lost-found    # dangling blob <hash>
-git cat-file -p <hash>   # backup of old secret: _w4l0u}
+git reflog               # shows the deleted branch commit "wip: admin panel config"
+git show <hash>          # part 1: ADMIN_TOKEN = "Alphactf{git_m4"
+git stash show -p        # part 2: DEBUG_KEY = "_y3n5ach"
+git fsck --lost-found    # finds a dangling blob
+git cat-file -p <blob>   # part 3: _w4l0u}
 ```
-
-Concatenate: `Alphactf{git_m4` + `_y3n5ach` + `_w4l0u}`.
-
-The handout `dist/mayansach.zip` was built with the author's private `build.sh` (kept out of the repo). Checked from a fresh unzip of the handout.
