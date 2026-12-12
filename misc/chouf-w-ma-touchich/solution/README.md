@@ -1,4 +1,4 @@
-# chouf w ma touchich - solve
+# chouf w ma touchich
 
 **Flag:** `Alphactf{your_own_ast_betrayed_you}`
 

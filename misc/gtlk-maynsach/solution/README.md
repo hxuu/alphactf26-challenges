@@ -1,4 +1,4 @@
-# gtlk maynsach - solve
+# gtlk maynsach
 
 **Flag:** `Alphactf{7sebt_kh14s?_g1t_m4_yns4ch}`
 

@@ -1,4 +1,4 @@
-# maynsach - solve
+# maynsach
 
 **Flag:** `Alphactf{git_m4_y3n5ach_w4l0u}`
 
